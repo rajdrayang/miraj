@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+node_modules/
+# personal files never go into this public repository
+*profile*.json
+*backup*.json
+private/

@@ -1,1 +1,58 @@
-# miraj
+# MiRaj · Going Beyond
+
+A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights.
+
+It is an installable web app (PWA). No build step: `app/` is the whole app.
+
+## Privacy
+
+The published code holds **no personal data**. Everything personal comes from two places, both on the phone only:
+
+- **The profile file** (`miraj-profile.json`, kept privately, never in this repository): birth chart longitudes, routine, place for sunset, fixed dates and the phrases of the day. Load it in Settings › Load my profile. Loading a newer profile replaces the old one and keeps the logs.
+- **The logs** (tasks, check-ins, weekly reviews, Moon notes, cycle starts), stored in `localStorage` under the key `miraj`. Settings › Save a backup exports them as one JSON file; Restore merges one back.
+
+`.gitignore` blocks profile and backup files so they cannot be committed by accident.
+
+## Files
+
+- `app/index.html`: markup and styles (the "Crystal Cosmos" design)
+- `app/js/app.js`: the logic: Moon and planets on the device, cycle reference, routine engine, Your sky × today, the views
+- `app/js/texts.js`: the generic text library (phases, planets, practices, prompts, sky link templates)
+- `app/sw.js`: service worker for offline use. **Bump `VERSION` whenever anything in `app/` changes**, or the iPhone keeps the cached version.
+- `app/vendor/astronomy.browser.min.js`: Astronomy Engine (MIT)
+- `app/fonts/`: self-hosted fonts (SIL OFL)
+- `app/manifest.webmanifest`, `app/icons/`: Home Screen name and icon
+
+## Profile format
+
+```json
+{
+  "app": "MiRaj", "kind": "profile", "version": 1, "updated": "YYYY-MM-DD",
+  "name": "…",
+  "cycle": {"starts": ["YYYY-MM-DD"], "len": 29, "bleed": 5},
+  "location": {"name": "…", "lat": 0, "lon": 0},
+  "natal": {"Sun": 0, "Moon": 0, "Mercury": 0, "Venus": 0, "Mars": 0, "Jupiter": 0, "Saturn": 0, "Asc": 0, "MC": 0},
+  "phrases": {"phases": [[8 lists of phrases, New Moon first]], "questions": [[7 lists, Sunday first]]},
+  "routine": {
+    "sleep": [{"from": "YYYY-MM-DD", "wake": "06:30", "bed": "22:30", "morning": [[0, "Wake up"], [30, "Yoga", "45 min"]]}],
+    "items": [{"t": "09:00", "x": "Title", "n": "note, may use {work} or {gym}", "days": [0, 6], "dates": [8],
+               "cycleDays": [22], "notCycleDays": [22], "seasons": ["Winter"], "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "link": "axis"}],
+    "notes": [{"days": [1], "text": "…"}]
+  },
+  "events": [{"from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "title": "…"}]
+}
+```
+
+`t` can also be `wake+N` or `bed-N` (minutes). Natal values are tropical ecliptic longitudes in degrees.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000 --directory app
+```
+
+## Publish
+
+`.github/workflows/pages.yml` deploys `app/` to GitHub Pages on every push to `main` that touches `app/`. In the repository settings, set Pages › Source to GitHub Actions.
+
+Install on iPhone: open the published address in Safari › Share › Add to Home Screen, then open MiRaj and load the profile.

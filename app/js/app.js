@@ -1,0 +1,691 @@
+/* MiRaj · app logic. Everything runs and stays on this device. */
+'use strict';
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
+const APP_VERSION = '2026-12-18';
+
+/* ---------- dates ---------- */
+const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dn = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const fmt = (d, o) => d.toLocaleDateString('en-GB', o || {day: 'numeric', month: 'short'});
+const mod = (a, n) => ((a % n) + n) % n;
+const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const hm = m => String(Math.floor(mod(m, 1440) / 60)).padStart(2, '0') + ':' + String(mod(m, 60)).padStart(2, '0');
+const mins = d => d.getHours() * 60 + d.getMinutes();
+const toMin = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const up = s => String(s).toUpperCase();
+
+/* ---------- state (this device only) ---------- */
+const KEY = 'miraj';
+let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null};
+let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {};
+try {
+  const j = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; }
+} catch (e) {}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta})); return true; }
+  catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- cycle (a quiet body reference) ---------- */
+function cday(d) {
+  const st = S.starts.filter(isDate).map(pd).sort((a, b) => a - b);
+  if (!st.length) return 0;
+  const n = dn(d); let base = st[0];
+  for (const s of st) if (dn(s) <= n) base = s;
+  return mod(n - dn(base), S.len) + 1;
+}
+const season = c => !c ? null : c <= S.bleed ? 'Winter' : c <= 12 ? 'Spring' : c <= 20 ? 'Summer' : 'Autumn';
+const scol = c => SEA[season(c)] ? SEA[season(c)].col : '#AEB3E3';
+
+/* ---------- sky, computed here for this phone's time zone ---------- */
+const A = window.Astronomy;
+const noon = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+const norm = x => mod(x, 360);
+function lonOf(body, t) {
+  if (body === 'Moon') return A.EclipticGeoMoon(t).lon;
+  if (body === 'Sun') return A.SunPosition(t).elon;
+  return A.Ecliptic(A.GeoVector(body, t, true)).elon;
+}
+const signOf = l => SIGNS[Math.floor(norm(l) / 30)];
+const signCache = {};
+const msign = d => { const k = ymd(d); return signCache[k] || (signCache[k] = signOf(lonOf('Moon', noon(d)))); };
+let ev = [], evLo = null, evHi = null, evByDay = {};
+function ensureEv(from, to) {
+  if (evLo && from >= evLo && to <= evHi) return;
+  const lo = evLo && evLo < from ? evLo : add(from, -40), hi = evHi && evHi > to ? evHi : add(to, 40);
+  const L = []; let q = A.SearchMoonQuarter(lo);
+  while (q.time.date <= hi) { const t = q.time.date; L.push({t, k: q.quarter, s: signOf(lonOf('Moon', t)), d: ymd(t)}); q = A.NextMoonQuarter(q); }
+  ev = L; evLo = lo; evHi = hi; evByDay = {}; for (const e of L) evByDay[e.d] = e;
+}
+function mphase(d) {
+  ensureEv(d, d);
+  const p = A.MoonPhase(noon(d)) / 360, e = evByDay[ymd(d)];
+  const idx = e ? [0, 2, 4, 6][e.k] : p < .25 ? 1 : p < .5 ? 3 : p < .75 ? 5 : 7;
+  return {p, idx, name: PHN[idx], event: e};
+}
+const pgroup = i => i <= 3 ? 'w' : i === 4 ? 'f' : 'n';
+function litPath(p, r, cx, cy) {
+  const k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, wax = p < .5, so = wax ? 1 : 0, si = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+  return `M${cx} ${cy - r}A${r} ${r} 0 0 ${so} ${cx} ${cy + r}A${rx.toFixed(2)} ${r} 0 0 ${si} ${cx} ${cy - r}Z`;
+}
+const flip = cx => S.hemi === 'S' ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : '';
+function miniMoon(p, size, opts = {}) {
+  const r = size / 2 - 1, c = size / 2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" class="mdark"/><path d="${litPath(p, r, c, c)}"${flip(c)} fill="${opts.grad ? 'url(#mjMini)' : '#FFFFFF'}" stroke="#CDBAF7" stroke-width=".5"/>${opts.ring ? `<circle cx="${c}" cy="${c}" r="${r + .5}" fill="none" stroke="#CDBAF7"/>` : ''}</svg>`;
+}
+
+/* ---------- day or night: after sunset the app turns dark ---------- */
+const sunCache = {};
+function place() {
+  const loc = S.loc || (P && P.location);
+  if (!loc || typeof loc.lat !== 'number' || typeof loc.lon !== 'number') return null;
+  // if the phone's clock is far from this place's time zone (travel), the place no longer applies
+  const off = -new Date().getTimezoneOffset() / 60;
+  return Math.abs(off - loc.lon / 15) <= 3 ? loc : null;
+}
+function sunTimes(d) {
+  const loc = place(); if (!loc) return null;
+  const k = ymd(d) + '|' + loc.lat + '|' + loc.lon;
+  if (k in sunCache) return sunCache[k];
+  let r = null;
+  try {
+    const ob = new A.Observer(loc.lat, loc.lon, 0), start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const rise = A.SearchRiseSet('Sun', ob, +1, start, 1), set = A.SearchRiseSet('Sun', ob, -1, start, 1);
+    if (rise && set) r = {rise: rise.date, set: set.date};
+  } catch (e) {}
+  return sunCache[k] = r;
+}
+function isNight(t) {
+  if (S.look === 'day') return false;
+  if (S.look === 'night') return true;
+  const st = sunTimes(t);
+  if (st) return t < st.rise || t >= st.set;
+  const m = mins(t); return m < 360 || m >= 1110;
+}
+let N = false;
+function applyLook() {
+  N = isNight(now);
+  document.documentElement.classList.toggle('night', N);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = N ? '#0D1533' : '#F3EEF9';
+}
+
+/* ---------- your routine (from the private profile) ---------- */
+function sleepStep(d) {
+  const L = ((P && P.routine && P.routine.sleep) || []).filter(x => isDate(x.from)).slice().sort((a, b) => a.from < b.from ? -1 : 1);
+  if (!L.length) return null;
+  const k = ymd(d); let s = L[0], i = 0;
+  L.forEach((x, j) => { if (x.from <= k) { s = x; i = j; } });
+  return {s, last: i === L.length - 1, target: L[L.length - 1]};
+}
+function agenda(d) {
+  const R = P && P.routine; if (!R) return [];
+  const dow = d.getDay(), k = ymd(d), c = cday(d), s = season(c) || 'Spring', st = sleepStep(d), L = [];
+  const wake = st ? toMin(st.s.wake) : null, bed = st ? toMin(st.s.bed) : null;
+  const tok = x => String(x || '').replace('{work}', SEA[s].work).replace('{gym}', SEA[s].gym);
+  const ok = it => (!it.days || it.days.includes(dow)) && (!it.dates || it.dates.includes(d.getDate()))
+    && (!it.cycleDays || (c && it.cycleDays.includes(c))) && (!it.notCycleDays || !it.notCycleDays.includes(c))
+    && (!it.seasons || it.seasons.includes(s)) && (!it.from || k >= it.from) && (!it.to || k <= it.to);
+  if (st && wake != null && Array.isArray(st.s.morning)) for (const m of st.s.morning) {
+    const [off, x, n, days] = m; if (days && !days.includes(dow)) continue; L.push({t: wake + (+off || 0), x, n: tok(n)});
+  }
+  for (const it of R.items || []) {
+    if (!it || !it.x || !ok(it)) continue;
+    let t; const m = /^(wake|bed)([+-]\d+)?$/.exec(it.t || '');
+    if (m) { const b = m[1] === 'wake' ? wake : bed; if (b == null) continue; t = b + +(m[2] || 0); } else t = toMin(it.t);
+    if (t == null) continue;
+    L.push({t, x: it.x, n: tok(it.n), link: it.link});
+  }
+  return L.sort((a, b) => a.t - b.t);
+}
+function dayNotes(d) {
+  const R = P && P.routine, out = []; if (!R) return out;
+  for (const n of R.notes || []) if (n && n.text && (!n.days || n.days.includes(d.getDay()))) out.push(n.text);
+  const st = sleepStep(d);
+  if (st && !st.last) out.push('Sleep transition: bed at ' + hm(toMin(st.s.bed)) + ', target ' + hm(toMin(st.target.bed)) + ' from ' + fmt(pd(st.target.from), {day: 'numeric', month: 'long'}) + '.');
+  return out;
+}
+function timeline(d) {
+  const out = [];
+  for (const o of [-1, 0, 1]) for (const x of agenda(add(d, o))) out.push(Object.assign({}, x, {abs: x.t + o * 1440, day: o}));
+  return out.sort((a, b) => a.abs - b.abs);
+}
+
+/* ---------- reflection, planet, practices ---------- */
+function reflection(d, m) {
+  const mine = P && P.phrases && Array.isArray(P.phrases.phases) && P.phrases.phases.length === 8 ? P.phrases : null;
+  const ph = (mine && mine.phases[m.idx] && mine.phases[m.idx].length ? mine.phases[m.idx] : MJ.REFLECT.phases[m.idx]);
+  const qs = (mine && mine.questions && mine.questions[d.getDay()] && mine.questions[d.getDay()].length ? mine.questions[d.getDay()] : MJ.REFLECT.questions[d.getDay()]);
+  const n = dn(d);
+  return {phrase: ph[mod(n, ph.length)], q: qs[mod(n, qs.length)]};
+}
+function practices(d, m) {
+  const pl = PLANETS[d.getDay()], w = m.idx <= 4 ? 'w' : 'n';
+  const f = MJ.FOCUS[pl.key][w], c = MJ.CREATE[pl.key][w], u = MJ.UPLIFT[mod(dn(d) * 5 + 3, MJ.UPLIFT.length)];
+  return [['FOCUS · 5 MIN', '\u2609', f[0], f[1]], ['CREATIVITY · 5 MIN', pl.g, c[0], c[1]], ['UPLIFTING ACTION', '\u2726', u[0], u[1]]];
+}
+
+/* ---------- your sky × today ---------- */
+function skyLinks(t) {
+  const NT = P && P.natal; if (!NT) return null;
+  const dayPl = PLANETS[t.getDay()].key, cands = [];
+  for (const tp of Object.keys(MJ.TP)) {
+    const tl = norm(lonOf(tp, A.MakeTime(t)));
+    for (const np of Object.keys(MJ.NP)) {
+      const nl = NT[np]; if (typeof nl !== 'number') continue;
+      const diff = Math.abs(mod(tl - nl + 180, 360) - 180);
+      for (const asp of MJ.ASP) {
+        const max = MJ.TP[tp].orb * (asp.a === 60 ? .8 : 1), orb = Math.abs(diff - asp.a);
+        if (orb > max * 1.6) continue;
+        const score = (1 - orb / (max * 1.6)) * asp.k + (tp === dayPl ? .3 : 0) + (tp === 'Moon' ? .2 : 0) + (np === dayPl ? .15 : 0) - (orb > max ? .4 : 0);
+        cands.push({tp, np, asp, orb, tl, nl, score, hard: !!asp.hard || (asp.a === 0 && (tp === 'Mars' || tp === 'Saturn'))});
+      }
+    }
+  }
+  cands.sort((a, b) => b.score - a.score);
+  const out = [], used = new Set();
+  for (const c of cands) { if (used.has(c.tp)) continue; used.add(c.tp); out.push(c); if (out.length === 4) break; }
+  return out.map(c => {
+    const T = MJ.TP[c.tp], Np = MJ.NP[c.np];
+    return {g: T.g, tp: c.tp, np: c.np, hard: c.hard,
+      title: c.tp + ' ' + c.asp.w + ' your ' + (Np.short || Np.name),
+      meaning: T.the + ' in ' + signOf(c.tl) + ' ' + c.asp.verb + ' your natal ' + Np.name + ' in ' + signOf(c.nl) + '. Today it ' + T.does + ' ' + Np.theme + ': ' + c.asp.tail,
+      msg: c.hard ? Np.hard : Np.flow, practice: Np.practice};
+  });
+}
+
+/* ---------- the crystal Moon and the serpent ---------- */
+function heroSvg(p, c, idp) {
+  const cx = 195, cy = 150, R = 82, n = S.len, f1 = v => v.toFixed(1);
+  const ring = (k, r, off) => Array.from({length: k}, (_, i) => { const a = (i + off) / k * 2 * Math.PI; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const r1 = ring(8, R * .36, .25), r2 = ring(16, R * .7, 0), r3 = ring(32, R, .5);
+  const pal = ['#FFFFFF','#F7EDFB','#E9DDFB','#DCE6FD','#FBE3F0','#E2F7F2','#D9DBF8','#FFFFFF','#EEE6FF','#E6F3FF'];
+  const tris = [];
+  for (let i = 0; i < 8; i++) tris.push([[cx, cy], r1[i], r1[(i + 1) % 8]]);
+  const strip = (a, b, k) => { for (let i = 0; i < k; i++) { const A0 = a[i], A2 = a[(i + 1) % k], B0 = b[2 * i], B1 = b[2 * i + 1], B2 = b[(2 * i + 2) % (2 * k)]; tris.push([A0, B0, B1], [A0, B1, A2], [A2, B1, B2]); } };
+  strip(r1, r2, 8); strip(r2, r3, 16);
+  const pts = t => t.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ');
+  const darkF = N ? 'rgba(30,46,95,.85)' : 'rgba(110,104,190,.28)', edge = N ? 'rgba(205,186,247,.35)' : 'rgba(255,255,255,.7)';
+  let facD = '', facL = '';
+  tris.forEach((t, i) => { const P_ = pts(t); facD += `<polygon points="${P_}" fill="${darkF}" stroke="${edge}" stroke-width=".5"/>`; facL += `<polygon points="${P_}" fill="${pal[(i * 7 + (i >> 2)) % pal.length]}" stroke="#FFFFFF" stroke-width=".6" stroke-opacity=".8"/>`; });
+  let rays = '';
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI + .1, a1 = i % 2 ? 150 : 175; rays += `<line x1="${f1(cx + 96 * Math.cos(a))}" y1="${f1(cy + 96 * Math.sin(a))}" x2="${f1(cx + a1 * Math.cos(a))}" y2="${f1(cy + a1 * Math.sin(a))}" stroke="${N ? '#E9E0FF' : '#FFFFFF'}" stroke-width=".7" opacity="${i % 2 ? .35 : .6}"/>`; }
+  let serp = '', dotsA = '', dotsP = '', head = '', star = '';
+  if (c) {
+    const today = Math.min(c, n), OR = 106;
+    const E = t => [cx + OR * Math.cos(t), cy + OR * Math.sin(t)];
+    const tDay = d => (d - 1) / n * 2 * Math.PI - Math.PI / 2;
+    const tH = tDay(today), span = Math.max(.3, tH - tDay(1) + .06), SEG = Math.max(24, Math.round(span * 34));
+    const pt = s => tH - .1 - s * (span - .1);
+    const width = s => { const neck = s < .05 ? .7 + s * 6 : 1; return (1.3 + 5.4 * Math.pow(1 - s, .8)) * neck; };
+    const pearl = ['#FFFFFF','#FBF7FF','#F6F4FF','#FDF6FB','#F4F8FF'], segs = [];
+    for (let i = 0; i < SEG; i++) {
+      const s0 = i / SEG, s1 = (i + 1) / SEG, Aa = E(pt(s0)), Bb = E(pt(s1)), dx = Bb[0] - Aa[0], dy = Bb[1] - Aa[1], L = Math.hypot(dx, dy) || 1;
+      let nx = -dy / L, ny = dx / L; if ((Aa[0] - cx) * nx + (Aa[1] - cy) * ny < 0) { nx = -nx; ny = -ny; }
+      const wa = width(s0) / 2, wb = width(s1) / 2, Pq = (Q, w, sg) => [Q[0] + nx * w * sg, Q[1] + ny * w * sg];
+      const mx = (Aa[0] + Bb[0]) / 2, my = (Aa[1] + Bb[1]) / 2, wm = (wa + wb) / 2, tx = dx / L, ty = dy / L;
+      const scl = [[mx - tx * L * .7, my - ty * L * .7], [mx + nx * wm * .5, my + ny * wm * .5], [mx + tx * L * .7, my + ty * L * .7], [mx - nx * wm * .5, my - ny * wm * .5]];
+      const hA = Pq(Aa, wa * .5, 1), hB = Pq(Bb, wb * .5, 1), fill = pearl[i % pearl.length];
+      segs.push(`<polygon points="${pts([Pq(Aa, wa, 1), Pq(Bb, wb, 1), Pq(Bb, wb, -1), Pq(Aa, wa, -1)])}" fill="${fill}" stroke="${fill}" stroke-width=".6"/><polygon points="${pts(scl)}" fill="#C9C2EE" opacity=".35"/><line x1="${f1(hA[0])}" y1="${f1(hA[1])}" x2="${f1(hB[0])}" y2="${f1(hB[1])}" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round"/>`);
+    }
+    serp = `<g filter="url(#mjSoft)" opacity=".92">${segs.reverse().join('')}</g>`;
+    for (let d = 1; d < today; d++) { const q = E(tDay(d)); dotsP += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.2" fill="${scol(d)}" stroke="#FFFFFF" stroke-width=".6"/>`; }
+    for (let d = today + 1; d <= n; d++) { const q = E(tDay(d)); dotsA += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.1" fill="${scol(d)}" fill-opacity=".8" stroke="#FFFFFF" stroke-width=".6"/>`; }
+    const s1x = cx, s1y = cy - OR - 12, r = 5;
+    star = `<path class="mj-tw" d="M${s1x} ${s1y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3} ${-r * .7} ${r * .3} ${-r * .3} ${r * .7} ${-r * .3} ${-r * .7} ${-r * .7} ${-r * .3} ${r * .7} ${-r * .3}z" fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/>`;
+    const H = E(tH), H2 = E(tH + .05), ang = Math.atan2(H2[1] - H[1], H2[0] - H[0]) * 180 / Math.PI;
+    head = `<circle cx="${f1(H[0])}" cy="${f1(H[1])}" r="15" fill="url(#mjGlow)"/><g transform="translate(${f1(H[0])} ${f1(H[1])}) rotate(${ang.toFixed(1)}) scale(.66)" filter="url(#mjSoft)">
+      <path d="M22 0 L30 0 M30 0 L34 -2.6 M30 0 L34 2.6" stroke="#E58BD0" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+      <path d="M-6 -6.2 C 2 -9.4, 11 -8.6, 17 -5 C 21.5 -2.6, 23 -1, 23 0 C 23 1, 21.5 2.6, 17 5 C 11 8.6, 2 9.4, -6 6.2 Z" fill="url(#mjHead)" stroke="#FFFFFF" stroke-width=".8"/>
+      <path d="M0 -3.2 C 5 -4.6, 10 -4.2, 15 -2 M0 3.2 C 5 4.6, 10 4.2, 15 2 M3 0 C 7 -1, 12 -1, 17 0" stroke="#FFFFFF" stroke-width=".6" fill="none" opacity=".8"/>
+      <ellipse cx="11.5" cy="-5.2" rx="2.6" ry="1.9" fill="url(#mjEye)" stroke="#2F3D7A" stroke-width=".4"/><ellipse cx="11.5" cy="5.2" rx="2.6" ry="1.9" fill="url(#mjEye)" stroke="#2F3D7A" stroke-width=".4"/>
+      <rect x="11.2" y="-6.6" width=".7" height="2.8" rx=".3" fill="#0D1533"/><circle cx="12.4" cy="-5.8" r=".5" fill="#FFFFFF"/>
+      <rect x="11.2" y="3.8" width=".7" height="2.8" rx=".3" fill="#0D1533"/><circle cx="12.4" cy="4.6" r=".5" fill="#FFFFFF"/>
+      <circle cx="20" cy="-1.3" r=".45" fill="#2F3D7A"/><circle cx="20" cy="1.3" r=".45" fill="#2F3D7A"/><path d="M8 -2 l1 -1.6 1 1.6 -1 1.6z" fill="#FFFFFF"/></g>`;
+  }
+  const pct = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
+  const label = `The Moon as a crystal, ${pct}% lit` + (c ? `, circled by a glowing serpent that grows through your cycle; its head is on cycle day ${c} and it closes the circle on day ${n}` : '');
+  return `<svg class="hero" viewBox="0 0 390 300" role="img" aria-label="${esc(label)}">
+    <defs><clipPath id="${idp}Lit"><path d="${litPath(p, R, cx, cy)}"${flip(cx)}/></clipPath></defs>
+    <circle cx="195" cy="150" r="128" fill="url(#mjGlow)" opacity="${N ? .55 : .9}"/>
+    <g class="mj-ray">${rays}</g>
+    <ellipse cx="195" cy="276" rx="150" ry="18" fill="none" stroke="url(#mjHolo)" stroke-width="1.4"/>
+    <ellipse cx="195" cy="276" rx="66" ry="8" fill="${N ? 'rgba(205,186,247,.14)' : 'rgba(255,255,255,.75)'}" stroke="url(#mjHolo)" stroke-width="1.6"/>
+    ${c ? `<circle cx="195" cy="150" r="106" fill="none" stroke="url(#mjHolo)" stroke-width=".9" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/>` : ''}
+    <g>${dotsA}${star}</g>
+    <g>${facD}</g><g clip-path="url(#${idp}Lit)">${facL}</g>
+    <circle cx="195" cy="150" r="82" fill="none" stroke="url(#mjHolo)" stroke-width="1.4"/>
+    ${serp}${dotsP}${head}
+    <g class="mj-ray"><circle cx="247" cy="96" r="16" fill="url(#mjGlow)"/><rect x="187" y="95.4" width="120" height="1.2" fill="url(#mjRayH)"/><rect x="246.4" y="56" width="1.2" height="80" fill="url(#mjRayV)"/><path d="M247 86 l2.4 7.6 7.6 2.4 -7.6 2.4 -2.4 7.6 -2.4 -7.6 -7.6 -2.4 7.6 -2.4z" fill="#FFFFFF"/></g>
+    <path class="mj-tw" d="M52 50 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".6"/>
+    <path class="mj-tw" style="animation-delay:1.4s" d="M340 214 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#FFFFFF" stroke="#9FB6FF" stroke-width=".6"/>
+    <path class="mj-tw" style="animation-delay:.7s" d="M328 30 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#F5D6E7"/>
+    <path class="mj-tw" style="animation-delay:2.1s" d="M40 232 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#A8F0E0"/>
+  </svg>`;
+}
+
+/* ---------- small building blocks ---------- */
+const MERKABA = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" class="mj-tw"><g fill="none" stroke="url(#mjHolo)" stroke-width="1.1" stroke-linejoin="round"><path d="M17 2 L30 25 L4 25 Z" fill="rgba(205,186,247,.18)"/><path d="M17 32 L4 9 L30 9 Z" fill="rgba(168,240,224,.14)"/></g><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".7"><path d="M17 2 L17 18 M4 25 L17 18 L30 25 M17 32 L17 16 M4 9 L17 16 L30 9"/></g><circle cx="17" cy="17" r="1.6" fill="#FFFFFF"/></svg>`;
+const card = (inner, cls = '') => `<section class="glass card ${cls}"><div class="shine" aria-hidden="true"></div>${inner}</section>`;
+const lab = (t, tag = 'h2', extra = '') => `<${tag} class="ht lab"${extra}>${esc(t)}</${tag}>`;
+const divider = '<div class="div" aria-hidden="true"></div>';
+const pageHead = (label, title, lead) => `<div class="phead"><div class="ht lab">${esc(label)}</div><h1 class="ht ttl h1">${esc(title)}</h1>${lead ? `<p class="ht lead">${esc(lead)}</p>` : ''}</div>`;
+function statusRow() {
+  const m = mphase(now), c = cday(now), s = season(c);
+  return `<div class="status">${miniMoon(A.MoonPhase(now) / 360, 34, {grad: true, ring: true})}<div class="ht">${esc(m.name)} · Moon in ${esc(msign(now))}${c ? `<br>Body: ${s} · day ${c}` : ''}</div></div>`;
+}
+
+/* ---------- views ---------- */
+let now = new Date(), view = '';
+const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ng: 'Company and clients'};
+
+function renderTop() {
+  $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
+}
+
+function renderToday() {
+  const m = mphase(now), c = cday(now), s = season(c), sg = msign(now), pNow = A.MoonPhase(now) / 360;
+  const pct = Math.round((1 - Math.cos(2 * Math.PI * pNow)) / 2 * 100), ph = PH[m.idx], pl = PLANETS[now.getDay()], rf = reflection(now, m);
+  let h = `<div class="herobox">${heroSvg(pNow, c, 'hero')}</div>
+  <div class="heroText"><h1 class="ht ttl">${esc(m.name)}</h1>
+  <div class="ht lab2">MOON IN ${up(sg)} · ${up(ELEM[sg])} · ${pct}% LIT</div>
+  <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
+  // Reflection
+  h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p><p class="ht lab2">${up(m.name)} · ${up(WD[now.getDay()])}</p>`, 'center');
+  // Day of the planet
+  const tr = pl.try[pgroup(m.idx)];
+  h += card(`<div class="row1"><div class="glow pg" aria-hidden="true">${pl.g}</div><h2 class="ht ttl h2">${esc(pl.title)}</h2></div>
+    <p class="ht"><b>Energy:</b> ${esc(pl.energy)}</p><p class="ht"><b>Focus:</b> ${esc(pl.focus)}</p>${divider}
+    ${lab('TRY TODAY · ' + up(pl.key) + ' × ' + up(m.name), 'h3')}<ul class="ht tl">${tr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${lab('CONNECT WITH ' + up(pl.key) + ' · 3 MIN', 'h3')}<p class="ht it conn">${esc(pl.connect)}</p>`);
+  // Your sky × today
+  const L = skyLinks(now);
+  if (L && L.length) {
+    const sunSign = signOf(P.natal.Sun), o = ui.sky >= 0 && ui.sky < L.length ? L[ui.sky] : null;
+    const flows = L.filter(x => !x.hard), hard = L.find(x => x.hard);
+    let sum = flows.length >= 2 ? `${MJ.TP[flows[0].tp].word} and ${MJ.TP[flows[1].tp].word.toLowerCase()} support you today. ${MJ.NP[flows[0].np].flow}`
+      : flows.length ? `${MJ.TP[flows[0].tp].word} supports you today. ${MJ.NP[flows[0].np].flow}` : 'A day to move with care. Choose one thing and do it well.';
+    h += card(`<div class="rowsb">${lab('YOUR SKY × TODAY')}<span class="ht small">${esc(sunSign)} Sun</span></div>
+      <div class="skygrid">${L.map((x, i) => `<button class="pill${i === ui.sky ? ' on' : ''}" data-act="sky" data-i="${i}" aria-expanded="${i === ui.sky}"><span class="pg2" aria-hidden="true">${x.g}</span><span class="ht">${esc(x.title)}</span></button>`).join('')}</div>
+      ${o ? `<div class="skypanel"><div class="row1"><span class="glow sg" aria-hidden="true">${o.g}</span><h3 class="ht ttl h3">${esc(o.title)}</h3></div>
+        <div class="ht lab2">MEANING</div><p class="ht p14">${esc(o.meaning)}</p>
+        <div class="ht lab2">MAIN MESSAGE</div><p class="ht it msg">${esc(o.msg)}</p>
+        <div class="ht lab2">PRACTICE · 3 MIN</div><p class="ht p14">${esc(o.practice)}</p></div>` : ''}
+      <p class="ht">${esc(sum)}</p>${hard ? `<p class="ht p14"><b>Watch:</b> ${esc(hard.title)}. ${esc(MJ.NP[hard.np].hard)}</p>` : ''}`);
+  } else {
+    h += card(`${lab('YOUR SKY × TODAY')}<p class="ht p14">Load your profile in Settings to see how today’s sky meets your birth chart.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
+  }
+  // Now
+  const tl = timeline(now), mm = mins(now);
+  let i = -1; tl.forEach((x, j) => { if (x.abs <= mm) i = j; });
+  const three = tl.slice(Math.max(0, i), Math.max(0, i) + 3);
+  const extra = x => [x.n, x.day === 1 ? 'tomorrow' : ''].filter(Boolean).join(' · ');
+  h += card(`<div class="rowsb">${lab(i >= 0 ? 'NOW' : 'NEXT')}${c ? `<span class="body"><span class="dot" style="background:${scol(c)}"></span><span class="ht">Body · ${s} · day ${c}</span></span>` : ''}</div>
+    ${three.length ? `<div class="nowrow"><span class="ht tbig">${hm(three[0].abs)}</span><span class="ht nowt">${esc(three[0].x)}${extra(three[0]) ? ` <span class="w4">· ${esc(extra(three[0]))}</span>` : ''}</span></div>${divider}
+    ${three.slice(1).map(x => `<div class="nextrow"><span class="ht tsm">${hm(x.abs)}</span><span class="ht">${esc(x.x)}${x.day === 1 ? '<span class="w4"> · tomorrow</span>' : ''}</span></div>`).join('')}
+    <a class="ht link" href="#day">See the whole day ›</a>`
+    : `<p class="ht p14">Your routine shows here once your profile is loaded.</p><a class="ht link" href="#settings">Open Settings ›</a>`}`);
+  h += '</div>';
+  $('#v-today').innerHTML = h;
+}
+
+function upcoming() {
+  const out = [], c = cday(now), s = season(c);
+  if (c) {
+    for (let i = 1; i < 60; i++) { const d = add(now, i); if (season(cday(d)) !== s) { out.push([season(cday(d)) + ' begins', d]); break; } }
+    for (let i = 1; i < 60; i++) { const d = add(now, i); if (cday(d) === 1) { out.push(['Next period (forecast)', d]); break; } }
+    if (P && P.routine && (P.routine.items || []).some(it => it.cycleDays && it.cycleDays.includes(22)))
+      for (let i = 1; i < 45; i++) { const d = add(now, i); if (cday(d) === 22) { out.push(['Monthly balance', d]); break; } }
+  }
+  ensureEv(add(now, -40), add(now, 60));
+  const t0 = now.getTime();
+  for (const k of [0, 2]) { const e = ev.find(e => e.k === k && e.t > t0); if (e) out.push([['New Moon', '', 'Full Moon'][k] + ' in ' + e.s, e.t]); }
+  for (const e of (P && P.events) || []) {
+    if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a;
+    if (dn(a) <= dn(now) && dn(b) >= dn(now)) out.push([e.title + ' · now, until ' + fmt(b), now]);
+    else if (dn(a) > dn(now) && dn(a) - dn(now) < 400) out.push([e.title + (c ? ' · arrives in ' + season(cday(a)) : ''), a]);
+  }
+  return out.sort((a, b) => a[1] - b[1]);
+}
+
+function renderDay() {
+  const L = agenda(now), mm = mins(now), c = cday(now);
+  let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
+  const notes_ = dayNotes(now);
+  let h = statusRow() + pageHead('TODAY · THE WHOLE DAY', WD[now.getDay()] + '’s flow', notes_.join(' ') || null) + '<div class="cards">';
+  h += card(L.length ? `<ul class="agenda">${L.map((x, i) => `<li class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><span class="ht tsm">${hm(x.t)}</span><span><span class="ht">${x.link ? `<a href="#${x.link}">${esc(x.x)}</a>` : esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</span></li>`).join('')}</ul>`
+    : `<p class="ht p14">Your routine shows here once your profile is loaded.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
+  if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab('BODY · ' + up(s) + ' · DAY ' + c)}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p><p class="ht p14">${esc(o.focus)}</p>`); }
+  const U = upcoming();
+  if (U.length) h += card(`${lab('COMING UP')}<ul class="uplist">${U.map(([a, d]) => { const n = dn(d) - dn(now); return `<li><span class="ht">${esc(a)}</span><b class="ht">${fmt(d)} · ${n <= 0 ? 'today' : 'in ' + n + 'd'}</b></li>`; }).join('')}</ul>`);
+  h += '</div>';
+  $('#v-day').innerHTML = h;
+}
+
+const axDay = () => mins(now) < 240 ? add(now, -1) : now;
+function renderAxis() {
+  const d = axDay(), k = ymd(d), a = axis[k] || {}, m = mphase(d), pl = PLANETS[d.getDay()], c = cday(d), s = season(c), clar = a.clarity || 0;
+  let h = statusRow() + pageHead('AXIS · NIGHTLY CHECK-IN', 'Tonight’s Axis', 'Did today make me clearer, or more confused?') + '<div class="cards">';
+  h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="Clarity ${n}, ${MJ.CLAR[n - 1]}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
+    <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
+  const pr = practices(d, m), done = a.prac || [];
+  h += card(`${lab('5-MINUTE PRACTICES · TODAY')}<p class="ht small">Chosen for a ${esc(pl.key)} day, the Moon in ${esc(msign(d))}${s ? ' and your ' + s : ''}.</p>
+    ${pr.map((x, i) => `<button class="prac" data-act="prac" data-i="${i}" aria-pressed="${!!done[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2])}</span><span class="ht p13">${esc(x[3])}</span></span><span class="chk${done[i] ? ' on' : ''}" aria-hidden="true">${done[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
+  h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
+    `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
+  const sun = d.getDay() === 0;
+  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">☉</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? 'Today is the Day of the Sun: your weekly review. Tap to open.' : 'Opens on Sunday, the Day of the Sun. Habits, ratings and what the week taught you. Tap to open.'}</div></div></a>`;
+  const H = Object.entries(axis).filter(([dd, x]) => isDate(dd) && x && (x.clarity || x.pull || x.conn || x.clear)).sort((x, y) => y[0] < x[0] ? -1 : 1).slice(0, 7);
+  h += card(`${lab('RECENT NIGHTS')}${H.length ? H.map(([dd, x]) => { const D = pd(dd), mp = mphase(D); return `<div class="hrow">${miniMoon(mp.p, 22)}<div class="grow"><div class="ht b14">${esc(fmt(D, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${esc(mp.name)} · ${esc(msign(D))}</div>${x.pull ? `<div class="ht p13">${esc(x.pull)}</div>` : ''}</div><div class="dots" aria-label="Clarity ${x.clarity || 0} of 5">${[1, 2, 3, 4, 5].map(n => `<span class="${n <= (x.clarity || 0) ? 'on' : ''}"></span>`).join('')}</div></div>`; }).join('') : '<p class="ht p14">Your nightly check-ins will show here.</p>'}`);
+  h += '</div>';
+  $('#v-axis').innerHTML = h;
+}
+
+const sunday = d => add(d, -d.getDay());
+function renderWeekly() {
+  const wk = sunday(now), k = ymd(wk), w = weekly[k] || {}, hb = w.habits || {}, rt = w.rates || {};
+  const rv = P && P.routine && (P.routine.items || []).find(it => it.link === 'weekly');
+  let h = statusRow() + pageHead('AXIS · WEEKLY REVIEW', 'Weekly Review', 'Sunday, Day of the Sun' + (rv ? ' · ' + rv.t + (rv.n === '1 hour' ? ' to ' + hm(toMin(rv.t) + 60) : '') : '')) + '<div class="cards">';
+  h += card(`${lab('YOUR HOUR')}${MJ.WEEK_STEPS.map(([m, l]) => `<div class="steprow"><span class="ht tsm">${m}</span><span class="ht p14">${esc(l)}</span></div>`).join('')}`, 'g8');
+  h += card(`${lab('HABITS · DAYS THIS WEEK')}<p class="ht small">Week of ${esc(fmt(wk, {day: 'numeric', month: 'long'}))}</p>${MJ.HAB.map((x, i) => `<div class="habrow"><span class="ht grow b145">${esc(x)}</span><button class="round" data-act="hab" data-i="${i}" data-x="-1" aria-label="${esc(x)}: one day less">−</button><span class="ht hv">${hb[x] ?? 0} / 7</span><button class="round" data-act="hab" data-i="${i}" data-x="1" aria-label="${esc(x)}: one day more">+</button></div>`).join('')}`, 'g2');
+  h += card(`${lab('HOW I FELT · 1 TO 5')}${MJ.RAT.map(r => `<div class="ratrow"><span class="ht b14 rl">${r}</span><span class="rates">${[1, 2, 3, 4, 5].map(n => `<button class="rate${rt[r] === n ? ' on' : ''}" data-act="rate" data-r="${r}" data-n="${n}" aria-pressed="${rt[r] === n}" aria-label="${r} ${n} of 5">${n}</button>`).join('')}</span></div>`).join('')}`);
+  h += card(`<label for="wk-words" class="ht ql">Three words for this week</label><input id="wk-words" class="field" data-in="wk" data-f="words" placeholder="Bold · tender · focused" value="${esc(w.words || '')}">
+    <label for="wk-work" class="ht ql">What worked, and what didn’t? Why?</label><textarea id="wk-work" class="field" rows="3" data-in="wk" data-f="work">${esc(w.work || '')}</textarea>
+    <label for="wk-lesson" class="ht ql">What did the week teach me about myself and my cycle?</label><textarea id="wk-lesson" class="field" rows="4" data-in="wk" data-f="lesson" placeholder="Five lines or more…">${esc(w.lesson || '')}</textarea>
+    <button class="btn" data-act="wkSave">Save the week</button><span class="ht small saved" id="wkMsg" role="status"></span>`);
+  h += '</div>';
+  $('#v-weekly').innerHTML = h;
+}
+
+const best = e => e === 'C' ? ['Summer', 'Spring'] : e === 'B' ? ['Autumn'] : ['Winter', 'Spring', 'Summer', 'Autumn'];
+function renderPlan() {
+  const c = cday(now), s = season(c), m = mphase(now), wax = m.idx <= 3 ? 'a waxing Moon' : m.idx === 4 ? 'the Full Moon' : 'a waning Moon';
+  const lead = s ? `${s} and ${wax}: ${SEA[s].plan}.` : `The order of your day, with ${wax}.`;
+  const L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
+  let h = statusRow() + pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
+  h += `<div class="order" aria-label="Order of the day: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
+  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc(MJ.PRI[t.p] + ' · ' + MJ.EN[t.e].slice(2) + ' · ' + (t.goal || ''))}</span></span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button><button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">×</button></div>`; }).join('')
+    : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
+  if (L.length) h += `<p class="ht p13 note">${s ? `Bold tasks fit ${s} best. ` : ''}Category 3 waits until 1 and 2 are done. Tap a task to tick it off.${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
+  const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
+  h += card(`${lab('NEW TASK')}<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
+    <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
+    <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
+    <div class="ht ql">Goal</div><div class="g2">${MJ.GOALS.map(v => seg('ng', v, v)).join('')}</div>
+    <button class="btn" type="submit">Add task</button></form>`);
+  h += '</div>';
+  const keep = $('#tTitle') ? $('#tTitle').value : '';
+  $('#v-plan').innerHTML = h;
+  if (keep) $('#tTitle').value = keep;
+}
+
+function renderMoon() {
+  if (!ui.mv) ui.mv = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (!ui.sel) ui.sel = new Date(now);
+  const mv = ui.mv, last = new Date(mv.getFullYear(), mv.getMonth() + 1, 0);
+  ensureEv(add(mv, -1), add(last, 1));
+  let h = `<div class="monthnav"><button class="navb" data-act="mprev" aria-label="Previous month">‹</button><div class="center"><h1 class="ht ttl h1m">${esc(mv.toLocaleDateString('en-GB', {month: 'long'}))}</h1><div class="ht lab">${mv.getFullYear()}</div></div><button class="navb" data-act="mnext" aria-label="Next month">›</button></div>`;
+  h += `<div class="cal${ui.mark ? ' marking' : ''}">` + [1, 2, 3, 4, 5, 6, 0].map((i, j) => `<div class="dow"><span>${'MTWTFSS'[j]}</span><span class="pgl" title="${PLANETS[i].key}">${PLANETS[i].g}</span></div>`).join('');
+  for (let i = 0; i < mod(mv.getDay() - 1, 7); i++) h += '<div></div>';
+  for (let i = 1; i <= last.getDate(); i++) {
+    const d = new Date(mv.getFullYear(), mv.getMonth(), i), k = ymd(d), c = cday(d), mp = mphase(d), e = evByDay[k], big = e && (e.k === 0 || e.k === 2), nt = notes[k];
+    const cls = [dn(d) === dn(now) ? 'today' : '', dn(d) === dn(ui.sel) ? 'sel' : '', big ? 'ev' : ''].join(' ');
+    h += `<button class="cell ${cls}" data-act="mday" data-d="${k}" aria-pressed="${dn(d) === dn(ui.sel)}" aria-label="${esc(fmt(d, {day: 'numeric', month: 'long'}))}, ${esc(mp.name)}${c ? ', cycle day ' + c : ''}${nt && (nt.t || (nt.f || []).length) ? ', has a Moon note' : ''}">${miniMoon(mp.p, 18)}<span class="cn">${i}</span>${c ? `<span class="bar" style="background:${scol(c)}"></span>` : ''}${nt && (nt.t || (nt.f || []).length) ? '<span class="ndot" aria-hidden="true"></span>' : ''}${c === 1 ? '<span class="one" aria-hidden="true">1</span>' : ''}</button>`;
+  }
+  h += '</div>';
+  const marks = [];
+  for (let i = 1; i <= last.getDate(); i++) { const d = new Date(mv.getFullYear(), mv.getMonth(), i), a = season(cday(add(d, -1))), b = season(cday(d)); if (b && a !== b) marks.push(b + ' ' + fmt(d)); }
+  for (const e of (P && P.events) || []) { if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a; if (a <= last && b >= mv) marks.push(e.title + ' ' + fmt(a) + '–' + fmt(b)); }
+  h += `<div class="legend">${['Winter', 'Spring', 'Summer', 'Autumn'].map(s => `<span><i style="background:${SEA[s].col}"></i>${s}</span>`).join('')}<span><i class="nd"></i>Moon note</span>${marks.length ? `<span class="ht full">This month: ${esc(marks.join(' · '))}</span>` : ''}</div>`;
+  // Moon note for the selected day
+  const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), c = cday(d), nt = notes[k] || {t: '', f: []};
+  h += `<div class="cards">` + card(`<div class="row1">${miniMoon(mp.p, 40, {ring: true})}<div class="grow"><h2 class="ht lab">MOON NOTE · ${up(fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</h2><div class="ht ttl h3">${esc(mp.name)} in ${esc(sg)}</div></div></div>
+    <p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
+    <div class="ht ql">How did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${f}</button>`).join('')}</div>
+    <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>
+    <div class="ht small">Saved on this iPhone${c ? ' · Body: ' + season(c) + ', day ' + c : ''}. Notes feed Insight, so you can see what each Moon brings you.</div>`) + '</div>';
+  const st = S.starts.filter(isDate).sort(), lastStart = st.filter(x => x <= ymd(now)).pop() || st[0];
+  h += `<div class="markrow"><button class="markbtn${ui.mark ? ' on' : ''}" data-act="mark" aria-pressed="${ui.mark}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>${ui.mark ? 'Cancel' : 'Mark Winter start'}</button>
+    <span class="ht p125">${ui.mark ? 'Now tap the day your Winter (bleeding) began, on the calendar above. The whole month re-aligns.' : lastStart ? `Winter began ${esc(fmt(pd(lastStart)))} · ${S.len}-day cycle.` : 'Tap here, then the day your bleeding began.'}</span></div>`;
+  $('#v-moon').innerHTML = h;
+}
+
+function renderInsight() {
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const nights = Object.entries(axis).filter(([d, a]) => isDate(d) && a && a.clarity);
+  const byP = PHN.map(() => []), byE = {Fire: [], Earth: [], Air: [], Water: []}, byS = {Winter: [], Spring: [], Summer: [], Autumn: []};
+  for (const [d, a] of nights) { const D = pd(d); byP[mphase(D).idx].push(a.clarity); byE[ELEM[msign(D)]].push(a.clarity); const s = season(cday(D)); if (s) byS[s].push(a.clarity); }
+  const withData = byP.map((a, i) => [i, a]).filter(x => x[1].length);
+  const bestP = withData.slice().sort((a, b) => avg(b[1]) - avg(a[1]))[0], worstP = withData.slice().sort((a, b) => avg(a[1]) - avg(b[1]))[0];
+  const title = bestP ? 'Clearest at ' + PHN[bestP[0]] : 'Your patterns';
+  const lead = bestP && worstP && bestP[0] !== worstP[0] ? `Your clarity peaks at the ${PHN[bestP[0]]} and dips at the ${PHN[worstP[0]]}.` : nights.length ? 'Keep checking in: each night adds a point.' : 'Each night you check in adds a point here.';
+  let h = statusRow() + pageHead('INSIGHT · ' + nights.length + ' NIGHT' + (nights.length === 1 ? '' : 'S'), title, lead) + '<div class="cards">';
+  const PF = [.02, .14, .25, .37, .5, .62, .75, .87];
+  const bars = byP.map((a, i) => { const v = avg(a), hh = v / 5 * 110, x = 7 + i * 40; return `<rect x="${x}" y="${(122 - hh).toFixed(1)}" width="26" height="${hh.toFixed(1)}" rx="8" fill="url(#mjCol)" stroke="${bestP && i === bestP[0] ? '#6A4FC8' : '#FFFFFF'}" stroke-width="1.2"/>${a.length ? `<text x="${x + 13}" y="${(116 - hh).toFixed(1)}" text-anchor="middle" class="svgt">${v.toFixed(1)}</text>` : `<text x="${x + 13}" y="118" text-anchor="middle" class="svgt">–</text>`}<circle cx="${x + 13}" cy="138" r="7" class="mdark"/><path d="${litPath(PF[i], 7, x + 13, 138)}"${S.hemi === 'S' ? ` transform="translate(${2 * (x + 13)} 0) scale(-1 1)"` : ''} fill="#FFFFFF"/>`; }).join('');
+  h += card(`<div class="rowsb">${lab('CLARITY BY MOON PHASE')}<span class="ht small">${nights.length} night${nights.length === 1 ? '' : 's'}</span></div>
+    <svg width="100%" viewBox="0 0 320 150" role="img" aria-label="Average clarity by Moon phase: ${PHN.map((n, i) => n + ' ' + (byP[i].length ? avg(byP[i]).toFixed(1) : 'no data')).join(', ')}">${bars}</svg>
+    <p class="ht p135">${bestP && worstP && bestP[0] !== worstP[0] ? `Schedule decisions for the ${PHN[bestP[0]]}. At the ${PHN[worstP[0]]}, plan less and listen more.` : 'Check in each night at the Axis. After a few weeks, your clearest phase shows here.'}</p>`);
+  const barRow = (k, a, col) => `<div class="brow"><span class="ht b135">${k}</span><span class="track"><span class="${col ? '' : 'holo-bar'}" style="width:${avg(a) / 5 * 100}%${col ? `;background:linear-gradient(90deg,${col}AA,${col})` : ''}"></span></span><span class="ht jv r">${a.length ? avg(a).toFixed(1) : '–'}</span></div>`;
+  h += card(`${lab('BY MOON ELEMENT')}${Object.entries(byE).map(([k, a]) => barRow(k, a)).join('')}`);
+  h += card(`${lab('BY CYCLE SEASON · REFERENCE')}${Object.entries(byS).map(([k, a]) => barRow(k, a, SEA[k].col)).join('')}`);
+  const W = Object.entries(weekly).filter(([k]) => isDate(k)).sort((a, b) => b[0] < a[0] ? -1 : 1).slice(0, 4), Lc = 2 * Math.PI * 26;
+  h += card(`${lab('HABITS · LAST 4 WEEKS · DAYS OF 7')}<div class="rings">${MJ.HAB.map(x => { const v = W.length ? avg(W.map(w => +((w[1].habits || {})[x] || 0))) : 0; return `<div><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="url(#mjRingG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(v / 7 * Lc).toFixed(1)} ${Lc.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" class="svgt2">${W.length ? v.toFixed(1) : '–'}</text></svg><span class="ht small">${esc(x === 'Felt conscious' ? 'Conscious' : x)}</span></div>`; }).join('')}</div>`);
+  const G = [['New Moon', [0], .02], ['Waxing', [1, 2, 3], .3], ['Full Moon', [4], .5], ['Waning', [5, 6, 7], .8]], cnt = G.map(() => ({})), nN = G.map(() => 0);
+  let total = 0;
+  for (const [k, n] of Object.entries(notes)) { if (!isDate(k) || !n || !(n.f || []).length) continue; total++; const gi = G.findIndex(g => g[1].includes(mphase(pd(k)).idx)); nN[gi]++; for (const f of n.f) cnt[gi][f] = (cnt[gi][f] || 0) + 1; }
+  const tops = cnt.map(o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]));
+  const where = ['at the New Moon', 'in the waxing days', 'at the Full Moon', 'in the waning days'];
+  const sent = G.map((g, i) => [i, nN[i]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([i]) => `${tops[i][0]} leads ${where[i]}.`).join(' ');
+  h += card(`<div class="rowsb">${lab('MOON NOTES · FEELINGS BY PHASE')}<span class="ht small">${total} note${total === 1 ? '' : 's'}</span></div>
+    ${G.map((g, i) => `<div class="frow">${miniMoon(g[2], 22)}<span class="ht b135 fk">${g[0]}</span><span class="chips sm">${tops[i].length ? tops[i].map((t, j) => `<span class="chip${j ? '' : ' on'}">${t}</span>`).join('') : '<span class="ht small">–</span>'}</span></div>`).join('')}
+    <p class="ht p135">${total ? esc(sent) : 'Tap feelings in your Moon notes (Moon tab). They gather here by phase.'}</p>`);
+  h += `<p class="ht small foot">Patterns sharpen after 2 to 3 lunar months.</p></div>`;
+  $('#v-insight').innerHTML = h;
+}
+
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function renderSettings() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, o = -new Date().getTimezoneOffset();
+  const tzs = 'UTC' + (o >= 0 ? '+' : '−') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
+  const nT = Object.keys(tasks).length, nA = Object.keys(axis).length, nW = Object.keys(weekly).length, nN = Object.keys(notes).length;
+  const seg = (act, v, cur, l) => `<button class="seg${cur === v ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`;
+  const loc = S.loc || (P && P.location), st = sunTimes(now);
+  let h = pageHead('SETTINGS', 'Settings', 'Everything stays on this iPhone.') + '<div class="cards">';
+  h += card(`${lab('YOUR PROFILE')}<p class="ht p14">${P ? `Loaded${P.name ? ' for ' + esc(P.name) : ''}. Phrases updated ${P.updated && isDate(P.updated) ? esc(fmt(pd(P.updated), {day: 'numeric', month: 'long', year: 'numeric'})) : '–'}.` : 'Your profile brings your birth chart, routine, places, dates and your phrases of the day. It is a private file: it never goes into the app’s public code.'}</p>
+    <p class="ht p13">${P ? 'When you receive a new profile file (new phrases, a new routine), load it here. Your logs stay as they are.' : 'Save the file you received to Files, then tap below and pick it.'}</p>
+    <button class="btn" data-act="pick">${P ? 'Load a new profile' : 'Load my profile'}</button>`);
+  h += card(`${lab('YOUR DATA')}<p class="ht p14">On this iPhone: ${nT} task${nT === 1 ? '' : 's'}, ${nA} night${nA === 1 ? '' : 's'}, ${nW} week${nW === 1 ? '' : 's'}, ${nN} Moon note${nN === 1 ? '' : 's'}. ${meta.lastBackup ? 'Last backup: ' + esc(fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'})) + '.' : 'No backup saved yet.'}</p>
+    <p class="ht p13">Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
+    <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>`);
+  h += card(`${lab('YOUR CYCLE · REFERENCE')}<div class="g2"><div><label for="cLen" class="ht ql">Cycle length (days)</label><input id="cLen" class="field" type="number" inputmode="numeric" min="21" max="40" value="${S.len}" data-ch="len"></div><div><label for="cBleed" class="ht ql">Bleeding days</label><input id="cBleed" class="field" type="number" inputmode="numeric" min="2" max="9" value="${S.bleed}" data-ch="bleed"></div></div>
+    <div class="ht ql">Winter starts you marked</div>${S.starts.length ? `<div class="chips">${S.starts.slice().sort().reverse().map(x => `<span class="chip">${esc(fmt(pd(x), {day: 'numeric', month: 'short', year: 'numeric'}))}<button class="x" data-act="unstart" data-d="${x}" aria-label="Remove ${esc(fmt(pd(x), {day: 'numeric', month: 'long'}))}">×</button></span>`).join('')}</div>` : '<p class="ht p13">None yet.</p>'}
+    <p class="ht p13">Add a new one on the Moon tab: Mark Winter start, then tap the day.</p>`);
+  h += card(`${lab('LOOK')}<div class="g3">${seg('look', 'auto', S.look, 'Auto')}${seg('look', 'day', S.look, 'Day')}${seg('look', 'night', S.look, 'Night')}</div>
+    <p class="ht p13">Auto turns MiRaj dark after sunset${place() && st ? ' (today ' + hm(mins(st.rise)) + ' to ' + hm(mins(st.set)) + ' in ' + esc(loc.name || 'your place') + ')' : loc ? '. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place' : ', using 06:00 to 18:30 until you set your place'}.</p>
+    <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>`);
+  h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g2">${seg('hemi', 'N', S.hemi, 'Northern sky')}${seg('hemi', 'S', S.hemi, 'Southern sky')}</div>
+    ${lab('TIME ZONE', 'h3')}<p class="ht p13">Following this iPhone: ${esc(tz)} (${tzs}). When you travel, the Moon and your day follow the phone’s clock.</p>`);
+  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MiRaj is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MiRaj then opens full screen and works offline.'}</p><p class="ht small">Version ${APP_VERSION}</p>`);
+  h += '</div>';
+  $('#v-settings').innerHTML = h;
+}
+
+const R = {today: renderToday, day: renderDay, axis: renderAxis, weekly: renderWeekly, plan: renderPlan, moon: renderMoon, insight: renderInsight, settings: renderSettings};
+const NAV = {today: 'today', day: 'today', axis: 'axis', weekly: 'axis', plan: 'plan', moon: 'moon', insight: 'insight'};
+function render(v = view) { renderTop(); R[v](); }
+function route() {
+  const h = location.hash.slice(1), v = R[h] ? h : 'today', changed = v !== view;
+  view = v; document.body.dataset.view = v;
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'v-' + v;
+  for (const a of document.querySelectorAll('nav a')) { if (a.getAttribute('href') === '#' + NAV[v]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  render(v);
+  if (changed) window.scrollTo(0, 0);
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(txt, btn, fn) {
+  $('#toastTxt').textContent = txt; const b = $('#toastBtn'); b.hidden = !btn;
+  if (btn) { b.textContent = btn; b.onclick = () => { fn(); $('#toast').hidden = true; }; }
+  $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('#toast').hidden = true, btn ? 6000 : 3500);
+}
+const flash = (id, txt) => { const e = $(id); if (!e) return; e.textContent = txt; setTimeout(() => { if ($(id)) $(id).textContent = ''; }, 2500); };
+
+/* ---------- profile, backup, restore ---------- */
+function useProfile(j) {
+  const ok = a => Array.isArray(a) && a.every(x => Array.isArray(x) && x.every(y => typeof y === 'string'));
+  const p = {name: typeof j.name === 'string' ? j.name : '', updated: isDate(j.updated) ? j.updated : ''};
+  if (j.location && typeof j.location.lat === 'number' && typeof j.location.lon === 'number') p.location = {name: String(j.location.name || ''), lat: j.location.lat, lon: j.location.lon};
+  if (j.natal && typeof j.natal === 'object') { p.natal = {}; for (const k of Object.keys(MJ.NP)) if (typeof j.natal[k] === 'number') p.natal[k] = norm(j.natal[k]); }
+  if (j.phrases && ok(j.phrases.phases) && j.phrases.phases.length === 8) p.phrases = {phases: j.phrases.phases, questions: ok(j.phrases.questions) && j.phrases.questions.length === 7 ? j.phrases.questions : MJ.REFLECT.questions};
+  if (j.routine && typeof j.routine === 'object') p.routine = {sleep: Array.isArray(j.routine.sleep) ? j.routine.sleep : [], items: Array.isArray(j.routine.items) ? j.routine.items : [], notes: Array.isArray(j.routine.notes) ? j.routine.notes : []};
+  if (Array.isArray(j.events)) p.events = j.events.filter(e => e && isDate(e.from) && typeof e.title === 'string');
+  if (j.birth && typeof j.birth === 'object') p.birth = j.birth;
+  P = p;
+  if (j.cycle && Array.isArray(j.cycle.starts)) {
+    const fresh = !S.starts.length;
+    S.starts = [...new Set([...S.starts, ...j.cycle.starts.filter(isDate)])].sort();
+    if (fresh) { if (+j.cycle.len >= 21 && +j.cycle.len <= 40) S.len = +j.cycle.len; if (+j.cycle.bleed >= 2 && +j.cycle.bleed <= 9) S.bleed = +j.cycle.bleed; }
+  }
+  save();
+}
+function useBackup(j) {
+  const s = j.S || {}, obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+  S.starts = [...new Set([...S.starts, ...(Array.isArray(s.starts) ? s.starts.filter(isDate) : [])])].sort();
+  if (+s.len >= 21 && +s.len <= 40) S.len = +s.len; if (+s.bleed >= 2 && +s.bleed <= 9) S.bleed = +s.bleed;
+  if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look;
+  for (const [k, v] of Object.entries(obj(j.tasks))) if (v && typeof v.title === 'string') tasks[k] = v;
+  for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
+  for (const [k, v] of Object.entries(obj(j.weekly))) if (isDate(k) && v) weekly[k] = v;
+  for (const [k, v] of Object.entries(obj(j.notes))) if (isDate(k) && v) notes[k] = v;
+  if (j.P && typeof j.P === 'object') useProfile(Object.assign({cycle: null}, j.P));
+  save();
+}
+async function backup() {
+  const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 2, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes};
+  const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
+  let done = false;
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MiRaj backup'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (!done) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+  meta.lastBackup = stamp.toISOString(); save(); render(); flash('#dataMsg', 'Backup saved.');
+}
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let j; try { j = JSON.parse(await f.text()); } catch (err) { toast('That file is not a MiRaj file.'); return; }
+  if (!j || (j.app && j.app !== 'MiRaj')) { toast('That file is not a MiRaj file.'); return; }
+  if (j.kind === 'profile') { useProfile(j); toast('Your profile is loaded' + (P.name ? ', ' + P.name : '') + '.'); }
+  else if (j.S || j.settings || j.tasks || j.axis) { useBackup(j); toast('Backup restored.'); }
+  else { toast('That file is not a MiRaj file.'); return; }
+  if (S.starts.length || P) $('#welcome').hidden = true;
+  all();
+};
+
+/* ---------- taps and typing ---------- */
+const axRec = () => { const k = ymd(axDay()); return axis[k] || (axis[k] = {}); };
+const wkRec = () => { const k = ymd(sunday(now)); return weekly[k] || (weekly[k] = {habits: {}, rates: {}}); };
+const ACT = {
+  sky: b => { const i = +b.dataset.i; ui.sky = ui.sky === i ? -1 : i; renderToday(); const el = document.querySelector(`[data-act=sky][data-i="${i}"]`); if (el) el.focus({preventScroll: true}); },
+  clar: b => { const a = axRec(); a.clarity = +b.dataset.n; a.saved = new Date().toISOString(); save(); renderAxis(); },
+  prac: b => { const a = axRec(), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = !a.prac[i]; save(); renderAxis(); },
+  axSave: () => { const a = axRec(); for (const [f] of MJ.AXQ) { const el = $('#ax-' + f); if (el) a[f] = el.value; } a.saved = new Date().toISOString(); if (save()) { renderAxis(); flash('#axMsg', 'Saved'); } },
+  hab: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i]; w.habits = w.habits || {}; w.habits[x] = Math.max(0, Math.min(7, (w.habits[x] || 0) + +b.dataset.x)); save(); renderWeekly(); },
+  rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
+  wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },
+  np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); }, ng: b => { ui.ng = b.dataset.v; renderPlan(); },
+  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; save(); renderPlan(); } },
+  del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast('Task deleted.', 'Undo', () => { tasks[id] = t; save(); renderPlan(); }); },
+  clearDone: () => { const gone = Object.entries(tasks).filter(([, t]) => t.done); for (const [id] of gone) delete tasks[id]; save(); renderPlan(); toast(gone.length + ' done task' + (gone.length === 1 ? '' : 's') + ' cleared.', 'Undo', () => { for (const [id, t] of gone) tasks[id] = t; save(); renderPlan(); }); },
+  mprev: () => { ui.mv = new Date(ui.mv.getFullYear(), ui.mv.getMonth() - 1, 1); renderMoon(); },
+  mnext: () => { ui.mv = new Date(ui.mv.getFullYear(), ui.mv.getMonth() + 1, 1); renderMoon(); },
+  mday: b => {
+    const d = pd(b.dataset.d);
+    if (ui.mark) {
+      const before = S.starts.slice(), k = b.dataset.d;
+      const near = S.starts.find(x => Math.abs(dn(pd(x)) - dn(d)) <= 12);
+      S.starts = [...new Set(S.starts.filter(x => x !== near).concat(k))].sort();
+      ui.mark = false; ui.sel = d; save(); all();
+      toast('Winter start set: ' + fmt(d, {day: 'numeric', month: 'long'}) + '.', 'Undo', () => { S.starts = before; save(); all(); });
+    } else { ui.sel = d; renderMoon(); }
+  },
+  mark: () => { ui.mark = !ui.mark; renderMoon(); },
+  feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },
+  look: b => { S.look = b.dataset.v; save(); applyLook(); render(); },
+  hemi: b => { S.hemi = b.dataset.v; save(); render(); },
+  pick: () => $('#file').click(),
+  backup: () => backup(),
+  unstart: b => { const k = b.dataset.d, before = S.starts.slice(); S.starts = S.starts.filter(x => x !== k); save(); all(); toast('Removed ' + fmt(pd(k), {day: 'numeric', month: 'long'}) + '.', 'Undo', () => { S.starts = before; save(); all(); }); },
+  geo: () => {
+    if (!navigator.geolocation) { flash('#geoMsg', 'Location is not available here.'); return; }
+    flash('#geoMsg', 'Finding your place…');
+    navigator.geolocation.getCurrentPosition(p => { S.loc = {name: 'this iPhone’s place', lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); applyLook(); render(); flash('#geoMsg', 'Place updated.'); },
+      () => flash('#geoMsg', 'Location was not shared. You can allow it in iPhone Settings.'), {timeout: 15000, maximumAge: 36e5});
+  },
+  begin: () => {
+    const v = $('#wStart').value, l = +$('#wLen').value, b = +$('#wBleed').value;
+    if (!isDate(v)) { $('#wStart').focus(); return; }
+    S.starts = [...new Set([...S.starts, v])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = b >= 2 && b <= 9 ? b : 5;
+    save(); $('#welcome').hidden = true; all();
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b, e); } });
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset) return;
+  if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
+  else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
+  else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); save(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, v = +el.value;
+  if (el.dataset.ch === 'len') { if (v >= 21 && v <= 40) { S.len = v; save(); all(); } else el.value = S.len; }
+  if (el.dataset.ch === 'bleed') { if (v >= 2 && v <= 9) { S.bleed = v; save(); all(); } else el.value = S.bleed; }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'tForm') return; e.preventDefault();
+  const title = $('#tTitle').value.trim(); if (!title) { $('#tTitle').focus(); return; }
+  tasks['t' + Date.now().toString(36)] = {title, p: ui.np, e: ui.ne, goal: ui.ng, done: false, created: new Date().toISOString()};
+  save(); $('#tTitle').value = ''; renderPlan(); toast('Task added.');
+});
+window.addEventListener('hashchange', route);
+
+/* ---------- time passing ---------- */
+function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
+function typing() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+function tick() {
+  const d = new Date();
+  if (d.getMinutes() === now.getMinutes() && ymd(d) === ymd(now)) return;
+  const newDay = ymd(d) !== ymd(now); now = d;
+  if (newDay) { ui.mv = null; ui.sel = null; ui.sky = -1; }
+  const wasN = N; applyLook();
+  if (typing() && !newDay) { renderTop(); return; }
+  if (newDay || wasN !== N || view === 'today' || view === 'day') render();
+}
+setInterval(tick, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* ---------- first run ---------- */
+function welcome() {
+  const w = $('#welcome'); w.hidden = false;
+  $('#wMoon').innerHTML = heroSvg(A.MoonPhase(now) / 360, 0, 'wel');
+  $('#wStart').value = ymd(now); $('#wStart').max = ymd(now);
+}
+
+now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
+if (!S.starts.length && !P) welcome();
+
+/* ---------- offline and updates ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => { const nw = reg.installing; nw && nw.addEventListener('statechange', () => {
+      if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('A new version of MiRaj is ready.', 'Reload', () => location.reload()); }); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
+window.__mj = {agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
+})();

@@ -1,0 +1,221 @@
+/* MiRaj · text library.
+   Generic texts only: nothing personal lives in the published code.
+   Personal data (birth chart, routine, location, your own phrases) comes from
+   the private profile file you load on the iPhone (Settings › Load my profile). */
+'use strict';
+const MJ = {};
+
+MJ.SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+MJ.ELEM = {Aries:'Fire',Leo:'Fire',Sagittarius:'Fire',Taurus:'Earth',Virgo:'Earth',Capricorn:'Earth',Gemini:'Air',Libra:'Air',Aquarius:'Air',Cancer:'Water',Scorpio:'Water',Pisces:'Water'};
+MJ.ETXT = {Fire:'initiative, pitching, visibility',Earth:'finance, contracts, structure',Air:'conversations, networking, writing',Water:'intuition, relationships, rest'};
+
+/* the 8 phases: name, word, sentence */
+MJ.PHN = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+MJ.PH = [
+  ['Seed','Plant one clear intention. Less doing, more choosing.'],
+  ['First steps','Begin quietly. Small moves build momentum.'],
+  ['Decide','Act through resistance. Make the call you have been circling.'],
+  ['Refine','Polish and push. Adjust the details before the peak.'],
+  ['Harvest','Be seen and celebrate what has grown. Let emotions settle before deciding.'],
+  ['Share','Teach, thank and pass on what you have learned.'],
+  ['Release','Close loops. Let go of what no longer fits.'],
+  ['Rest','Rest and listen. Clarity comes from stillness.']
+];
+
+/* cycle seasons: a quiet body reference */
+MJ.SEA = {
+  Winter:{col:'#687CC8',word:'Acceptance',work:'Vision, intentions, light admin',gym:'Gentle: walk, yoga or mobility',plan:'vision, light admin, rest',
+    focus:'Slow down. Vision, intentions and reading the field; light admin only.'},
+  Spring:{col:'#4DB3A9',word:'Energy',work:'Plan, brainstorm, draft proposals',gym:'Build strength',plan:'plan, draft, begin',
+    focus:'Ideas rise. Plan, brainstorm, draft and start new habits.'},
+  Summer:{col:'#E58BD0',word:'Magnetism',work:'Meetings, negotiations, calls',gym:'Hardest training of the month',plan:'close, sign, negotiate',
+    focus:'Your peak. Meetings, negotiations, closing deals and decisive calls.'},
+  Autumn:{col:'#8A4FB5',word:'Patience',work:'Reviews, contracts, finance',gym:'Moderate, then ease off',plan:'review, finish, follow up',
+    focus:'Detail mode. Reviews, contracts, finance and follow-ups by message.'}
+};
+
+/* planet of each weekday (index = getDay(), 0 = Sunday).
+   try: two activities for New Moon and waxing (w), Full Moon (f), waning (n). */
+MJ.PLANETS = [
+  {key:'Sun',g:'\u2609',title:'Day of the Sun',energy:'vitality, identity, visibility, joy.',
+   focus:'your weekly review and vision, rest that recharges, being seen as the leader of your work.',
+   try:{w:['Start something visible: post, pitch or present.','Set one intention for the week.'],
+        f:['Celebrate a win in public and share your results.','Say yes to being seen.'],
+        n:['Review the week and your vision.','Rest that recharges.']},
+   connect:'Face the morning light with eyes closed for 3 minutes. Breathe in warmth and say: I am seen, I lead.'},
+  {key:'Moon',g:'\u263D',title:'Day of the Moon',energy:'feeling, intuition, care, memory.',
+   focus:'rest and body care, listening to emotions, home, gentle planning.',
+   try:{w:['Plan meals, rest and home care for the coming days.','Note what your body asks for.'],
+        f:['A full rest ritual: bath, mask, early night.','Write down a dream or a feeling.'],
+        n:['Clear one drawer or corner at home.','Let go of one thing that weighs.']},
+   connect:'Rest a hand on your belly. Breathe slowly for 3 minutes and ask your body what it needs today.'},
+  {key:'Mars',g:'\u2642',title:'Day of Mars',energy:'drive, courage, action, decision.',
+   focus:'the hardest task first, negotiations that need firmness, strength training, starting what you postponed.',
+   try:{w:['Start the task you postponed.','Your strongest training of the week.'],
+        f:['Negotiate firmly and ask for the decision.','One bold call.'],
+        n:['Finish or cut one stuck task.','Lighter training and a long stretch.']},
+   connect:'Stand tall and take 20 strong breaths through the nose. Then take one bold action within 10 minutes.'},
+  {key:'Mercury',g:'\u263F',title:'Day of Mercury',energy:'communication, trade, learning, movement.',
+   focus:'messages, proposals and contracts, calls with partners abroad, writing and study.',
+   try:{w:['Send a proposal and open a new conversation.','Study 20 minutes.'],
+        f:['Close a contract or present your idea.','Make the important call.'],
+        n:['Clear the inbox and answer the backlog.','Edit what you wrote.']},
+   connect:'Write without stopping for 3 minutes: everything you need to say this week. Send the most important message.'},
+  {key:'Jupiter',g:'\u2643',title:'Day of Jupiter',energy:'expansion, wisdom, abundance, faith.',
+   focus:'big-picture strategy, new markets and partnerships, teaching, generosity.',
+   try:{w:['Research one new market or partner.','Plan something long-range.'],
+        f:['Teach or share what you know: a talk, a post.','Thank a mentor.'],
+        n:['Review your long-term strategy.','Give something away.']},
+   connect:'Look at a map or the open sky for 3 minutes. Name one place or market where your work could grow.'},
+  {key:'Venus',g:'\u2640',title:'Day of Venus',energy:'harmony, beauty, value, attraction.',
+   focus:'client relationships, pricing and value, brand and aesthetics, gratitude and pleasure.',
+   try:{w:['Refresh one piece of your brand: a proposal cover, your email signature or your profile photo.','Send a client a small gesture of appreciation.'],
+        f:['Name or raise your price.','Meet a client in person.'],
+        n:['Review what you charge and what you value.','A little pleasure, guilt-free.']},
+   connect:'Hold a flower or a rose quartz. Breathe into your heart for nine breaths and name three things you love about your work.'},
+  {key:'Saturn',g:'\u2644',title:'Day of Saturn',energy:'structure, discipline, time, maturity.',
+   focus:'finance and admin, boundaries, finishing what is open, organising the week ahead.',
+   try:{w:['Set up one structure: budget, calendar or routine.','Write the rules for a new habit.'],
+        f:['Finish what is open and deliver.','Keep one boundary.'],
+        n:['Finance and admin.','Close the week and organise the next.']},
+   connect:'Sit still with a straight spine for 3 minutes. Write one boundary to keep and one thing to finish today.'}
+];
+
+/* Reflection: used until your profile brings your own phrases.
+   phases: 8 lists (by Moon phase), questions: 7 lists (by weekday, 0 = Sunday). */
+MJ.REFLECT = {
+  phases:[['In the dark, every seed already knows its shape.'],['Small light is still light. Begin.'],['Tension is the bow that sends the arrow.'],
+    ['The Moon never hurries, and still she is always on time.'],['What is whole in you wants to be seen.'],['What you share returns as wisdom.'],
+    ['Release makes room for what is truly yours.'],['Stillness is also a form of moving forward.']],
+  questions:[['Where do I want to shine this week?'],['What is my body asking me to feel?'],['What would I do today if I were not afraid?'],
+    ['Which conversation will open a door?'],['Where could I think bigger?'],['What do I truly value, and does my day show it?'],['What can I finish, so I can rest?']]
+};
+
+/* Your sky × today: transit planet × your natal point × aspect */
+MJ.TP = {
+  Sun:{g:'\u2609',the:'The Sun',does:'brings light and attention to',word:'Visibility',orb:4},
+  Moon:{g:'\u263D',the:'The Moon',does:'stirs feelings around',word:'Intuition',orb:5},
+  Mercury:{g:'\u263F',the:'Mercury',does:'brings messages and ideas to',word:'Clear words',orb:3},
+  Venus:{g:'\u2640',the:'Venus',does:'softens and sweetens',word:'Magnetism',orb:3},
+  Mars:{g:'\u2642',the:'Mars',does:'fires up',word:'Courage',orb:3},
+  Jupiter:{g:'\u2643',the:'Jupiter',does:'expands',word:'Growth',orb:2.5},
+  Saturn:{g:'\u2644',the:'Saturn',does:'tests and strengthens',word:'Steadiness',orb:2.5}
+};
+MJ.NP = {
+  Sun:{name:'Sun',theme:'your identity and the way you lead',
+    flow:'Step forward and let your work carry your name today.',hard:'Hold your centre: lead without needing to prove anything.',
+    practice:'Face the light with eyes closed. Breathe in for four counts and out for six, and say: I lead my own way.'},
+  Moon:{name:'Moon',theme:'your feelings and what makes you feel safe',
+    flow:'Trust what you feel and give your body what it asks for.',hard:'Name the feeling before you act on it. Rest is part of the plan.',
+    practice:'Rest both hands on your belly. Breathe slowly for three minutes and ask: what do I need right now?'},
+  Mercury:{name:'Mercury',theme:'your mind, your words and the way you trade',
+    flow:'Send the message, write the draft, make the call.',hard:'Read twice, send once. Clear words save long repairs.',
+    practice:'Write for three minutes without stopping: what do I need to say, and to whom? Circle one line and send it.'},
+  Venus:{name:'Venus',theme:'your charm, your taste and your sense of value',
+    flow:'Let people see what you love and what you are worth. A good day to name your price.',hard:'Do not discount yourself to keep the peace. Value is a boundary.',
+    practice:'Stand in the light with a hand on your heart. Say out loud three qualities you bring to your clients, then breathe them in for one minute.'},
+  Mars:{name:'Mars',theme:'your courage, drive and the way you act',
+    flow:'Act big, but choose one target. Your confidence is high: aim it.',hard:'Put the heat into training or one hard task, not into a quarrel.',
+    practice:'Stand tall with your arms open and take ten deep breaths. Then write the one bold action you will take before 17:00.'},
+  Jupiter:{name:'Jupiter',theme:'your faith, optimism and appetite for growth',
+    flow:'Trust the good feeling. Say yes to growth that feels light.',hard:'Grow, but count the cost: choose quality over more.',
+    practice:'Close your eyes and picture one place in the world where your work is growing. Breathe into that picture for three minutes.'},
+  Saturn:{name:'Saturn',theme:'your discipline and the structures you build',
+    flow:'Small, steady steps lay strong foundations today.',hard:'Accept the limit and work with it. Discipline is your friend today.',
+    practice:'Sit still with a straight spine. Write one boundary to keep today and one task to finish, then breathe out slowly.'},
+  Asc:{name:'Ascendant',short:'Ascendant',theme:'the way you show up and meet people',
+    flow:'Show up as you are: your presence opens doors.',hard:'Protect your energy around people today. Fewer meetings, deeper ones.',
+    practice:'Stand in front of a mirror. Relax your shoulders, soften your face and take ten breaths as the person you are becoming.'},
+  MC:{name:'MC',theme:'your career and public path',
+    flow:'Make a visible career move: a pitch, a post, a proposal.',hard:'Commit only to what fits the long-term structure you want. A slow yes beats a fast one.',
+    practice:'Sit with a straight spine. Write one commitment to keep and one to decline, then read them slowly while you breathe out.'}
+};
+MJ.ASP = [
+  {a:0,  w:'on',       verb:'sits on',             tail:'the effect is strong and direct.', k:1},
+  {a:60, w:'sextile',  verb:'makes a sextile to',  tail:'a door opens if you act.', k:.6},
+  {a:90, w:'square',   verb:'squares',             tail:'expect friction that pushes you to act.', k:.8, hard:true},
+  {a:120,w:'trine',    verb:'makes a trine to',    tail:'it flows with ease.', k:.85},
+  {a:180,w:'opposite', verb:'opposes',             tail:'someone or something mirrors it back to you.', k:.85, hard:true}
+];
+
+/* Axis · three 5-minute practices a day.
+   focus and creativity: by planet of the day, waxing (w) or waning (n) Moon. uplift: one a day. */
+MJ.FOCUS = {
+  Sun:{w:['Morning light focus','Stand in daylight for one minute, then set a timer and give 5 minutes to the task that makes your work visible.'],
+       n:['Review in the light','Write the three wins of your week. Then choose the one task that matters most today and start it.']},
+  Moon:{w:['Body scan','Close your eyes and scan from head to feet for two minutes. Then pick one gentle task and give it your full attention.'],
+        n:['One soft task','Breathe slowly for one minute. Choose one small task, do only that, and stop when it is done.']},
+  Mars:{w:['Hardest first','Take ten strong breaths through the nose, then open your hardest task and work on it for 5 minutes without stopping.'],
+        n:['Cut one loose end','List what is stuck. Choose one item and finish it or delete it, in 5 minutes.']},
+  Mercury:{w:['One clear sentence','Write in one sentence what you want from today\u2019s most important conversation. Read it before you call.'],
+           n:['Inbox sprint','Set a 5-minute timer and answer the three oldest messages that need only a short reply.']},
+  Jupiter:{w:['Big picture, one step','Write your 3-month goal at the top of a page, then the one step that moves it today. Start that step.'],
+           n:['Strategy check','Read your goals for the quarter and cross out one thing that no longer fits.']},
+  Venus:{w:['Single-point breath','Sit tall and count ten slow breaths. When the mind runs, start again from one. Then begin your hardest task.'],
+         n:['Value first','Look at today\u2019s tasks and mark the one that brings the most value to a client. Do it first.']},
+  Saturn:{w:['Time box','Put your phone face down, write the time, and give the next 5 minutes to one task only.'],
+          n:['Close the open','Write everything still open in one list. Finish the smallest item now.']}
+};
+MJ.CREATE = {
+  Sun:{w:['Your light in five words','Write five words for how you want clients to see your company this year. Use one in your next post or proposal.'],
+       n:['Story of a win','Tell the story of one recent win in five sentences, as if to a new client.']},
+  Moon:{w:['Feeling map','Sketch how you want to feel this month: colours, places, people. No words allowed.'],
+        n:['Feeling as weather','Name today\u2019s feeling, then describe it as weather or a landscape.']},
+  Mars:{w:['The bold version','Take one idea you have and write the boldest version of it in five lines.'],
+        n:['Strip it down','Take one service or text and cut it in half. Keep only what has force.']},
+  Mercury:{w:['Two worlds','Take a word from one culture you work with and a word from another. Find one idea that connects them.'],
+           n:['Edit for clarity','Rewrite one paragraph about your services so a child could understand it.']},
+  Jupiter:{w:['New market map','Write five markets or partners you have never approached. Circle the one that excites you.'],
+           n:['Teach it','Explain one thing you know well in three simple steps, as a post or a note.']},
+  Venus:{w:['Five images of value','Describe your ideal client in five images or words. Find one link to a service you could offer next.'],
+         n:['Beauty edit','Choose one document or page and make it more beautiful: spacing, words, one image.']},
+  Saturn:{w:['Build a template','Sketch one template you will reuse: a proposal, a checklist or an email. Name its parts.'],
+          n:['Simplify a process','Pick one task you repeat every week and write a shorter way to do it.']}
+};
+MJ.UPLIFT = [
+  ['A voice note of thanks','Send a short voice note to someone who helped you this year and tell them what it meant.'],
+  ['Name what they did well','Tell a partner one specific thing they did well this month.'],
+  ['Call someone you love','Call someone you love just to hear their voice. No agenda.'],
+  ['A flower where you work','Buy or pick one flower and put it where you work.'],
+  ['Dance for one song','Play one song you love and dance to it.'],
+  ['Three lines of thanks','Write three lines of thanks to a client and send them today.'],
+  ['Give without asking','Share a useful contact or idea with someone, expecting nothing back.'],
+  ['A walk without your phone','Walk ten minutes outside and leave the phone behind.'],
+  ['Celebrate a small win','Name one thing you did well this week and celebrate it with something small.'],
+  ['One beautiful corner','Make one corner of your home clear and beautiful.'],
+  ['Greet someone new','Greet someone you usually pass by: the market seller, a neighbour, a driver.'],
+  ['A kind review','Leave a kind review for a local place you love.'],
+  ['Fifteen minutes of help','Offer 15 minutes of help to someone who could use it.'],
+  ['Water in silence','Drink a glass of water slowly, in silence, thanking your body.'],
+  ['An old friend','Send an old friend a message: I thought of you today.'],
+  ['Ten thanks, fast','Write ten things you are grateful for, fast, without thinking.'],
+  ['Tend a plant','Water a plant and spend one minute noticing how it grows.'],
+  ['Share a song','Send a song that lifts you to someone who would like it.'],
+  ['A generous word','Leave a kind word or a generous tip for someone who serves you today.'],
+  ['Note to future you','Write two lines to yourself three months from now: what you are proud of.'],
+  ['Bless your home','Light a candle or incense at home and make one wish for everyone who lives there.']
+];
+
+/* Axis · nightly */
+MJ.CLAR = ['Foggy','Hazy','Steady','Clear','Crystal clear'];
+MJ.AXQ = [['pull','What pulled me in, without pressure?','A task, a talk, an idea…'],
+  ['conn','Where did I connect ideas from different fields?','A link between two worlds…'],
+  ['clear','When was I most clear, and least clear?','Morning focus block? After calls?']];
+
+/* Weekly review */
+MJ.WEEK_STEPS = [['15 min','Check-in: how the week felt in body, mind and heart.'],['10 min','Look back at what did not get done, without judging.'],
+  ['15 min','List next week, each task with a time estimate.'],['20 min','Align with the Moon and your cycle: place the C tasks in Spring and Summer days.']];
+MJ.HAB = ['Slept well','Water','Exercise','Sun','Ate well','Felt conscious'];
+MJ.RAT = ['Mental','Emotional','Physical'];
+
+/* Moon note */
+MJ.FEEL = ['Love','Appreciation','Joy','Bliss','Gratitude','Peace','Calm','Relief','Trust','Wisdom','Wonder','Inspiration','Surprise','Clear','Bold','Hopeful','Tender','Tired','Restless','Foggy'];
+MJ.PROMPT_P = ['What intention did I plant today?','What small step moved me forward?','What did I finally decide?','What did I refine or polish today?',
+  'What has grown, and what do I feel now?','What did I share or pass on?','What am I ready to release?','What did stillness tell me?'];
+MJ.PROMPT_E = {Fire:'Where did I feel courage?',Earth:'What felt solid and real?',Air:'Which conversation sparked something?',Water:'What did my intuition whisper?'};
+
+/* Plan */
+MJ.ORDER = ['1A','1C','2A','1B','2C','2B','3A','3B','3C'];
+MJ.PRI = {1:'1 Urgent',2:'2 Important',3:'3 Desirable'};
+MJ.EN = {A:'A Quick',B:'B Long',C:'C Complex'};
+MJ.GOALS = ['Discipline','Company and clients','Focus','Personal'];
