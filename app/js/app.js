@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '2026-12-18';
+const APP_VERSION = '1.1 · 18 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -22,7 +22,7 @@ const up = s => String(s).toUpperCase();
 
 /* ---------- state (this device only) ---------- */
 const KEY = 'miraj';
-let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null};
+let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null};
 let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {};
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -507,6 +507,16 @@ function renderSettings() {
   h += card(`${lab('YOUR CYCLE · REFERENCE')}<div class="g2"><div><label for="cLen" class="ht ql">Cycle length (days)</label><input id="cLen" class="field" type="number" inputmode="numeric" min="21" max="40" value="${S.len}" data-ch="len"></div><div><label for="cBleed" class="ht ql">Bleeding days</label><input id="cBleed" class="field" type="number" inputmode="numeric" min="2" max="9" value="${S.bleed}" data-ch="bleed"></div></div>
     <div class="ht ql">Winter starts you marked</div>${S.starts.length ? `<div class="chips">${S.starts.slice().sort().reverse().map(x => `<span class="chip">${esc(fmt(pd(x), {day: 'numeric', month: 'short', year: 'numeric'}))}<button class="x" data-act="unstart" data-d="${x}" aria-label="Remove ${esc(fmt(pd(x), {day: 'numeric', month: 'long'}))}">×</button></span>`).join('')}</div>` : '<p class="ht p13">None yet.</p>'}
     <p class="ht p13">Add a new one on the Moon tab: Mark Winter start, then tap the day.</p>`);
+  const ro = remOpts(), rr = remRange(), nRem = buildReminders(rr.from, REM_DAYS).length, titles = routineTitles();
+  const tog = (k, l) => `<button class="chip${ro[k] ? ' on' : ''}" data-act="remopt" data-k="${k}" aria-pressed="${!!ro[k]}">${l}</button>`;
+  h += card(`${lab('NOTIFICATIONS')}<p class="ht p14">MiRaj puts your reminders into the iPhone Calendar, so they ring on time, even offline. Nothing leaves your phone.</p>
+    <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('moon', 'Moon phases')}${tog('seasons', 'Body seasons')}${tog('dates', 'Fixed dates')}</div>
+    ${ro.routine && titles.length ? `<details class="remd"><summary class="ht ql">Choose routine items (${titles.length - titles.filter(t => ro.skip.includes(t)).length} of ${titles.length})</summary><div class="chips">${titles.map(t => `<button class="chip${ro.skip.includes(t) ? '' : ' on'}" data-act="remskip" data-t="${esc(t)}" aria-pressed="${!ro.skip.includes(t)}">${esc(t)}</button>`).join('')}</div></details>` : ''}
+    <p class="ht p13">Routine items ring at their time. Moon phases, body seasons and fixed dates ring at 08:00 on the day; fixed dates also one week before.</p>
+    <button class="btn" data-act="rem">Add ${esc(fmt(rr.from))} to ${esc(fmt(rr.to))} to Calendar</button>
+    <span class="ht small saved" id="remMsg" role="status">About ${nRem} reminders.</span>
+    <p class="ht p13">Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MiRaj in the Calendar app and choose it, so you can hide or delete all MiRaj reminders at once.</p>
+    ${meta.remUntil ? `<p class="ht p13">Added until ${esc(fmt(pd(meta.remUntil), {day: 'numeric', month: 'long'}))}. That evening a reminder asks you to add the next 4 weeks. <button class="linkbtn" data-act="remreset">Start again from today</button></p>` : ''}`);
   h += card(`${lab('LOOK')}<div class="g3">${seg('look', 'auto', S.look, 'Auto')}${seg('look', 'day', S.look, 'Day')}${seg('look', 'night', S.look, 'Night')}</div>
     <p class="ht p13">Auto turns MiRaj dark after sunset${place() && st ? ' (today ' + hm(mins(st.rise)) + ' to ' + hm(mins(st.set)) + ' in ' + esc(loc.name || 'your place') + ')' : loc ? '. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place' : ', using 06:00 to 18:30 until you set your place'}.</p>
     <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>`);
@@ -560,7 +570,7 @@ function useBackup(j) {
   const s = j.S || {}, obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
   S.starts = [...new Set([...S.starts, ...(Array.isArray(s.starts) ? s.starts.filter(isDate) : [])])].sort();
   if (+s.len >= 21 && +s.len <= 40) S.len = +s.len; if (+s.bleed >= 2 && +s.bleed <= 9) S.bleed = +s.bleed;
-  if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look;
+  if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look; if (s.rem && typeof s.rem === 'object') S.rem = s.rem;
   for (const [k, v] of Object.entries(obj(j.tasks))) if (v && typeof v.title === 'string') tasks[k] = v;
   for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
   for (const [k, v] of Object.entries(obj(j.weekly))) if (isDate(k) && v) weekly[k] = v;
@@ -568,6 +578,90 @@ function useBackup(j) {
   if (j.P && typeof j.P === 'object') useProfile(Object.assign({cycle: null}, j.P));
   save();
 }
+/* ---------- notifications, through the iPhone Calendar ----------
+   A web app on iPhone cannot ring on its own without a server, so MiRaj writes the
+   reminders into a calendar file. The Calendar rings them on time, even offline. */
+const REM_DAYS = 28;
+const remOpts = () => Object.assign({routine: true, moon: true, seasons: true, dates: true, skip: []}, S.rem || {});
+const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const enc = new TextEncoder();
+function icsFold(line) {
+  let out = '', cur = '', n = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 74) { out += cur + '\r\n '; cur = ''; n = 1; } cur += ch; n += b; }
+  return out + cur;
+}
+const p2 = n => String(n).padStart(2, '0');
+const icsDate = d => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+const icsLocal = (d, m) => { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m); return icsDate(t) + 'T' + p2(t.getHours()) + p2(t.getMinutes()) + '00'; };
+const icsUTC = t => t.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const hash = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+function remRange() {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const after = isDate(meta.remUntil) ? add(pd(meta.remUntil), 1) : today;
+  const from = after > today ? after : today;
+  return {from, to: add(from, REM_DAYS - 1)};
+}
+function routineTitles() {
+  const set = new Set();
+  for (let i = 0; i < 14; i++) for (const x of agenda(add(now, i))) set.add(x.x);
+  return [...set];
+}
+function buildReminders(from, days) {
+  const o = remOpts(), E = [], to = add(from, days - 1);
+  if (o.routine) for (let i = 0; i < days; i++) {
+    const d = add(from, i), L = agenda(d).filter(x => !o.skip.includes(x.x));
+    L.forEach((x, j) => {
+      const nx = L[j + 1], dur = Math.max(5, Math.min(60, (nx ? nx.t : x.t + 15) - x.t));
+      E.push({uid: 'r-' + icsDate(d) + '-' + x.t + '-' + hash(x.x), start: 'DTSTART:' + icsLocal(d, x.t), end: 'DTEND:' + icsLocal(d, x.t + dur), title: x.x, desc: x.n, alarms: ['-PT0M']});
+    });
+  }
+  if (o.seasons && S.starts.length) for (let i = 0; i < days; i++) {
+    const d = add(from, i), c = cday(d), s = season(c);
+    if (s && s !== season(cday(add(d, -1)))) {
+      const t = c === 1 ? 'Body · Winter begins (period expected)' : 'Body · ' + s + ' begins';
+      E.push({uid: 's-' + icsDate(d), start: 'DTSTART;VALUE=DATE:' + icsDate(d), end: 'DTEND;VALUE=DATE:' + icsDate(add(d, 1)), title: t, desc: SEA[s].word + '. ' + SEA[s].focus, alarms: ['PT8H']});
+    }
+  }
+  if (o.moon) {
+    ensureEv(add(from, -2), add(to, 2));
+    for (const e of ev) {
+      const d = new Date(e.t.getFullYear(), e.t.getMonth(), e.t.getDate());
+      if (d < from || d > to) continue;
+      const idx = [0, 2, 4, 6][e.k];
+      E.push({uid: 'm-' + icsUTC(e.t), start: 'DTSTART;VALUE=DATE:' + icsDate(d), end: 'DTEND;VALUE=DATE:' + icsDate(add(d, 1)), title: PHN[idx] + ' in ' + e.s + ' · ' + hm(mins(e.t)), desc: PH[idx][0] + '. ' + PH[idx][1], alarms: ['PT8H']});
+    }
+  }
+  if (o.dates) for (const e of (P && P.events) || []) {
+    if (!isDate(e.from)) continue;
+    const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a, uid = 'e-' + e.from + '-' + hash(e.title);
+    if (dn(b) < dn(now) || dn(a) - dn(now) > 400 || (meta.remEv || []).includes(uid)) continue;
+    E.push({uid, start: 'DTSTART;VALUE=DATE:' + icsDate(a), end: 'DTEND;VALUE=DATE:' + icsDate(add(b, 1)), title: e.title, desc: 'Fixed date from your MiRaj profile.', alarms: ['-P6DT16H', 'PT8H'], fixed: true});
+  }
+  E.push({uid: 'x-' + icsDate(to), start: 'DTSTART:' + icsLocal(to, 20 * 60), end: 'DTEND:' + icsLocal(to, 20 * 60 + 10), title: 'MiRaj · add your next 4 weeks of reminders', desc: 'Open MiRaj › Settings › Notifications.', alarms: ['-PT0M']});
+  return E;
+}
+function toIcs(E) {
+  const stamp = icsUTC(new Date()), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MiRaj//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:MiRaj'];
+  for (const e of E) {
+    L.push('BEGIN:VEVENT', 'UID:' + e.uid + '@miraj', 'DTSTAMP:' + stamp, e.start, e.end, 'SUMMARY:' + icsEsc(e.title));
+    if (e.desc) L.push('DESCRIPTION:' + icsEsc(e.desc));
+    L.push('TRANSP:TRANSPARENT');
+    for (const a of e.alarms) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(e.title), 'TRIGGER:' + a, 'END:VALARM');
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+async function addReminders() {
+  const {from, to} = remRange(), E = buildReminders(from, REM_DAYS);
+  const name = 'miraj-reminders-' + ymd(from) + '.ics', file = new File([toIcs(E)], name, {type: 'text/calendar'});
+  let done = false;
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MiRaj reminders'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (!done) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+  meta.remUntil = ymd(to); meta.remEv = [...new Set([...(meta.remEv || []), ...E.filter(e => e.fixed).map(e => e.uid)])];
+  save(); renderSettings(); flash('#remMsg', E.length + ' reminders ready for your Calendar.');
+}
+
 async function backup() {
   const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 2, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes};
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
@@ -620,6 +714,10 @@ const ACT = {
   hemi: b => { S.hemi = b.dataset.v; save(); render(); },
   pick: () => $('#file').click(),
   backup: () => backup(),
+  rem: () => addReminders(),
+  remopt: b => { const o = remOpts(); o[b.dataset.k] = !o[b.dataset.k]; S.rem = o; save(); renderSettings(); },
+  remskip: b => { const o = remOpts(), t = b.dataset.t; o.skip = o.skip.includes(t) ? o.skip.filter(x => x !== t) : o.skip.concat(t); S.rem = o; save(); renderSettings(); const d = document.querySelector('.remd'); if (d) d.open = true; },
+  remreset: () => { delete meta.remUntil; meta.remEv = []; save(); renderSettings(); },
   unstart: b => { const k = b.dataset.d, before = S.starts.slice(); S.starts = S.starts.filter(x => x !== k); save(); all(); toast('Removed ' + fmt(pd(k), {day: 'numeric', month: 'long'}) + '.', 'Undo', () => { S.starts = before; save(); all(); }); },
   geo: () => {
     if (!navigator.geolocation) { flash('#geoMsg', 'Location is not available here.'); return; }
@@ -687,5 +785,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   }).catch(() => {});
 }
-window.__mj = {agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
+window.__mj = {buildReminders, toIcs, remRange, agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
 })();
