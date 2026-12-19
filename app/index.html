@@ -293,6 +293,21 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
 #welcome .wWords{font-family:Jost,sans-serif;font-weight:300;font-size:13px;letter-spacing:.12em;margin:0}
 #welcome .wIntro .p14{margin:0;max-width:330px}
 #welcome .wWel{margin-top:8px}
+#welcome .wq{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:27px;line-height:1.15;text-align:center;margin:2px 0 4px}
+#welcome .wHint{text-align:center;margin:0 0 4px}
+#welcome .wProg{display:flex;justify-content:center;gap:6px;margin:4px 0 2px}
+#welcome .wProg i{width:7px;height:7px;border-radius:50%;background:rgba(104,124,200,.25)}
+#welcome .wProg i.on{background:#6A4FC8;box-shadow:0 0 8px rgba(205,186,247,.9)}
+html.night #welcome .wProg i{background:rgba(205,186,247,.25)}html.night #welcome .wProg i.on{background:#E9E0FF}
+#welcome .wOpt{display:flex;flex-direction:column;gap:8px}
+#welcome .wOpt .seg{min-height:52px;text-align:left;padding:10px 16px;font-size:14px}
+#welcome .wOpt .seg small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+#welcome .wNav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}
+#welcome .wNav.one{grid-template-columns:1fr}
+#welcome .wNote{display:flex;justify-content:space-between;align-items:baseline}
+#welcome .cnt{font-size:11px;opacity:.7}
+#welcome .wSmall{display:flex;justify-content:center}
+#welcome .wSmall svg{width:40px;height:40px}
 #welcome .wLang{display:flex;justify-content:center;gap:8px}
 #welcome .wLang .seg{flex:0 0 auto;padding:6px 16px;min-height:38px;font-size:12.5px}
 #wMoon{display:flex;justify-content:center;padding-top:8px}
@@ -339,7 +354,6 @@ html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(
 @keyframes beam{0%,100%{opacity:.45}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.ufo,.ufo-l,.ufo-beam{animation:none}}
 .hello{margin-bottom:2px}
-#wAbout{margin:4px 0 6px}
 </style>
 </head>
 <body data-view="today">
@@ -390,35 +404,7 @@ html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(
   <div class="in">
     <div id="wMoon"></div>
     <div class="wLang" role="group" aria-label="Language · Idioma"><button class="seg" data-act="lang" data-v="en">English</button><button class="seg" data-act="lang" data-v="pt">Português</button></div>
-    <div class="wIntro">
-      <h1 class="ht ttl">MiRaj</h1>
-      <p class="ht lab">MI · RA · GE</p>
-      <p class="ht wWords">Mirror - Radiance - Genesis</p>
-      <p class="ht lead">Where light meets reflection,<br>creation remembers itself.</p>
-      <p class="ht p14">All in this planet reflects tools for us to tune<br>into the highest frequencies and experiences,<br>our true nature.</p>
-      <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p>
-      <p class="ht lab wWel">Welcome to MiRaj</p>
-    </div>
-    <section class="glass card"><div class="shine" aria-hidden="true"></div>
-      <h2 class="ht lab">LOAD YOUR PROFILE</h2>
-      <p class="ht p14">If you have your MiRaj profile file, load it: it sets up everything at once. A backup file works too.</p>
-      <button class="btn" data-act="pick">Load my profile or a backup</button>
-    </section>
-    <section class="glass card"><div class="shine" aria-hidden="true"></div>
-      <h2 class="ht lab">OR START FRESH</h2>
-      <div class="ht ql">How do you want to use MiRaj?</div>
-      <div class="g2"><button class="seg" data-act="wmode" data-v="moon" aria-pressed="false">Moon calendar</button><button class="seg on" data-act="wmode" data-v="cycle" aria-pressed="true">Moon and my cycle</button></div>
-      <p class="ht p13">Moon calendar follows the energy of the Moon. Moon and my cycle also follows your menstrual cycle with the Moon.</p>
-      <div id="wAbout" class="col10"></div>
-      <div id="wCycle">
-      <label for="wStart" class="ht ql">When did your last period start?</label>
-      <input type="date" id="wStart" class="field">
-      <div class="g2"><div><label for="wLen" class="ht ql">Cycle length</label><input type="number" inputmode="numeric" id="wLen" class="field" value="29" min="21" max="40"></div>
-      <div><label for="wBleed" class="ht ql">Bleeding days</label><input type="number" inputmode="numeric" id="wBleed" class="field" value="5" min="2" max="9"></div></div>
-      </div>
-      <button class="btn" data-act="begin">Begin</button>
-      <p class="ht p13">You can change these any time in Settings.</p>
-    </section>
+    <div id="wStep" class="col10"></div>
   </div>
 </div>
 

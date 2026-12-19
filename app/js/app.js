@@ -191,7 +191,7 @@ function practices(d, m) {
 
 /* ---------- your sky × today ---------- */
 function skyLinks(t) {
-  const NT = P && P.natal; if (!NT) return null;
+  const NT = natal(); if (!NT) return null;
   const dayPl = PLANETS[t.getDay()].key, cands = [];
   for (const tp of Object.keys(MJ.TP)) {
     const tl = norm(lonOf(tp, A.MakeTime(t)));
@@ -300,8 +300,19 @@ const SHIP = `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"
   <circle class="ufo-l" cx="12.5" cy="23.6" r="1.4" fill="#F5D6E7"/><circle class="ufo-l" style="animation-delay:.3s" cx="18" cy="25.4" r="1.4" fill="#A8F0E0"/><circle class="ufo-l" style="animation-delay:.6s" cx="24" cy="26" r="1.4" fill="#FFF3DC"/><circle class="ufo-l" style="animation-delay:.9s" cx="30" cy="25.4" r="1.4" fill="#9FB6FF"/><circle class="ufo-l" style="animation-delay:1.2s" cx="35.5" cy="23.6" r="1.4" fill="#E58BD0"/></g>
   <path class="mj-tw" d="M7 8 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFFFFF"/><path class="mj-tw" style="animation-delay:.9s" d="M41 33 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#FFF3DC"/><path class="mj-tw" style="animation-delay:1.7s" d="M40 6 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8z" fill="#A8F0E0"/></svg>`;
 const sunSignOf = d => signOf(lonOf('Sun', noon(d)));
+/* a birth chart from the birth date and time (noon when the time is not known), when no profile brings one */
+let natalKey = '', natalVal = null;
+function natal() {
+  if (P && P.natal) return P.natal;
+  const b = me().birth; if (!isDate(b)) return null;
+  const k = b + '|' + (me().btime || ''); if (k === natalKey) return natalVal;
+  const d = pd(b), t = toMin(me().btime), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t == null ? 720 : t), out = {};
+  for (const pl of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) out[pl] = norm(lonOf(pl, A.MakeTime(at)));
+  natalKey = k; return natalVal = out;
+}
 const elemLink = (a, b) => a === b ? 'same' : ({Fire: 'Air', Air: 'Fire', Earth: 'Water', Water: 'Earth'})[a] === b ? 'kind' : 'stretch';
 const wishOfDay = d => { const W = (me().wants || []).filter(x => MJ.WANT_TIPS[x]); return W.length ? W[mod(dn(d), W.length)] : null; };
+const wishTip = d => { const w = wishOfDay(d); if (!w) return ''; const n = me().wantsNote; return `${divider}<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(w))))}</div><p class="ht it msg">${esc(MJ.WANT_TIPS[w][mod(dn(d), MJ.WANT_TIPS[w].length)])}</p>${n ? `<p class="ht p13">${esc(T('In your words: {0}', n))}</p>` : ''}`; };
 const card = (inner, cls = '') => `<section class="glass card ${cls}"><div class="shine" aria-hidden="true"></div>${inner}</section>`;
 const lab = (t, tag = 'h2', extra = '') => `<${tag} class="ht lab"${extra}>${esc(T(t))}</${tag}>`;
 const divider = '<div class="div" aria-hidden="true"></div>';
@@ -313,7 +324,7 @@ function statusRow() {
 
 /* ---------- views ---------- */
 let now = new Date(), view = '';
-const ui = {wmode: 'cycle', sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null};
+const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null};
 
 function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
@@ -345,7 +356,7 @@ function renderToday() {
   // Your sky × today
   const L = skyLinks(now);
   if (L && L.length) {
-    const sunSign = signOf(P.natal.Sun), o = ui.sky >= 0 && ui.sky < L.length ? L[ui.sky] : null;
+    const sunSign = signOf(natal().Sun), o = ui.sky >= 0 && ui.sky < L.length ? L[ui.sky] : null;
     const flows = L.filter(x => !x.hard), hard = L.find(x => x.hard);
     let sum = flows.length >= 2 ? T('{0} and {1} support you today.', MJ.TP[flows[0].tp].word, MJ.TP[flows[1].tp].word.toLowerCase()) + ' ' + MJ.NP[flows[0].np].flow
       : flows.length ? T('{0} supports you today.', MJ.TP[flows[0].tp].word) + ' ' + MJ.NP[flows[0].np].flow : T('A day to move with care. Choose one thing and do it well.');
@@ -355,10 +366,10 @@ function renderToday() {
         <div class="ht lab2">MEANING</div><p class="ht p14">${esc(o.meaning)}</p>
         <div class="ht lab2">MAIN MESSAGE</div><p class="ht it msg">${esc(o.msg)}</p>
         <div class="ht lab2">PRACTICE · 3 MIN</div><p class="ht p14">${esc(o.practice)}</p></div>` : ''}
-      <p class="ht">${esc(sum)}</p>${hard ? `<p class="ht p14"><b>Watch:</b> ${esc(hard.title)}. ${esc(MJ.NP[hard.np].hard)}</p>` : ''}`);
+      <p class="ht">${esc(sum)}</p>${hard ? `<p class="ht p14"><b>Watch:</b> ${esc(hard.title)}. ${esc(MJ.NP[hard.np].hard)}</p>` : ''}${wishTip(now)}`);
   } else {
     const bs = isDate(me().birth) ? sunSignOf(pd(me().birth)) : null, w = wishOfDay(now);
-    if (bs || w) h += card(`<div class="rowsb">${lab('YOUR SKY × TODAY')}${bs ? `<span class="ht small">${esc(T('{0} Sun', sgn(bs)))}</span>` : ''}</div>${bs ? `<p class="ht p14">${esc(MJ.SUN_MOON[elemLink(ELEM[bs], ELEM[sg])])}</p>` : ''}${w ? `<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(w))))}</div><p class="ht it msg">${esc(MJ.WANT_TIPS[w][mod(dn(now), MJ.WANT_TIPS[w].length)])}</p>` : ''}`);
+    if (bs || w) h += card(`<div class="rowsb">${lab('YOUR SKY × TODAY')}${bs ? `<span class="ht small">${esc(T('{0} Sun', sgn(bs)))}</span>` : ''}</div>${bs ? `<p class="ht p14">${esc(MJ.SUN_MOON[elemLink(ELEM[bs], ELEM[sg])])}</p>` : ''}${wishTip(now)}`);
     else h += card(`${lab('YOUR SKY × TODAY')}<p class="ht p14">Add your birth date and wishes in Settings › About you, or load a profile, to see how today’s sky meets you.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
   }
   // Now
@@ -661,13 +672,17 @@ function renderInsight() {
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const NOTE_Q = {life: 'Your days, in your words', wants: 'What you want, in your words', ways: 'How you reconnect, in your words'};
+const note = k => { const v = me()[k + 'Note'] || ''; return `<div class="wNote"><label for="n-${k}" class="ht ql">${T(NOTE_Q[k])}</label><span class="ht cnt" data-cnt="${k}">${v.length}/50</span></div><input id="n-${k}" class="field" maxlength="50" data-me="${k}Note" autocomplete="off" value="${esc(v)}" placeholder="${T('Optional · up to 50 characters')}">`; };
 function aboutForm(pre) {
   const m = me(), chip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="meTog" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
   return `<label for="${pre}Name" class="ht ql">What should MiRaj call you?</label><input id="${pre}Name" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">
     <div class="ht ql">What fills most of your days?</div><div class="chips">${MJ.LIVES.map(([v, l]) => chip('life', v, l, m.life === v)).join('')}</div>
     <div class="ht ql">What do you want more of now? Up to three.</div><div class="chips">${MJ.WANTS.map(v => chip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>
     <div class="ht ql">How do you like to reconnect?</div><div class="chips">${MJ.WAYS.map(v => chip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>
-    <label for="${pre}Birth" class="ht ql">Your birth date (optional, for your Sun sign)</label><input id="${pre}Birth" type="date" class="field" data-me="birth" value="${esc(m.birth || '')}">`;
+    <label for="${pre}Birth" class="ht ql">Birth date</label><input id="${pre}Birth" type="date" class="field" data-me="birth" value="${esc(m.birth || '')}">
+    <div class="g2"><div><label for="${pre}Place" class="ht ql">Birth place</label><input id="${pre}Place" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}"></div><div><label for="${pre}Time" class="ht ql">Birth time</label><input id="${pre}Time" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}"></div></div>
+    ${['life', 'wants', 'ways'].map(k => note(k)).join('')}`;
 }
 function renderSettings() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, o = -new Date().getTimezoneOffset();
@@ -931,7 +946,6 @@ const ACT = {
     save(); const box = b.closest('.chips');
     box.querySelectorAll('[data-act=meTog]').forEach(x => { const on = k === 'life' ? S.me.life === x.dataset.v : S.me[k].includes(x.dataset.v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   },
-  wmode: b => { ui.wmode = b.dataset.v; document.querySelectorAll('[data-act=wmode]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#wCycle').hidden = ui.wmode !== 'cycle'; },
   look: b => { S.look = b.dataset.v; save(); applyLook(); render(); },
   hemi: b => { S.hemi = b.dataset.v; save(); render(); },
   lang: b => { if (S.lang === b.dataset.v && (b.dataset.v === 'pt') === PT) return; S.lang = b.dataset.v; save(); location.reload(); },
@@ -948,19 +962,22 @@ const ACT = {
     navigator.geolocation.getCurrentPosition(p => { S.loc = {name: T('this iPhone’s place'), lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); applyLook(); render(); flash('#geoMsg', 'Place updated.'); },
       () => flash('#geoMsg', 'Location was not shared. You can allow it in iPhone Settings.'), {timeout: 15000, maximumAge: 36e5});
   },
+  wNext: () => wGo(1),
+  wBack: () => wGo(-1),
+  wMode: b => { W.mode = b.dataset.v; wRender(); },
   begin: () => {
-    if (ui.wmode === 'moon') { S.mode = 'moon'; save(); $('#welcome').hidden = true; all(); return; }
-    const v = $('#wStart').value, l = +$('#wLen').value, b = +$('#wBleed').value;
-    if (!isDate(v)) { $('#wStart').focus(); return; }
-    S.mode = 'cycle'; S.starts = [...new Set([...S.starts, v])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = b >= 2 && b <= 9 ? b : 5;
-    save(); $('#welcome').hidden = true; all();
+    if (!wOk()) return;
+    S.mode = W.mode;
+    if (W.mode === 'cycle') { const l = +W.len, bl = +W.bleed; S.starts = [...new Set([...S.starts, W.start])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = bl >= 2 && bl <= 9 ? bl : 5; }
+    save(); $('#welcome').hidden = true; location.hash = 'today'; all();
   }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b, e); } });
 document.addEventListener('input', e => {
   const el = e.target; if (!el.dataset) return;
   if (el.dataset.in === 'ag' && ui.ag) { const r = ui.ag.rows[+el.dataset.i]; if (r) r[el.dataset.f] = el.value; }
-  else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); save(); }
+  else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); save(); const c = el.dataset.me.endsWith('Note') && document.querySelector(`#${el.closest('#welcome') ? 'welcome' : 'v-settings'} [data-cnt="${el.dataset.me.slice(0, -4)}"]`); if (c) c.textContent = el.value.length + '/50'; }
+  else if (el.dataset.w) W[el.dataset.w] = el.value;
   else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); save(); }
@@ -1018,12 +1035,57 @@ function starHero() {
 ${spark(56, 58, 8, 0)}${spark(206, 74, 5, .9)}${spark(204, 200, 7, 1.6)}${spark(58, 206, 4.5, 2.3)}
 </svg>`;
 }
+const W = {step: 0, mode: 'moon', start: '', len: '29', bleed: '5'};
+const wSteps = () => ['intro', 'name', 'mode'].concat(W.mode === 'cycle' ? ['cycle'] : [], ['birth', 'life', 'wants', 'ways']);
+const wChip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="meTog" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
+function wRender() {
+  const L = wSteps(), st = L[Math.min(W.step, L.length - 1)], m = me(), n = L.length - 1, i = Math.min(W.step, n);
+  $('#wMoon').innerHTML = st === 'intro' ? starHero() : '';
+  document.querySelector('#welcome .wLang').hidden = st !== 'intro';
+  if (st === 'intro') {
+    $('#wStep').innerHTML = `<div class="wIntro"><h1 class="ht ttl">MiRaj</h1><p class="ht lab">MI · RA · GE</p><p class="ht wWords">Mirror - Radiance - Genesis</p>
+      <p class="ht lead"><span>Where light meets reflection,</span><br><span>creation remembers itself.</span></p>
+      <p class="ht p14"><span>All in this planet reflects tools for us to tune</span><br><span>into the highest frequencies and experiences,</span><br><span>our true nature.</span></p>
+      <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p><p class="ht lab wWel">Welcome to MiRaj</p></div>
+      <button class="btn" data-act="wNext">Start fresh</button><button class="seg" data-act="pick">I have a profile or a backup</button>`;
+    return;
+  }
+  const head = `<div class="wSmall">${MERKABA}</div><div class="wProg" aria-label="${T('Step {0} of {1}', i, n)}">${L.slice(1).map((_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('')}</div>`;
+  const nav = `<div class="wNav"><button class="seg" data-act="wBack">Back</button>${i === n ? '<button class="btn" data-act="begin">Begin</button>' : '<button class="btn" data-act="wNext">Next</button>'}</div>`;
+  const q = (t, hint) => `<h2 class="ht wq">${esc(T(t))}</h2>${hint ? `<p class="ht p13 wHint">${esc(T(hint))}</p>` : ''}`;
+  let b = '';
+  if (st === 'name') b = q('What should MiRaj call you?') + `<input id="wName" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">`;
+  if (st === 'mode') b = q('How do you want to use MiRaj?') + `<div class="wOpt">${[['moon', 'Moon calendar', 'Follows the energy of the Moon.'], ['cycle', 'Moon and my cycle', 'Also follows your menstrual cycle with the Moon.']].map(([v, l, x]) => `<button class="seg${W.mode === v ? ' on' : ''}" data-act="wMode" data-v="${v}" aria-pressed="${W.mode === v}">${T(l)}<small>${T(x)}</small></button>`).join('')}</div>`;
+  if (st === 'cycle') b = q('When did your last period start?') + `<input type="date" id="wStart" class="field" data-w="start" max="${ymd(now)}" value="${esc(W.start || ymd(now))}">
+    <div class="g2"><div><label for="wLen" class="ht ql">Cycle length</label><input type="number" inputmode="numeric" id="wLen" class="field" data-w="len" value="${esc(W.len)}" min="21" max="40"></div><div><label for="wBleed" class="ht ql">Bleeding days</label><input type="number" inputmode="numeric" id="wBleed" class="field" data-w="bleed" value="${esc(W.bleed)}" min="2" max="9"></div></div>`;
+  if (st === 'birth') b = q('When and where were you born?', 'Your birth sky tunes the sky of the day and your messages.') + `<label for="wBirth" class="ht ql">Birth date</label><input id="wBirth" type="date" class="field" data-me="birth" max="${ymd(now)}" value="${esc(m.birth || '')}">
+    <label for="wPlace" class="ht ql">Birth place</label><input id="wPlace" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}">
+    <label for="wTime" class="ht ql">Birth time (optional, if you know it)</label><input id="wTime" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}">`;
+  if (st === 'life') b = q('What fills most of your days?') + `<div class="chips">${MJ.LIVES.map(([v, l]) => wChip('life', v, l, m.life === v)).join('')}</div>${note('life')}`;
+  if (st === 'wants') b = q('What do you want more of now?', 'Choose up to three.') + `<div class="chips">${MJ.WANTS.map(v => wChip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>${note('wants')}`;
+  if (st === 'ways') b = q('How do you like to reconnect?') + `<div class="chips">${MJ.WAYS.map(v => wChip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>${note('ways')}${'<p class="ht p13 wHint">' + T('You can change these any time in Settings.') + '</p>'}`;
+  $('#wStep').innerHTML = card(head + b) + nav;
+}
+function wOk() {
+  const st = wSteps()[W.step], m = me(), need = (sel, msg) => { toast(T(msg)); const e = sel && $(sel); if (e) e.focus(); return false; };
+  if (st === 'name' && !(m.name || '').trim()) return need('#wName', 'Tell MiRaj your name.');
+  if (st === 'cycle' && !isDate(W.start || (W.start = ymd(now)))) return need('#wStart', 'Choose the day your last period started.');
+  if (st === 'birth' && !isDate(m.birth)) return need('#wBirth', 'Your birth date is needed for your sky.');
+  if (st === 'birth' && !(m.place || '').trim()) return need('#wPlace', 'Your birth place is needed for your sky.');
+  if (st === 'life' && !m.life) return need(null, 'Choose one.');
+  if (st === 'wants' && !(m.wants || []).length) return need(null, 'Choose at least one.');
+  if (st === 'ways' && !(m.ways || []).length) return need(null, 'Choose at least one.');
+  return true;
+}
+function wGo(d) {
+  if (d > 0 && W.step > 0 && !wOk()) return;
+  W.step = Math.max(0, Math.min(wSteps().length - 1, W.step + d)); wRender(); $('#welcome').scrollTo(0, 0);
+  const f = document.querySelector('#wStep input'); if (f && !f.value && W.step) f.focus({preventScroll: true});
+}
 function welcome() {
   const w = $('#welcome'); w.hidden = false;
-  $('#wAbout').innerHTML = aboutForm('w');
   document.querySelectorAll('.wLang .seg').forEach(b => { const on = (b.dataset.v === 'pt') === PT; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('#wMoon').innerHTML = starHero();
-  $('#wStart').value = ymd(now); $('#wStart').max = ymd(now);
+  wRender();
 }
 
 function trNode(root) {
