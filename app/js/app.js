@@ -722,7 +722,7 @@ function renderSettings() {
   h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g2">${seg('hemi', 'N', S.hemi, 'Northern sky')}${seg('hemi', 'S', S.hemi, 'Southern sky')}</div>
     ${lab('TIME ZONE', 'h3')}<p class="ht p13">${esc(T('Following this iPhone: {0} ({1}). When you travel, the Moon and your day follow the phone’s clock.', tz, tzs))}</p>`);
   h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MiRaj is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MiRaj then opens full screen and works offline.'}</p><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
-  h += card(`${lab('LANGUAGE · IDIOMA')}<div class="g2">${seg('lang', 'en', PT ? 'pt' : 'en', 'English')}${seg('lang', 'pt', PT ? 'pt' : 'en', 'Português')}</div>`);
+  h += card(`${lab('LANGUAGE · IDIOMA')}<div class="g2">${seg('lang', 'en', PT ? 'pt' : 'en', 'EN')}${seg('lang', 'pt', PT ? 'pt' : 'en', 'BR')}</div>`);
   h += '</div>';
   $('#v-settings').innerHTML = h;
 }
