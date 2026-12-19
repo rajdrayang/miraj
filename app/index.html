@@ -293,6 +293,8 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
 #welcome .wWords{font-family:Jost,sans-serif;font-weight:300;font-size:13px;letter-spacing:.12em;margin:0}
 #welcome .wIntro .p14{margin:0;max-width:330px}
 #welcome .wWel{margin-top:8px}
+#welcome .wLang{display:flex;justify-content:center;gap:8px}
+#welcome .wLang .seg{flex:0 0 auto;padding:6px 16px;min-height:38px;font-size:12.5px}
 #wMoon{display:flex;justify-content:center;padding-top:8px}
 .wStar{filter:drop-shadow(0 0 1.4px rgba(112,88,190,.7)) drop-shadow(0 0 14px rgba(255,247,228,.95)) drop-shadow(0 0 30px rgba(196,170,240,.55))}
 .wsRays{transform-origin:130px 130px;animation:mjRay 3.5s ease-in-out infinite}
@@ -387,6 +389,7 @@ html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(
 <div id="welcome" hidden>
   <div class="in">
     <div id="wMoon"></div>
+    <div class="wLang" role="group" aria-label="Language · Idioma"><button class="seg" data-act="lang" data-v="en">English</button><button class="seg" data-act="lang" data-v="pt">Português</button></div>
     <div class="wIntro">
       <h1 class="ht ttl">MiRaj</h1>
       <p class="ht lab">MI · RA · GE</p>
@@ -429,7 +432,9 @@ for(let i=0;i<70;i++){const R=r()<.1?1.4:r()*.9+.3;h+='<circle cx="'+(r()*400).t
 document.getElementById('stars').innerHTML=h})();
 </script>
 <script src="vendor/astronomy.browser.min.js"></script>
+<script>window.MJ_LANG=(function(){try{return (JSON.parse(localStorage.getItem('miraj')||'{}').S||{}).lang==='pt'?'pt':'en'}catch(e){return 'en'}})();</script>
 <script src="js/texts.js"></script>
+<script src="js/texts.pt.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
