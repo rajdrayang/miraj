@@ -347,13 +347,13 @@ function renderToday() {
     h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? T('Next week’s agenda: {0} of 7 days set. Tap to finish your weekly review.', set.length) : T('Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.')}</div></div></a>`;
   }
   // Reflection
-  h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p><p class="ht lab2">${up(m.name)} · ${up(WD[now.getDay()])}</p>`, 'center');
+  h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
   // Day of the planet
   const life = MJ.PLANETS_LIFE[pl.key] && me().life && me().life !== 'business' ? MJ.PLANETS_LIFE[pl.key] : null, focus = life ? life.focus : pl.focus;
   const tr = (life || pl).try[pgroup(m.idx)];
   h += card(`<div class="row1"><div class="glow pg" aria-hidden="true">${pl.g}</div><h2 class="ht ttl h2">${esc(pl.title)}</h2></div>
     <p class="ht"><b>Energy:</b> ${esc(pl.energy)}</p><p class="ht"><b>Focus:</b> ${esc(focus)}</p>${divider}
-    ${lab(T('TRY TODAY · {0} × {1}', up(pln(pl.key)), up(m.name)), 'h3')}<ul class="ht tl">${tr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${lab('TRY TODAY', 'h3')}<ul class="ht tl">${tr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${lab(T('CONNECT WITH {0} · 3 MIN', up(pln(pl.key))), 'h3')}<p class="ht it conn">${esc(pl.connect)}</p>`);
   // Your sky × today
   const L = skyLinks(now);
@@ -554,7 +554,7 @@ function renderMoon() {
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
   // the Moon note: the question and the answers only
   h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
-    <div class="ht ql">How did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
+    <div class="ht ql">What did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
     <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>`);
 
   h += '</div>';
