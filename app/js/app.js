@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.1 · 18 Dec 2026';
+const APP_VERSION = '1.2 · 19 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -23,13 +23,13 @@ const up = s => String(s).toUpperCase();
 /* ---------- state (this device only) ---------- */
 const KEY = 'miraj';
 let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null};
-let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {};
+let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {}, dayplan = {}, joy = {};
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; }
+  if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; dayplan = j.dayplan || {}; joy = j.joy || {}; }
 } catch (e) {}
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta})); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy})); return true; }
   catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -126,6 +126,11 @@ function sleepStep(d) {
   return {s, last: i === L.length - 1, target: L[L.length - 1]};
 }
 function agenda(d) {
+  const own = dayplan[ymd(d)];
+  if (Array.isArray(own)) return own.filter(x => x && typeof x.t === 'number' && x.x).map(x => ({t: x.t, x: x.x, n: x.n || '', own: true})).sort((a, b) => a.t - b.t);
+  return routineAgenda(d);
+}
+function routineAgenda(d) {
   const R = P && P.routine; if (!R) return [];
   const dow = d.getDay(), k = ymd(d), c = cday(d), s = season(c) || 'Spring', st = sleepStep(d), L = [];
   const wake = st ? toMin(st.s.wake) : null, bed = st ? toMin(st.s.bed) : null;
@@ -284,7 +289,7 @@ function statusRow() {
 
 /* ---------- views ---------- */
 let now = new Date(), view = '';
-const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ng: 'Company and clients'};
+const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ng: 'Company and clients', ag: null, agDay: null};
 
 function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
@@ -294,9 +299,16 @@ function renderToday() {
   const m = mphase(now), c = cday(now), s = season(c), sg = msign(now), pNow = A.MoonPhase(now) / 360;
   const pct = Math.round((1 - Math.cos(2 * Math.PI * pNow)) / 2 * 100), ph = PH[m.idx], pl = PLANETS[now.getDay()], rf = reflection(now, m);
   let h = `<div class="herobox">${heroSvg(pNow, c, 'hero')}</div>
-  <div class="heroText"><h1 class="ht ttl">${esc(m.name)}</h1>
-  <div class="ht lab2">MOON IN ${up(sg)} · ${up(ELEM[sg])} · ${pct}% LIT</div>
+  <div class="heroText"><h1 class="ht ttl">${esc(MJ.HERO_TITLE)}</h1>
+  <div class="ht lab2">${up(m.name)} · ${pct}% LIT<br>MOON IN ${up(sg)} · ${up(ELEM[sg])}</div>
   <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
+  // 28-day review ready
+  if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve. Tap to open.</div></div></a>`;
+  // Sunday: the day of action and organisation
+  if (now.getDay() === 0) {
+    const set = (weekly[ymd(now)] || {}).agDays || [];
+    h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">☉</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? `Next week’s agenda: ${set.length} of 7 days set. Tap to finish your weekly review.` : 'Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.'}</div></div></a>`;
+  }
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p><p class="ht lab2">${up(m.name)} · ${up(WD[now.getDay()])}</p>`, 'center');
   // Day of the planet
@@ -331,7 +343,7 @@ function renderToday() {
     ${three.length ? `<div class="nowrow"><span class="ht tbig">${hm(three[0].abs)}</span><span class="ht nowt">${esc(three[0].x)}${extra(three[0]) ? ` <span class="w4">· ${esc(extra(three[0]))}</span>` : ''}</span></div>${divider}
     ${three.slice(1).map(x => `<div class="nextrow"><span class="ht tsm">${hm(x.abs)}</span><span class="ht">${esc(x.x)}${x.day === 1 ? '<span class="w4"> · tomorrow</span>' : ''}</span></div>`).join('')}
     <a class="ht link" href="#day">See the whole day ›</a>`
-    : `<p class="ht p14">Your routine shows here once your profile is loaded.</p><a class="ht link" href="#settings">Open Settings ›</a>`}`);
+    : `<p class="ht p14">Nothing on your agenda yet. Add what you want to do today, with times.</p><a class="ht link" href="#day">Plan your day ›</a>`}`);
   h += '</div>';
   $('#v-today').innerHTML = h;
 }
@@ -355,13 +367,29 @@ function upcoming() {
   return out.sort((a, b) => a[1] - b[1]);
 }
 
+/* ---------- edit the agenda of one day ---------- */
+function agOpen(d) {
+  const k = ymd(d);
+  ui.ag = {k, rows: agenda(d).map(x => ({t: hm(x.t), x: x.x, n: x.n || ''}))};
+  if (!ui.ag.rows.length) ui.ag.rows.push({t: '', x: '', n: ''});
+}
+function agEditor(d) {
+  const k = ymd(d), rows = ui.ag.rows, edited = Array.isArray(dayplan[k]), inCal = meta.remUntil && k <= meta.remUntil && S.rem && S.rem.routine !== false;
+  return `${lab('EDIT · ' + up(fmt(d, {weekday: 'long', day: 'numeric', month: 'short'}).replace(',', '')))}
+    <div class="agedit">${rows.map((r, i) => `<div class="agrow"><input class="field agt" type="time" value="${esc(r.t)}" data-in="ag" data-i="${i}" data-f="t" aria-label="Time of item ${i + 1}"><input class="field agx" value="${esc(r.x)}" data-in="ag" data-i="${i}" data-f="x" placeholder="What to do" aria-label="Item ${i + 1}"><button class="del" data-act="agDel" data-i="${i}" aria-label="Remove ${esc(r.x || 'item ' + (i + 1))}">×</button></div>`).join('')}</div>
+    <button class="seg agadd" data-act="agAdd">+ Add an item</button>
+    <div class="g2"><button class="btn" data-act="agSave">Save this day</button><button class="seg" data-act="agCancel">Cancel</button></div>
+    <p class="ht small">${edited ? `<button class="linkbtn" data-act="agReset">Go back to my usual routine</button>` : P && P.routine ? 'Changes apply to this day only.' : ''}${inCal ? ' Reminders already in your Calendar do not change.' : ''}</p>`;
+}
+
 function renderDay() {
   const L = agenda(now), mm = mins(now), c = cday(now);
   let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
   const notes_ = dayNotes(now);
   let h = statusRow() + pageHead('TODAY · THE WHOLE DAY', WD[now.getDay()] + '’s flow', notes_.join(' ') || null) + '<div class="cards">';
-  h += card(L.length ? `<ul class="agenda">${L.map((x, i) => `<li class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><span class="ht tsm">${hm(x.t)}</span><span><span class="ht">${x.link ? `<a href="#${x.link}">${esc(x.x)}</a>` : esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</span></li>`).join('')}</ul>`
-    : `<p class="ht p14">Your routine shows here once your profile is loaded.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
+  const k = ymd(now);
+  h += card(ui.ag && ui.ag.k === k ? agEditor(now) : `<div class="rowsb">${lab('AGENDA')}<button class="linkbtn" data-act="agEdit" data-d="${k}">${L.length ? 'Edit' : 'Add items'}</button></div>` + (L.length ? `<ul class="agenda">${L.map((x, i) => `<li class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><span class="ht tsm">${hm(x.t)}</span><span><span class="ht">${x.link ? `<a href="#${x.link}">${esc(x.x)}</a>` : esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</span></li>`).join('')}</ul>${Array.isArray(dayplan[k]) ? '<p class="ht small">Edited for today only. Your usual routine comes back tomorrow.</p>' : ''}`
+    : `<p class="ht p14">Nothing here yet. Tap Add items to plan your day.</p>`));
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab('BODY · ' + up(s) + ' · DAY ' + c)}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p><p class="ht p14">${esc(o.focus)}</p>`); }
   const U = upcoming();
   if (U.length) h += card(`${lab('COMING UP')}<ul class="uplist">${U.map(([a, d]) => { const n = dn(d) - dn(now); return `<li><span class="ht">${esc(a)}</span><b class="ht">${fmt(d)} · ${n <= 0 ? 'today' : 'in ' + n + 'd'}</b></li>`; }).join('')}</ul>`);
@@ -381,9 +409,7 @@ function renderAxis() {
   h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
   const sun = d.getDay() === 0;
-  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">☉</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? 'Today is the Day of the Sun: your weekly review. Tap to open.' : 'Opens on Sunday, the Day of the Sun. Habits, ratings and what the week taught you. Tap to open.'}</div></div></a>`;
-  const H = Object.entries(axis).filter(([dd, x]) => isDate(dd) && x && (x.clarity || x.pull || x.conn || x.clear)).sort((x, y) => y[0] < x[0] ? -1 : 1).slice(0, 7);
-  h += card(`${lab('RECENT NIGHTS')}${H.length ? H.map(([dd, x]) => { const D = pd(dd), mp = mphase(D); return `<div class="hrow">${miniMoon(mp.p, 22)}<div class="grow"><div class="ht b14">${esc(fmt(D, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${esc(mp.name)} · ${esc(msign(D))}</div>${x.pull ? `<div class="ht p13">${esc(x.pull)}</div>` : ''}</div><div class="dots" aria-label="Clarity ${x.clarity || 0} of 5">${[1, 2, 3, 4, 5].map(n => `<span class="${n <= (x.clarity || 0) ? 'on' : ''}"></span>`).join('')}</div></div>`; }).join('') : '<p class="ht p14">Your nightly check-ins will show here.</p>'}`);
+  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">☉</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? 'Today is the Day of the Sun: review your week and set the next one. Tap to open.' : 'Sunday is your day of action and organisation: habits, ratings, lessons and the agenda of the next week. Tap to open.'}</div></div></a>`;
   h += '</div>';
   $('#v-axis').innerHTML = h;
 }
@@ -394,8 +420,17 @@ function renderWeekly() {
   const rv = P && P.routine && (P.routine.items || []).find(it => it.link === 'weekly');
   let h = statusRow() + pageHead('AXIS · WEEKLY REVIEW', 'Weekly Review', 'Sunday, Day of the Sun' + (rv ? ' · ' + rv.t + (rv.n === '1 hour' ? ' to ' + hm(toMin(rv.t) + 60) : '') : '')) + '<div class="cards">';
   h += card(`${lab('YOUR HOUR')}${MJ.WEEK_STEPS.map(([m, l]) => `<div class="steprow"><span class="ht tsm">${m}</span><span class="ht p14">${esc(l)}</span></div>`).join('')}`, 'g8');
-  h += card(`${lab('HABITS · DAYS THIS WEEK')}<p class="ht small">Week of ${esc(fmt(wk, {day: 'numeric', month: 'long'}))}</p>${MJ.HAB.map((x, i) => `<div class="habrow"><span class="ht grow b145">${esc(x)}</span><button class="round" data-act="hab" data-i="${i}" data-x="-1" aria-label="${esc(x)}: one day less">−</button><span class="ht hv">${hb[x] ?? 0} / 7</span><button class="round" data-act="hab" data-i="${i}" data-x="1" aria-label="${esc(x)}: one day more">+</button></div>`).join('')}`, 'g2');
+  h += card(`${lab('HABITS · DAYS THIS WEEK')}<p class="ht small">Week of ${esc(fmt(wk, {day: 'numeric', month: 'long'}))}. Tap how many days you kept each one.</p>${MJ.HAB.map((x, i) => { const v = hb[x] ?? 0; return `<div class="habrow"><div class="habtop"><span class="ht habn">${esc(x)}</span><span class="ht habv">${v}<small> / 7</small></span></div><div class="habdots" role="group" aria-label="${esc(x)}: days this week">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="hdot${n <= v ? ' on' : ''}" data-act="habn" data-i="${i}" data-n="${n}" aria-pressed="${n === v}" aria-label="${esc(x)}: ${n} day${n === 1 ? '' : 's'}">${n}</button>`).join('')}</div></div>`; }).join('')}`);
   h += card(`${lab('HOW I FELT · 1 TO 5')}${MJ.RAT.map(r => `<div class="ratrow"><span class="ht b14 rl">${r}</span><span class="rates">${[1, 2, 3, 4, 5].map(n => `<button class="rate${rt[r] === n ? ' on' : ''}" data-act="rate" data-r="${r}" data-n="${n}" aria-pressed="${rt[r] === n}" aria-label="${r} ${n} of 5">${n}</button>`).join('')}</span></div>`).join('')}`);
+  // the agenda of next week
+  const days = [1, 2, 3, 4, 5, 6, 7].map(i => add(wk, i)), set = w.agDays || [];
+  if (!ui.agDay || !days.some(d => ymd(d) === ui.agDay)) ui.agDay = ymd(days[0]);
+  const sel = pd(ui.agDay), sk = ui.agDay, SL = agenda(sel);
+  h += card(`${lab('AGENDA OF NEXT WEEK')}<p class="ht small">${esc(fmt(days[0], {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} to ${esc(fmt(days[6], {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}. Choose a day, change its tasks and times, and save. ${set.length} of 7 days set.</p>
+    <div class="wdays">${days.map(d => { const kk = ymd(d); return `<button class="wday${kk === sk ? ' on' : ''}${set.includes(kk) ? ' set' : ''}" data-act="agDay" data-d="${kk}" aria-pressed="${kk === sk}"><span>${'SMTWTFS'[d.getDay()]}</span><b>${d.getDate()}</b>${set.includes(kk) ? '<i aria-label="set">✓</i>' : ''}</button>`; }).join('')}</div>
+    ${ui.ag && ui.ag.k === sk ? agEditor(sel) : `<div class="rowsb"><span class="ht b14">${esc(fmt(sel, {weekday: 'long', day: 'numeric', month: 'long'}))}</span><button class="linkbtn" data-act="agEdit" data-d="${sk}">${SL.length ? 'Edit' : 'Add items'}</button></div>
+    ${SL.length ? `<ul class="agenda">${SL.map(x => `<li><span class="ht tsm">${hm(x.t)}</span><span><span class="ht">${esc(x.x)}</span></span></li>`).join('')}</ul>` : '<p class="ht p14">Nothing planned yet.</p>'}
+    <div class="g2"><button class="seg" data-act="agCopy" data-d="${sk}">Copy last ${esc(WD[sel.getDay()])}</button><button class="btn" data-act="agOk" data-d="${sk}">${set.includes(sk) ? 'Set ✓' : 'This day is right'}</button></div>`}`);
   h += card(`<label for="wk-words" class="ht ql">Three words for this week</label><input id="wk-words" class="field" data-in="wk" data-f="words" placeholder="Bold · tender · focused" value="${esc(w.words || '')}">
     <label for="wk-work" class="ht ql">What worked, and what didn’t? Why?</label><textarea id="wk-work" class="field" rows="3" data-in="wk" data-f="work">${esc(w.work || '')}</textarea>
     <label for="wk-lesson" class="ht ql">What did the week teach me about myself and my cycle?</label><textarea id="wk-lesson" class="field" rows="4" data-in="wk" data-f="lesson" placeholder="Five lines or more…">${esc(w.lesson || '')}</textarea>
@@ -457,16 +492,63 @@ function renderMoon() {
   $('#v-moon').innerHTML = h;
 }
 
-function renderInsight() {
-  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  const nights = Object.entries(axis).filter(([d, a]) => isDate(d) && a && a.clarity);
+/* ---------- Insight: play every day, and a review every 28 days ---------- */
+function insStart() {
+  if (!meta.ins || !isDate(meta.ins.start)) { meta.ins = Object.assign({}, meta.ins || {}, {start: ymd(now)}); save(); }
+  return pd(meta.ins.start);
+}
+const insDay = () => dn(now) - dn(insStart()) + 1;
+function joyCount(d) {
+  const k = ymd(d), a = axis[k] || {}, j = joy[k] || {};
+  const t = Object.values(tasks).filter(x => x && x.done && x.doneAt && ymd(new Date(x.doneAt)) === k).length;
+  return t + (a.prac || []).filter(Boolean).length + (j.p || []).filter(Boolean).length;
+}
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function insReport() {
+  const st = insStart(), from = ymd(st), to = ymd(add(st, 27)), inR = k => isDate(k) && k >= from && k <= to;
+  const N = Object.entries(axis).filter(([k, a]) => inR(k) && a && a.clarity);
+  const byP = PHN.map(() => []); for (const [k, a] of N) byP[mphase(pd(k)).idx].push(a.clarity);
+  const wd = byP.map((a, i) => [i, a]).filter(x => x[1].length);
+  const bestP = wd.slice().sort((a, b) => avg(b[1]) - avg(a[1]))[0], worstP = wd.slice().sort((a, b) => avg(a[1]) - avg(b[1]))[0];
+  const T = Object.values(tasks).filter(t => t && t.title);
+  const done = T.filter(t => t.done && t.doneAt && inR(ymd(new Date(t.doneAt)))).length, open = T.filter(t => !t.done).length;
+  const prac = Object.entries(axis).filter(([k]) => inR(k)).reduce((n, [, a]) => n + (a.prac || []).filter(Boolean).length, 0);
+  const play = Object.entries(joy).filter(([k]) => inR(k)).reduce((n, [, j]) => n + (j.p || []).filter(Boolean).length, 0);
+  const rewards = Object.entries(joy).filter(([k, j]) => inR(k) && j.rw).length;
+  const W = Object.entries(weekly).filter(([k, w]) => isDate(k) && w && k >= ymd(add(st, -6)) && k <= to);
+  const reviews = W.filter(([, w]) => w.saved || w.words || w.work || w.lesson).length;
+  const WH = W.filter(([, w]) => w.habits && Object.keys(w.habits).length), habits = WH.length ? MJ.HAB.map(x => [x, avg(WH.map(([, w]) => +((w.habits || {})[x] || 0)))]) : [];
+  const fc = {}; let nNotes = 0;
+  for (const [k, n] of Object.entries(notes)) if (inR(k) && n) { if ((n.f || []).length || n.t) nNotes++; for (const f of n.f || []) fc[f] = (fc[f] || 0) + 1; }
+  const feel = Object.entries(fc).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  const cl = N.map(([, a]) => a.clarity);
+  return {from, to, nights: N.length, clarity: cl.length ? avg(cl) : null, bestP, worstP, done, open, prac, play, rewards, reviews, habits, feel, nNotes, planned: Object.keys(dayplan).filter(inR).length};
+}
+function growTips(r) {
+  const G = MJ.GROW, f = (t, o) => t.replace(/\{(\w)\}/g, (_, x) => o[x] ?? ''), out = [];
+  const put = (g, o = {}) => out.push([f(g[0], o), f(g[1], o)]);
+  if (r.nights < 14) put(G.fewNights, {n: r.nights});
+  if (r.bestP && r.worstP && r.bestP[0] !== r.worstP[0]) put(G.phases, {a: PHN[r.bestP[0]], b: PHN[r.worstP[0]]});
+  if (r.habits.length) {
+    const hs = r.habits.slice().sort((a, b) => a[1] - b[1]), lo = hs[0], hi = hs[hs.length - 1];
+    if (lo[1] < 4) put(G.lowHabit, {a: lo[0], n: lo[1].toFixed(1)});
+    if (hi[1] >= 4 && hi !== lo) put(G.highHabit, {a: hi[0], n: hi[1].toFixed(1)});
+  }
+  if (r.open > r.done) put(G.heavyList, {n: r.open, m: r.done}); else if (r.done) put(G.movingList, {m: r.done});
+  put(r.play < 28 ? G.lowPlay : G.highPlay, {n: r.play});
+  if (r.feel.length) put(G.feeling, {a: r.feel[0]});
+  if (r.reviews < 3) put(G.fewWeeks, {n: r.reviews});
+  put(G.start);
+  return out.slice(0, 6);
+}
+function patterns(from, to) {
+  const inR = k => isDate(k) && (!from || k >= from) && (!to || k <= to);
+  const nights = Object.entries(axis).filter(([d, a]) => inR(d) && a && a.clarity);
   const byP = PHN.map(() => []), byE = {Fire: [], Earth: [], Air: [], Water: []}, byS = {Winter: [], Spring: [], Summer: [], Autumn: []};
   for (const [d, a] of nights) { const D = pd(d); byP[mphase(D).idx].push(a.clarity); byE[ELEM[msign(D)]].push(a.clarity); const s = season(cday(D)); if (s) byS[s].push(a.clarity); }
   const withData = byP.map((a, i) => [i, a]).filter(x => x[1].length);
   const bestP = withData.slice().sort((a, b) => avg(b[1]) - avg(a[1]))[0], worstP = withData.slice().sort((a, b) => avg(a[1]) - avg(b[1]))[0];
-  const title = bestP ? 'Clearest at ' + PHN[bestP[0]] : 'Your patterns';
-  const lead = bestP && worstP && bestP[0] !== worstP[0] ? `Your clarity peaks at the ${PHN[bestP[0]]} and dips at the ${PHN[worstP[0]]}.` : nights.length ? 'Keep checking in: each night adds a point.' : 'Each night you check in adds a point here.';
-  let h = statusRow() + pageHead('INSIGHT · ' + nights.length + ' NIGHT' + (nights.length === 1 ? '' : 'S'), title, lead) + '<div class="cards">';
+  let h = '';
   const PF = [.02, .14, .25, .37, .5, .62, .75, .87];
   const bars = byP.map((a, i) => { const v = avg(a), hh = v / 5 * 110, x = 7 + i * 40; return `<rect x="${x}" y="${(122 - hh).toFixed(1)}" width="26" height="${hh.toFixed(1)}" rx="8" fill="url(#mjCol)" stroke="${bestP && i === bestP[0] ? '#6A4FC8' : '#FFFFFF'}" stroke-width="1.2"/>${a.length ? `<text x="${x + 13}" y="${(116 - hh).toFixed(1)}" text-anchor="middle" class="svgt">${v.toFixed(1)}</text>` : `<text x="${x + 13}" y="118" text-anchor="middle" class="svgt">–</text>`}<circle cx="${x + 13}" cy="138" r="7" class="mdark"/><path d="${litPath(PF[i], 7, x + 13, 138)}"${S.hemi === 'S' ? ` transform="translate(${2 * (x + 13)} 0) scale(-1 1)"` : ''} fill="#FFFFFF"/>`; }).join('');
   h += card(`<div class="rowsb">${lab('CLARITY BY MOON PHASE')}<span class="ht small">${nights.length} night${nights.length === 1 ? '' : 's'}</span></div>
@@ -475,18 +557,49 @@ function renderInsight() {
   const barRow = (k, a, col) => `<div class="brow"><span class="ht b135">${k}</span><span class="track"><span class="${col ? '' : 'holo-bar'}" style="width:${avg(a) / 5 * 100}%${col ? `;background:linear-gradient(90deg,${col}AA,${col})` : ''}"></span></span><span class="ht jv r">${a.length ? avg(a).toFixed(1) : '–'}</span></div>`;
   h += card(`${lab('BY MOON ELEMENT')}${Object.entries(byE).map(([k, a]) => barRow(k, a)).join('')}`);
   h += card(`${lab('BY CYCLE SEASON · REFERENCE')}${Object.entries(byS).map(([k, a]) => barRow(k, a, SEA[k].col)).join('')}`);
-  const W = Object.entries(weekly).filter(([k]) => isDate(k)).sort((a, b) => b[0] < a[0] ? -1 : 1).slice(0, 4), Lc = 2 * Math.PI * 26;
+  const W = Object.entries(weekly).filter(([k, w]) => isDate(k) && w && w.habits && Object.keys(w.habits).length && (!from || k >= ymd(add(pd(from), -6))) && (!to || k <= to)).sort((a, b) => b[0] < a[0] ? -1 : 1).slice(0, 4), Lc = 2 * Math.PI * 26;
   h += card(`${lab('HABITS · LAST 4 WEEKS · DAYS OF 7')}<div class="rings">${MJ.HAB.map(x => { const v = W.length ? avg(W.map(w => +((w[1].habits || {})[x] || 0))) : 0; return `<div><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="url(#mjRingG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(v / 7 * Lc).toFixed(1)} ${Lc.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" class="svgt2">${W.length ? v.toFixed(1) : '–'}</text></svg><span class="ht small">${esc(x === 'Felt conscious' ? 'Conscious' : x)}</span></div>`; }).join('')}</div>`);
   const G = [['New Moon', [0], .02], ['Waxing', [1, 2, 3], .3], ['Full Moon', [4], .5], ['Waning', [5, 6, 7], .8]], cnt = G.map(() => ({})), nN = G.map(() => 0);
   let total = 0;
-  for (const [k, n] of Object.entries(notes)) { if (!isDate(k) || !n || !(n.f || []).length) continue; total++; const gi = G.findIndex(g => g[1].includes(mphase(pd(k)).idx)); nN[gi]++; for (const f of n.f) cnt[gi][f] = (cnt[gi][f] || 0) + 1; }
+  for (const [k, n] of Object.entries(notes)) { if (!inR(k) || !n || !(n.f || []).length) continue; total++; const gi = G.findIndex(g => g[1].includes(mphase(pd(k)).idx)); nN[gi]++; for (const f of n.f) cnt[gi][f] = (cnt[gi][f] || 0) + 1; }
   const tops = cnt.map(o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]));
   const where = ['at the New Moon', 'in the waxing days', 'at the Full Moon', 'in the waning days'];
   const sent = G.map((g, i) => [i, nN[i]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([i]) => `${tops[i][0]} leads ${where[i]}.`).join(' ');
   h += card(`<div class="rowsb">${lab('MOON NOTES · FEELINGS BY PHASE')}<span class="ht small">${total} note${total === 1 ? '' : 's'}</span></div>
     ${G.map((g, i) => `<div class="frow">${miniMoon(g[2], 22)}<span class="ht b135 fk">${g[0]}</span><span class="chips sm">${tops[i].length ? tops[i].map((t, j) => `<span class="chip${j ? '' : ' on'}">${t}</span>`).join('') : '<span class="ht small">–</span>'}</span></div>`).join('')}
     <p class="ht p135">${total ? esc(sent) : 'Tap feelings in your Moon notes (Moon tab). They gather here by phase.'}</p>`);
-  h += `<p class="ht small foot">Patterns sharpen after 2 to 3 lunar months.</p></div>`;
+  return h;
+}
+
+function renderInsight() {
+  const st = insStart(), day = insDay(), end = add(st, 27), k = ymd(now), j = joy[k] || {}, pd_ = j.p || [];
+  let h;
+  if (day > 28) {
+    const r = insReport();
+    h = statusRow() + pageHead('INSIGHT · YOUR 28 DAYS', 'Your 28 days', fmt(st, {day: 'numeric', month: 'long'}) + ' to ' + fmt(end, {day: 'numeric', month: 'long'}) + '. What happened, and where to grow next.') + '<div class="cards">';
+    const stat = (n, l) => `<div class="stat"><b class="ht">${n}</b><span class="ht small">${l}</span></div>`;
+    h += card(`${lab('WHAT HAPPENED')}<div class="stats">${stat(r.nights + '/28', 'Axis check-ins')}${stat(r.clarity ? r.clarity.toFixed(1) : '–', 'average clarity')}${stat(r.done, 'tasks done')}${stat(r.prac, 'practices done')}${stat(r.play, 'moments of play')}${stat(r.rewards, 'rewards taken')}${stat(r.reviews, 'weekly reviews')}${stat(r.nNotes, 'Moon notes')}${stat(r.planned, 'days you planned')}</div>
+      ${r.bestP ? `<p class="ht p135">Clearest at the ${esc(PHN[r.bestP[0]])}${r.feel.length ? `. Most felt: ${esc(r.feel.join(', '))}` : ''}.</p>` : r.feel.length ? `<p class="ht p135">Most felt: ${esc(r.feel.join(', '))}.</p>` : ''}`);
+    h += patterns(r.from, r.to);
+    h += card(`${lab('TO EXPAND · CHANGE · IMPROVE')}${growTips(r).map(([t, x], i) => `<div class="tip"><span class="glow pi" aria-hidden="true">${['✦', '☽', '☉', '✧', '♀', '♃'][i % 6]}</span><div><div class="ht ptt">${esc(t)}</div><p class="ht p13">${esc(x)}</p></div></div>`).join('')}
+      <button class="btn" data-act="insNext">Start the next 28 days</button>`);
+    h += '</div>';
+    $('#v-insight').innerHTML = h; return;
+  }
+  const pick = (L, o) => L[mod(dn(now) * 3 + o, L.length)];
+  const items = [['MEDITATE · 1–3 MIN', '☽', pick(MJ.PLAY.meditate, 0)], ['NOTICE · SELF-AWARENESS', '✧', pick(MJ.PLAY.notice, 1)], ['JOY · APPRECIATION', '♀', pick(MJ.PLAY.joy, 2)]];
+  const n = joyCount(now), rw = MJ.REWARDS[mod(dn(now) * 7 + 2, MJ.REWARDS.length)];
+  h = statusRow() + pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', 'Small games of presence, joy and appreciation. Day ' + day + ' of 28.') + '<div class="cards">';
+  h += card(`${lab('TODAY’S PLAY')}<p class="ht small">Three small invitations. Tap when you have played.</p>
+    ${items.map((x, i) => `<button class="prac" data-act="play" data-i="${i}" aria-pressed="${!!pd_[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2][0])}</span><span class="ht p13">${esc(x[2][1])}</span></span><span class="chk${pd_[i] ? ' on' : ''}" aria-hidden="true">${pd_[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
+  h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${Math.min(n, 3)} of 3 done">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
+    ${n >= 3 ? `<p class="ht it msg">${esc(rw)}</p><p class="ht p13">You did ${n} things today. Take your reward: you earned it.</p><button class="${j.rw ? 'seg' : 'btn'}" data-act="reward" aria-pressed="${!!j.rw}">${j.rw ? 'Reward taken ✓' : 'I took my reward'}</button>`
+      : `<p class="ht p14">Finish ${3 - n} more thing${3 - n === 1 ? '' : 's'} today to unlock a reward: a task in Plan, a practice in Axis, or a play above.</p>`}`);
+  const L = 2 * Math.PI * 34, pct = Math.min(day, 28) / 28;
+  h += card(`${lab('YOUR 28-DAY CYCLE')}<div class="cyc"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="34" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="7"/><circle cx="44" cy="44" r="34" fill="none" stroke="url(#mjRingG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(pct * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" text-anchor="middle" class="svgt2">${day}/28</text></svg>
+    <p class="ht p14">Every 28 days, MiRaj shows what happened in these weeks, and what to expand, change or improve. Your review opens on ${esc(fmt(add(end, 1), {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''))}.</p></div>
+    <details class="remd"><summary class="ht ql">Your patterns so far</summary>${patterns(ymd(st), null).replace(/<section class="glass card[^"]*">/g, '<div class="sub">').replace(/<\/section>/g, '</div>').replace(/<div class="shine" aria-hidden="true"><\/div>/g, '')}</details>`);
+  h += '</div>';
   $('#v-insight').innerHTML = h;
 }
 
@@ -575,6 +688,9 @@ function useBackup(j) {
   for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
   for (const [k, v] of Object.entries(obj(j.weekly))) if (isDate(k) && v) weekly[k] = v;
   for (const [k, v] of Object.entries(obj(j.notes))) if (isDate(k) && v) notes[k] = v;
+  for (const [k, v] of Object.entries(obj(j.dayplan))) if (isDate(k) && Array.isArray(v)) dayplan[k] = v;
+  for (const [k, v] of Object.entries(obj(j.joy))) if (isDate(k) && v) joy[k] = v;
+  if (j.ins && isDate(j.ins.start) && !meta.ins) meta.ins = j.ins;
   if (j.P && typeof j.P === 'object') useProfile(Object.assign({cycle: null}, j.P));
   save();
 }
@@ -663,7 +779,7 @@ async function addReminders() {
 }
 
 async function backup() {
-  const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 2, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes};
+  const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 3, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, ins: meta.ins || null};
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
   let done = false;
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MiRaj backup'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -683,17 +799,38 @@ $('#file').onchange = async e => {
 
 /* ---------- taps and typing ---------- */
 const axRec = () => { const k = ymd(axDay()); return axis[k] || (axis[k] = {}); };
+const markSet = k => { const w = weekly[ymd(sunday(add(pd(k), -1)))] || (weekly[ymd(sunday(add(pd(k), -1)))] = {habits: {}, rates: {}}); w.agDays = [...new Set([...(w.agDays || []), k])]; };
 const wkRec = () => { const k = ymd(sunday(now)); return weekly[k] || (weekly[k] = {habits: {}, rates: {}}); };
 const ACT = {
   sky: b => { const i = +b.dataset.i; ui.sky = ui.sky === i ? -1 : i; renderToday(); const el = document.querySelector(`[data-act=sky][data-i="${i}"]`); if (el) el.focus({preventScroll: true}); },
   clar: b => { const a = axRec(); a.clarity = +b.dataset.n; a.saved = new Date().toISOString(); save(); renderAxis(); },
   prac: b => { const a = axRec(), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = !a.prac[i]; save(); renderAxis(); },
   axSave: () => { const a = axRec(); for (const [f] of MJ.AXQ) { const el = $('#ax-' + f); if (el) a[f] = el.value; } a.saved = new Date().toISOString(); if (save()) { renderAxis(); flash('#axMsg', 'Saved'); } },
+  habn: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i], n = +b.dataset.n; w.habits = w.habits || {}; w.habits[x] = w.habits[x] === n ? n - 1 : n; save(); renderWeekly(); },
+  agEdit: b => { agOpen(pd(b.dataset.d)); render(); const f = document.querySelector('.agx'); if (f && !f.value) f.focus(); },
+  agAdd: () => { ui.ag.rows.push({t: '', x: '', n: ''}); render(); const L = document.querySelectorAll('.agt'); if (L.length) L[L.length - 1].focus(); },
+  agDel: b => { ui.ag.rows.splice(+b.dataset.i, 1); render(); },
+  agCancel: () => { ui.ag = null; render(); },
+  agSave: () => {
+    const k = ui.ag.k, rows = ui.ag.rows.filter(r => r.x.trim() && toMin(r.t) != null);
+    if (ui.ag.rows.some(r => r.x.trim() && toMin(r.t) == null)) { toast('Give every item a time, or remove it.'); return; }
+    const before = dayplan[k];
+    dayplan[k] = rows.map(r => ({t: toMin(r.t), x: r.x.trim(), n: r.n || ''})).sort((a, b) => a.t - b.t);
+    markSet(k); ui.ag = null; save(); render();
+    toast('Agenda saved for ' + fmt(pd(k), {weekday: 'long', day: 'numeric', month: 'short'}).replace(',', '') + '.', 'Undo', () => { if (before) dayplan[k] = before; else delete dayplan[k]; save(); render(); });
+  },
+  agReset: () => { const k = ui.ag.k, before = dayplan[k]; delete dayplan[k]; ui.ag = null; save(); render(); toast('Back to your usual routine.', 'Undo', () => { dayplan[k] = before; save(); render(); }); },
+  agDay: b => { ui.agDay = b.dataset.d; ui.ag = null; renderWeekly(); },
+  agCopy: b => { const d = pd(b.dataset.d), from = add(d, -7); agOpen(d); ui.ag.rows = agenda(from).map(x => ({t: hm(x.t), x: x.x, n: x.n || ''})); if (!ui.ag.rows.length) { ui.ag.rows.push({t: '', x: '', n: ''}); toast('Nothing planned last ' + WD[from.getDay()] + '.'); } renderWeekly(); },
+  agOk: b => { markSet(b.dataset.d); save(); renderWeekly(); },
+  play: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}), i = +b.dataset.i; j.p = (j.p || [false, false, false]).slice(); j.p[i] = !j.p[i]; save(); renderInsight(); },
+  reward: () => { const k = ymd(now), j = joy[k] || (joy[k] = {}); j.rw = !j.rw; save(); renderInsight(); },
+  insNext: () => { const r = insReport(); meta.ins = {start: ymd(now), past: ((meta.ins && meta.ins.past) || []).concat({from: r.from, to: r.to, nights: r.nights, tasks: r.done, play: r.play}).slice(-12)}; save(); render(); window.scrollTo(0, 0); toast('A new 28-day cycle begins today.'); },
   hab: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i]; w.habits = w.habits || {}; w.habits[x] = Math.max(0, Math.min(7, (w.habits[x] || 0) + +b.dataset.x)); save(); renderWeekly(); },
   rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
   wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },
   np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); }, ng: b => { ui.ng = b.dataset.v; renderPlan(); },
-  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; save(); renderPlan(); } },
+  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done && joyCount(new Date()) === 3) toast('Three things done today: a reward is waiting in Insight.'); } },
   del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast('Task deleted.', 'Undo', () => { tasks[id] = t; save(); renderPlan(); }); },
   clearDone: () => { const gone = Object.entries(tasks).filter(([, t]) => t.done); for (const [id] of gone) delete tasks[id]; save(); renderPlan(); toast(gone.length + ' done task' + (gone.length === 1 ? '' : 's') + ' cleared.', 'Undo', () => { for (const [id, t] of gone) tasks[id] = t; save(); renderPlan(); }); },
   mprev: () => { ui.mv = new Date(ui.mv.getFullYear(), ui.mv.getMonth() - 1, 1); renderMoon(); },
@@ -735,7 +872,8 @@ const ACT = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b, e); } });
 document.addEventListener('input', e => {
   const el = e.target; if (!el.dataset) return;
-  if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
+  if (el.dataset.in === 'ag' && ui.ag) { const r = ui.ag.rows[+el.dataset.i]; if (r) r[el.dataset.f] = el.value; }
+  else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); save(); }
 });
@@ -759,10 +897,10 @@ function tick() {
   const d = new Date();
   if (d.getMinutes() === now.getMinutes() && ymd(d) === ymd(now)) return;
   const newDay = ymd(d) !== ymd(now); now = d;
-  if (newDay) { ui.mv = null; ui.sel = null; ui.sky = -1; }
+  if (newDay) { ui.mv = null; ui.sel = null; ui.sky = -1; ui.ag = null; }
   const wasN = N; applyLook();
   if (typing() && !newDay) { renderTop(); return; }
-  if (newDay || wasN !== N || view === 'today' || view === 'day') render();
+  if (newDay || wasN !== N || ((view === 'today' || view === 'day') && !ui.ag)) render();
 }
 setInterval(tick, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
@@ -785,5 +923,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   }).catch(() => {});
 }
-window.__mj = {buildReminders, toIcs, remRange, agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
+window.__mj = {insReport, joyCount, routineAgenda, buildReminders, toIcs, remRange, agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
 })();

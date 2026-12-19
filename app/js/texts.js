@@ -37,12 +37,12 @@ MJ.SEA = {
 /* planet of each weekday (index = getDay(), 0 = Sunday).
    try: two activities for New Moon and waxing (w), Full Moon (f), waning (n). */
 MJ.PLANETS = [
-  {key:'Sun',g:'\u2609',title:'Day of the Sun',energy:'vitality, identity, visibility, joy.',
-   focus:'your weekly review and vision, rest that recharges, being seen as the leader of your work.',
-   try:{w:['Start something visible: post, pitch or present.','Set one intention for the week.'],
-        f:['Celebrate a win in public and share your results.','Say yes to being seen.'],
-        n:['Review the week and your vision.','Rest that recharges.']},
-   connect:'Face the morning light with eyes closed for 3 minutes. Breathe in warmth and say: I am seen, I lead.'},
+  {key:'Sun',g:'\u2609',title:'Day of the Sun',energy:'vitality, joy, self-expression, renewal.',
+   focus:'action and organisation: review the week, set the agenda of the next, then joy and rest that recharge.',
+   try:{w:['Set the agenda of the week: give each priority its day and time.','Do one thing only for your own joy.'],
+        f:['Celebrate who you became this month.','Plan the week first, then go play in the sun.'],
+        n:['Review the week and clear what is not yours to carry.','Rest that truly recharges.']},
+   connect:'Face the light with eyes closed for 3 minutes. Breathe in warmth and say: I choose how my week will feel.'},
   {key:'Moon',g:'\u263D',title:'Day of the Moon',energy:'feeling, intuition, care, memory.',
    focus:'rest and body care, listening to emotions, home, gentle planning.',
    try:{w:['Plan meals, rest and home care for the coming days.','Note what your body asks for.'],
@@ -73,12 +73,12 @@ MJ.PLANETS = [
         f:['Name or raise your price.','Meet a client in person.'],
         n:['Review what you charge and what you value.','A little pleasure, guilt-free.']},
    connect:'Hold a flower or a rose quartz. Breathe into your heart for nine breaths and name three things you love about your work.'},
-  {key:'Saturn',g:'\u2644',title:'Day of Saturn',energy:'structure, discipline, time, maturity.',
-   focus:'finance and admin, boundaries, finishing what is open, organising the week ahead.',
-   try:{w:['Set up one structure: budget, calendar or routine.','Write the rules for a new habit.'],
-        f:['Finish what is open and deliver.','Keep one boundary.'],
-        n:['Finance and admin.','Close the week and organise the next.']},
-   connect:'Sit still with a straight spine for 3 minutes. Write one boundary to keep and one thing to finish today.'}
+  {key:'Saturn',g:'\u2644',title:'Day of Saturn',energy:'roots, patience, maturity, inner structure.',
+   focus:'personal growth: your body, your home, what you are learning, slowing down to expand.',
+   try:{w:['Start one habit just for you: reading, stretching, a class.','Learn something only because it delights you.'],
+        f:['Finish a personal project you are proud of.','Spend time with people who help you grow.'],
+        n:['Let go of one old habit that no longer serves you.','Clear your space and your mind before the new week.']},
+   connect:'Sit still with a straight spine for 3 minutes. Ask: how do I want to grow this year? Write the first answer that comes.'}
 ];
 
 /* Reflection: used until your profile brings your own phrases.
@@ -141,8 +141,8 @@ MJ.ASP = [
 /* Axis · three 5-minute practices a day.
    focus and creativity: by planet of the day, waxing (w) or waning (n) Moon. uplift: one a day. */
 MJ.FOCUS = {
-  Sun:{w:['Morning light focus','Stand in daylight for one minute, then set a timer and give 5 minutes to the task that makes your work visible.'],
-       n:['Review in the light','Write the three wins of your week. Then choose the one task that matters most today and start it.']},
+  Sun:{w:['The week on one page','Draw seven boxes, one for each day. Place your three biggest priorities first, then one joy in every box.'],
+       n:['Wins and lessons','Write three wins and one lesson from your week. Then choose the first step for Monday.']},
   Moon:{w:['Body scan','Close your eyes and scan from head to feet for two minutes. Then pick one gentle task and give it your full attention.'],
         n:['One soft task','Breathe slowly for one minute. Choose one small task, do only that, and stop when it is done.']},
   Mars:{w:['Hardest first','Take ten strong breaths through the nose, then open your hardest task and work on it for 5 minutes without stopping.'],
@@ -153,12 +153,12 @@ MJ.FOCUS = {
            n:['Strategy check','Read your goals for the quarter and cross out one thing that no longer fits.']},
   Venus:{w:['Single-point breath','Sit tall and count ten slow breaths. When the mind runs, start again from one. Then begin your hardest task.'],
          n:['Value first','Look at today\u2019s tasks and mark the one that brings the most value to a client. Do it first.']},
-  Saturn:{w:['Time box','Put your phone face down, write the time, and give the next 5 minutes to one task only.'],
-          n:['Close the open','Write everything still open in one list. Finish the smallest item now.']}
+  Saturn:{w:['One step for you','Write one thing you want to learn or grow this season. Give 5 minutes to its first step.'],
+          n:['Release list','Write what you are carrying that is not yours. Cross out one item and let it go.']}
 };
 MJ.CREATE = {
-  Sun:{w:['Your light in five words','Write five words for how you want clients to see your company this year. Use one in your next post or proposal.'],
-       n:['Story of a win','Tell the story of one recent win in five sentences, as if to a new client.']},
+  Sun:{w:['How next Sunday feels','Write two lines on how you want to feel next Sunday. Let the week\u2019s plan serve that feeling.'],
+       n:['Joy list','List ten small things that make you happy. Put two of them in this week\u2019s agenda.']},
   Moon:{w:['Feeling map','Sketch how you want to feel this month: colours, places, people. No words allowed.'],
         n:['Feeling as weather','Name today\u2019s feeling, then describe it as weather or a landscape.']},
   Mars:{w:['The bold version','Take one idea you have and write the boldest version of it in five lines.'],
@@ -169,8 +169,8 @@ MJ.CREATE = {
            n:['Teach it','Explain one thing you know well in three simple steps, as a post or a note.']},
   Venus:{w:['Five images of value','Describe your ideal client in five images or words. Find one link to a service you could offer next.'],
          n:['Beauty edit','Choose one document or page and make it more beautiful: spacing, words, one image.']},
-  Saturn:{w:['Build a template','Sketch one template you will reuse: a proposal, a checklist or an email. Name its parts.'],
-          n:['Simplify a process','Pick one task you repeat every week and write a shorter way to do it.']}
+  Saturn:{w:['Future self','Describe yourself one year from now in five sentences: how you live, move and feel.'],
+          n:['Slow craft','Make something with your hands for 5 minutes: draw, cook, arrange flowers.']}
 };
 MJ.UPLIFT = [
   ['A voice note of thanks','Send a short voice note to someone who helped you this year and tell them what it meant.'],
@@ -204,9 +204,65 @@ MJ.AXQ = [['pull','What pulled me in, without pressure?','A task, a talk, an ide
 
 /* Weekly review */
 MJ.WEEK_STEPS = [['15 min','Check-in: how the week felt in body, mind and heart.'],['10 min','Look back at what did not get done, without judging.'],
-  ['15 min','List next week, each task with a time estimate.'],['20 min','Align with the Moon and your cycle: place the C tasks in Spring and Summer days.']];
+  ['20 min','Set the agenda of next week below: each day, its tasks and times.'],['15 min','Align with the Moon and your cycle: place the C tasks in Spring and Summer days.']];
 MJ.HAB = ['Slept well','Water','Exercise','Sun','Ate well','Felt conscious'];
 MJ.RAT = ['Mental','Emotional','Physical'];
+
+/* Today */
+MJ.HERO_TITLE = 'Is all a dream';
+
+/* Insight · play and expand: one of each a day */
+MJ.PLAY = {
+  meditate:[['Three-breath reset','Close your eyes. Breathe in for four, hold for four, out for six. Three times. Notice what softened.'],
+    ['One-minute candle','Light a candle and watch the flame for one minute. When the mind runs, come back to the light.'],
+    ['Body hello','Close your eyes and say hello to each part of your body, from feet to head, in one minute.'],
+    ['Sound bath','Sit still for two minutes and count every sound you hear, near and far.'],
+    ['Heart breath','Hand on your heart. Breathe as if through it for ten slow breaths.'],
+    ['Walking slowly','Walk twenty steps as slowly as you can, feeling each foot touch the ground.'],
+    ['Ocean breath','Breathe out with a soft sound like the sea, ten times. Let the jaw relax.'],
+    ['The still point','Sit tall for three minutes. After each breath out, rest in the small pause before the next one.'],
+    ['Moon gaze','Find the Moon, or picture her. Breathe her light into your chest for one minute.'],
+    ['Five senses','Name five things you see, four you hear, three you touch, two you smell, one you taste.']],
+  notice:[['What I need now','Ask yourself three times: what do I need right now? Write the third answer.'],
+    ['Energy check','Rate your energy from 1 to 10. Name one thing that raised it today and one that drained it.'],
+    ['The inner voice','Notice the tone of your inner voice today. Would you speak like that to a friend?'],
+    ['Three yeses','Write three things you said yes to today. Which one was a real yes?'],
+    ['Body truth','Where in your body do you feel today? Put a hand there and listen for one minute.'],
+    ['One pattern','Name one thing you did today out of habit. Did it serve you?'],
+    ['Proud of','Write one thing you are proud of from today, however small.'],
+    ['What lights me','When did time fly today? Write it down: that is a clue.'],
+    ['Gentle no','Name one thing you could say no to this week, to make room for yourself.'],
+    ['Mirror kindness','Look in a mirror for thirty seconds and say one kind, true thing to yourself.']],
+  joy:[['Favourite song','Stop and listen to one favourite song from start to end, doing nothing else.'],
+    ['Three minutes of sky','Go outside and look at the sky for three minutes: clouds, colours, birds.'],
+    ['Thank-you hunt','Find three beautiful things around you right now and say thank you to each.'],
+    ['Dance break','Put on a song and dance like nobody is watching, one full song.'],
+    ['Taste slowly','Eat one fruit or square of chocolate very slowly, tasting every second.'],
+    ['Sunlight on skin','Stand in the sun for three minutes and let it warm your face and hands.'],
+    ['A message of love','Send someone a short message: why you are glad they exist.'],
+    ['Flowers and green','Spend three minutes with a plant, a tree or flowers, noticing every detail.'],
+    ['Childhood joy','Do one thing you loved as a child: draw, sing, swing, play.'],
+    ['Smell something lovely','Find a scent you love, an oil, a flower, coffee, and breathe it in slowly.']]
+};
+/* Rewards: unlocked after three things done in one day */
+MJ.REWARDS = ['A song you love, at full volume','A slow cup of your favourite drink','Ten minutes outside with nothing to do','A treat you love, without guilt',
+  'A long shower or bath','An early night with a good book','Twenty minutes of a show you enjoy','A walk to watch the sunset',
+  'Call someone who makes you laugh','Buy yourself a flower','A nap, no alarm guilt','Stretch on the floor to your favourite music',
+  'Write yourself a note of praise','Sit in the sun with your eyes closed for ten minutes'];
+/* Insight · after 28 days: what to expand, change or improve. {a}, {b}, {n}, {m} are filled in. */
+MJ.GROW = {
+  fewNights:['Make the Axis a ritual','You checked in on {n} of 28 nights. Tie it to something you already do each night, like brushing your teeth.'],
+  phases:['Plan with your clearest Moon','Your clarity peaked at the {a} and dipped at the {b}. Put decisions and launches near the {a}; plan less around the {b}.'],
+  lowHabit:['Grow one habit: {a}','It came to {n} days a week. Give it one small, fixed moment in your agenda.'],
+  highHabit:['Keep what works: {a}','{a} held at {n} days a week. Protect it when the weeks get busy.'],
+  heavyList:['A lighter list, clearer days','{n} tasks stayed open and {m} were done. Keep three a day; move the rest to Desirable, or let them go.'],
+  movingList:['Your list moves','You finished {m} tasks. Raise one goal for the next 28 days.'],
+  lowPlay:['More play, on purpose','You played {n} times. Put one joy in your agenda every day: a song, the sky, a walk.'],
+  highPlay:['Joy is working','{n} moments of play. Keep them, and try one new kind of joy next cycle.'],
+  feeling:['What your notes say','You felt {a} most often. Notice what brings it, and give it more room.'],
+  fewWeeks:['Keep the Sunday ritual','You saved {n} weekly reviews. Sunday is your day of action: one hour sets the whole week.'],
+  start:['Start small','The next 28 days are a fresh page. Choose one practice and one habit, and let the rest be play.']
+};
 
 /* Moon note */
 MJ.FEEL = ['Love','Appreciation','Joy','Bliss','Gratitude','Peace','Calm','Relief','Trust','Wisdom','Wonder','Inspiration','Surprise','Clear','Bold','Hopeful','Tender','Tired','Restless','Foggy'];
