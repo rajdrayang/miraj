@@ -499,7 +499,7 @@ function renderPlan() {
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <button class="btn" type="submit">Add task</button></form>`);
   h += `<div class="order" aria-label="${T('Order of the day')}: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
-  h += `<p class="ht p13 note">Suggested order: urgent and quick first (1A), then 1C, 2A, 1B, 2C and 2B. Desirable tasks (3) wait until the rest is done.</p>`;
+  h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ord">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x]) => `<li><b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += '</div>';
   const keep = $('#tTitle') ? $('#tTitle').value : '', keepG = $('#tGoal') ? $('#tGoal').value : '';
   $('#v-plan').innerHTML = h;
