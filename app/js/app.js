@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.7 · 19 Dec 2026';
+const APP_VERSION = '1.8 · 19 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -508,6 +508,8 @@ function renderPlan() {
   const lead = s ? T('{0} and {1}: {2}.', ssn(s), wax, SEA[s].plan) : T('The order of your day, with {0}.', wax);
   const L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
+  // the seed of this Moon: the intention behind the tasks
+  h += seedCards(now);
   h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span></span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button><button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
   if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
@@ -520,9 +522,9 @@ function renderPlan() {
   h += `<div class="order" aria-label="${T('Order of the day')}: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
   h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ord">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x]) => `<li><b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += '</div>';
-  const keep = $('#tTitle') ? $('#tTitle').value : '', keepG = $('#tGoal') ? $('#tGoal').value : '';
+  const keep = $('#tTitle') ? $('#tTitle').value : '', keepG = $('#tGoal') ? $('#tGoal').value : '', keepS = $('#seedNew') ? $('#seedNew').value : '';
   $('#v-plan').innerHTML = h;
-  if (keep) $('#tTitle').value = keep; if (keepG) $('#tGoal').value = keepG;
+  if (keep) $('#tTitle').value = keep; if (keepG) $('#tGoal').value = keepG; if (keepS && $('#seedNew') && !$('#seedNew').value) $('#seedNew').value = keepS;
 }
 
 /* the Moon's links to the sky on one day: Moon × Sun … Saturn */
@@ -566,8 +568,6 @@ function renderMoon() {
     ${lab(T('THE MOON IN {0}', up(sgn(ssg))), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
     ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">${esc(T('Moon {0} {1} in {2}', x.asp.w, pln(x.pl), sgn(x.sign)))}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
     ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>${wishOfDay(sd) ? `<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(wishOfDay(sd)))))}</div><p class="ht p14">${esc(MJ.WANT_TIPS[wishOfDay(sd)][mod(dn(sd), 4)])}</p>` : ''}`);
-  // the seed of this Moon, under today's Moon
-  if (today) h += seedCards(now);
   // for those who follow their cycle with the Moon
   const c = cday(sd);
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab(T('YOUR BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
@@ -580,9 +580,7 @@ function renderMoon() {
     <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>`);
 
   h += '</div>';
-  const keep = $('#seedNew') ? $('#seedNew').value : null;
   $('#v-moon').innerHTML = h;
-  if (keep && $('#seedNew') && !$('#seedNew').value) $('#seedNew').value = keep;
 }
 
 /* ---------- Insight: play every day, and a review every 28 days ---------- */
@@ -890,7 +888,7 @@ function bookCard() {
   const P_ = moonPages(), cur = luna(now);
   return card(`${lab('BOOK OF MOONS')}<p class="ht p13">${T('Every Moon becomes a page: your seed, your Moon notes and how you felt. Save a page to keep it, print it or share it.')}</p>
     ${P_.length ? P_.map((pg, i) => `<details class="remd mpage"${i === 0 && cur && pg.L.k !== cur.k ? ' open' : ''}><summary class="ht ql">${miniMoon(0.001, 18)}<span>${esc(range(pg.L))}${cur && pg.L.k === cur.k ? ` <span class="w4">· ${T('this Moon')}</span>` : ''}</span></summary>${pageBody(pg)}<button class="seg" data-act="pageSave" data-k="${pg.L.k}">Save this page</button></details>`).join('')
-      : `<p class="ht p14">${T('Your first page starts now: on the day of the New Moon, plant a seed on the Moon tab, and write Moon notes there.')}</p>`}`);
+      : `<p class="ht p14">${T('Your first page starts now: on the day of the New Moon, plant a seed on the Plan tab, and write Moon notes on the Moon tab.')}</p>`}`);
 }
 async function pageSave(k) {
   const L = luna(pd(k)); if (!L) return;

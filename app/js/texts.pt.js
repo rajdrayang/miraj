@@ -921,7 +921,7 @@ Object.assign(MJ.UI, {
 "Every Moon becomes a page: your seed, your Moon notes and how you felt. Save a page to keep it, print it or share it.": "Cada Lua vira uma página: sua semente, suas notas da Lua e como você se sentiu. Salve uma página para guardar, imprimir ou compartilhar.",
 "this Moon": "esta Lua",
 "Save this page": "Salvar esta página",
-"Your first page starts now: on the day of the New Moon, plant a seed on the Moon tab, and write Moon notes there.": "Sua primeira página começa agora: no dia da Lua Nova, plante uma semente na aba Lua e escreva suas notas lá.",
+"Your first page starts now: on the day of the New Moon, plant a seed on the Plan tab, and write Moon notes on the Moon tab.": "Sua primeira página começa agora: no dia da Lua Nova, plante uma semente na aba Plano e escreva suas notas na aba Lua.",
 "THE SEED": "A SEMENTE",
 "MOON NOTES": "NOTAS DA LUA",
 "Clarity {0} on {1} night": "Clareza {0} em {1} noite",
