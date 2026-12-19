@@ -679,12 +679,11 @@ const note = k => { const v = me()[k + 'Note'] || ''; return `<div class="wNote"
 function aboutForm(pre) {
   const m = me(), chip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="meTog" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
   return `<label for="${pre}Name" class="ht ql">What should MiRaj call you?</label><input id="${pre}Name" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">
-    <div class="ht ql">What fills most of your days?</div><div class="chips">${MJ.LIVES.map(([v, l]) => chip('life', v, l, m.life === v)).join('')}</div>
-    <div class="ht ql">What do you want more of now? Up to three.</div><div class="chips">${MJ.WANTS.map(v => chip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>
-    <div class="ht ql">How do you like to reconnect?</div><div class="chips">${MJ.WAYS.map(v => chip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>
+    <div class="ht ql">What fills most of your days?</div><div class="chips opts col1">${MJ.LIVES.map(([v, l]) => chip('life', v, l, m.life === v)).join('')}</div>${note('life')}
+    <div class="ht ql">What do you want more of now? Up to three.</div><div class="chips opts">${MJ.WANTS.map(v => chip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>${note('wants')}
+    <div class="ht ql">How do you like to reconnect?</div><div class="chips opts">${MJ.WAYS.map(v => chip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>${note('ways')}
     <label for="${pre}Birth" class="ht ql">Birth date</label><input id="${pre}Birth" type="date" class="field" data-me="birth" value="${esc(m.birth || '')}">
-    <div class="g2"><div><label for="${pre}Place" class="ht ql">Birth place</label><input id="${pre}Place" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}"></div><div><label for="${pre}Time" class="ht ql">Birth time</label><input id="${pre}Time" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}"></div></div>
-    ${['life', 'wants', 'ways'].map(k => note(k)).join('')}`;
+    <div class="g2"><div><label for="${pre}Place" class="ht ql">Birth place</label><input id="${pre}Place" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}"></div><div><label for="${pre}Time" class="ht ql">Birth time</label><input id="${pre}Time" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}"></div></div>`;
 }
 function renderSettings() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, o = -new Date().getTimezoneOffset();
@@ -1065,9 +1064,9 @@ function wRender() {
   if (st === 'birth') b = q('When and where were you born?', 'Your birth sky tunes the sky of the day and your messages.') + `<label for="wBirth" class="ht ql">Birth date</label><input id="wBirth" type="date" class="field" data-me="birth" max="${ymd(now)}" value="${esc(m.birth || '')}">
     <label for="wPlace" class="ht ql">Birth place</label><input id="wPlace" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}">
     <label for="wTime" class="ht ql">Birth time (optional, if you know it)</label><input id="wTime" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}">`;
-  if (st === 'life') b = q('What fills most of your days?') + `<div class="chips">${MJ.LIVES.map(([v, l]) => wChip('life', v, l, m.life === v)).join('')}</div>${note('life')}`;
-  if (st === 'wants') b = q('What do you want more of now?', 'Choose up to three.') + `<div class="chips">${MJ.WANTS.map(v => wChip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>${note('wants')}`;
-  if (st === 'ways') b = q('How do you like to reconnect?') + `<div class="chips">${MJ.WAYS.map(v => wChip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>${note('ways')}${'<p class="ht p13 wHint">' + T('You can change these any time in Settings.') + '</p>'}`;
+  if (st === 'life') b = q('What fills most of your days?') + `<div class="chips opts col1">${MJ.LIVES.map(([v, l]) => wChip('life', v, l, m.life === v)).join('')}</div>${note('life')}`;
+  if (st === 'wants') b = q('What do you want more of now?', 'Choose up to three.') + `<div class="chips opts">${MJ.WANTS.map(v => wChip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>${note('wants')}`;
+  if (st === 'ways') b = q('How do you like to reconnect?') + `<div class="chips opts">${MJ.WAYS.map(v => wChip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>${note('ways')}${'<p class="ht p13 wHint">' + T('You can change these any time in Settings.') + '</p>'}`;
   $('#wStep').innerHTML = card(head + b) + nav;
 }
 function wOk() {

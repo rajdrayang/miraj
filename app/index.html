@@ -260,8 +260,18 @@ nav a:nth-child(2) svg{animation-delay:.7s}nav a:nth-child(3) svg{animation-dela
 .legend .full{flex-basis:100%}
 .prompt{font-size:19px;line-height:1.25}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+/* answer options: an even grid, every option the same size */
+.chips.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips.opts.col1{grid-template-columns:1fr}
+.chips.opts .chip{justify-content:center;text-align:center;min-height:44px;padding:6px 12px;line-height:1.25;border-radius:22px}
+.chips.opts.col1 .chip{justify-content:flex-start;text-align:left;padding:6px 16px}
+/* date and time fields look like the other fields on iPhone */
+input.field[type=date],input.field[type=time]{-webkit-appearance:none;appearance:none;display:block;height:46px;text-align:left}
+input.field::-webkit-date-and-time-value{text-align:left}
 .chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:18px;font-size:13px;font-weight:500;color:#2F3D7A;border:1px solid #fff;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.55));box-shadow:inset 0 1px 0 #fff}
 .chip.on,.night .chip.on{color:#fff;border-color:#fff;background:linear-gradient(120deg,#E58BD0,#6A4FC8 60%,#2F6FA8);box-shadow:0 4px 12px rgba(106,79,200,.3)}
+.chip:not(.on),.seg:not(.on){border-color:rgba(150,128,220,.5)}
+.night .chip:not(.on),.night .seg:not(.on){border-color:rgba(205,186,247,.4)}
 .chips.sm .chip{min-height:26px;padding:0 10px;font-size:12.5px}
 .chip .x{border:0;background:none;color:inherit;font-size:16px;width:32px;height:32px;margin-right:-8px}
 .markrow{display:flex;align-items:center;gap:10px;margin:14px 0 0}
@@ -317,9 +327,10 @@ html.night #welcome .wProg i{background:rgba(205,186,247,.25)}html.night #welcom
 #welcome .wOpt{display:flex;flex-direction:column;gap:8px}
 #welcome .wOpt .seg{min-height:52px;text-align:left;padding:10px 16px;font-size:14px}
 #welcome .wOpt .seg small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
-#welcome .wNav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}
+#welcome .wNav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px;align-items:stretch}
+#welcome .wNav>*{margin:0;min-height:50px;border-radius:25px;font-size:15px}
 #welcome .wNav.one{grid-template-columns:1fr}
-#welcome .wNote{display:flex;justify-content:space-between;align-items:baseline}
+.wNote{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 #welcome .cnt{font-size:11px;opacity:.7}
 #welcome .wSmall{display:flex;justify-content:center}
 #welcome .wSmall svg{width:40px;height:40px}
