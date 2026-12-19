@@ -649,7 +649,7 @@ function route() {
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'v-' + v;
   for (const a of document.querySelectorAll('nav a')) { if (a.getAttribute('href') === '#' + NAV[v]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   render(v);
-  if (changed) window.scrollTo(0, 0);
+  if (changed) $('#scroller').scrollTo(0, 0);
 }
 
 /* ---------- toast ---------- */
@@ -825,7 +825,7 @@ const ACT = {
   agOk: b => { markSet(b.dataset.d); save(); renderWeekly(); },
   play: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}), i = +b.dataset.i; j.p = (j.p || [false, false, false]).slice(); j.p[i] = !j.p[i]; save(); renderInsight(); },
   reward: () => { const k = ymd(now), j = joy[k] || (joy[k] = {}); j.rw = !j.rw; save(); renderInsight(); },
-  insNext: () => { const r = insReport(); meta.ins = {start: ymd(now), past: ((meta.ins && meta.ins.past) || []).concat({from: r.from, to: r.to, nights: r.nights, tasks: r.done, play: r.play}).slice(-12)}; save(); render(); window.scrollTo(0, 0); toast('A new 28-day cycle begins today.'); },
+  insNext: () => { const r = insReport(); meta.ins = {start: ymd(now), past: ((meta.ins && meta.ins.past) || []).concat({from: r.from, to: r.to, nights: r.nights, tasks: r.done, play: r.play}).slice(-12)}; save(); render(); $('#scroller').scrollTo(0, 0); toast('A new 28-day cycle begins today.'); },
   hab: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i]; w.habits = w.habits || {}; w.habits[x] = Math.max(0, Math.min(7, (w.habits[x] || 0) + +b.dataset.x)); save(); renderWeekly(); },
   rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
   wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },

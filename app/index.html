@@ -28,6 +28,9 @@
 html.night{--ink:#F9F6FF;--ink2:#C2C6F0;--mute:#AEB3E3;--line:rgba(174,179,227,.26);--acc:#F5D6E7;--mdark:#3B4687;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:#F3EEF9}html.night{background:#0D1533}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* the page scrolls inside #scroller, so the bottom bar never moves or bounces with it */
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body{margin:0;min-height:100vh;font:15px/1.5 Manrope,system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -325,6 +328,7 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
 </svg>
 <div id="sky" aria-hidden="true"><i class="a"></i><i class="b"></i><svg id="stars" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice"></svg></div>
 
+<div id="scroller">
 <div class="wrap">
   <header class="top">
     <div class="ht brand">MIRAJ</div>
@@ -340,6 +344,7 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
     <section id="v-insight" hidden></section>
     <section id="v-settings" hidden></section>
   </main>
+</div>
 </div>
 
 <nav class="glass" aria-label="Sections">
