@@ -176,12 +176,14 @@ function timeline(d) {
 }
 
 /* ---------- reflection, planet, practices ---------- */
+// a personal turn of the texts: people born on different days read a different phrase on the same day
+const pOff = () => { const b = me().birth || (P && P.birth && P.birth.date) || me().name || (P && P.name) || ''; let h = 7; for (const ch of String(b)) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
 function reflection(d, m) {
   const pp = P && (PT ? P.phrasesPt : P.phrases), mine = pp && Array.isArray(pp.phases) && pp.phases.length === 8 ? pp : null;
   const ph = (mine && mine.phases[m.idx] && mine.phases[m.idx].length ? mine.phases[m.idx] : MJ.REFLECT.phases[m.idx]);
   const qs = (mine && mine.questions && mine.questions[d.getDay()] && mine.questions[d.getDay()].length ? mine.questions[d.getDay()] : MJ.REFLECT.questions[d.getDay()]);
-  const n = dn(d);
-  return {phrase: ph[mod(n, ph.length)], q: qs[mod(n, qs.length)]};
+  const n = dn(d), o = pOff();
+  return {phrase: ph[mod(n + o, ph.length)], q: qs[mod(n + Math.floor(o / 7), qs.length)]};
 }
 function practices(d, m) {
   const pl = PLANETS[d.getDay()], w = m.idx <= 4 ? 'w' : 'n';
@@ -520,7 +522,7 @@ function renderMoon() {
   ensureEv(add(mv, -1), add(last, 1));
   const sd = ui.sel, today = dn(sd) === dn(now), smp = mphase(sd), ssg = msign(sd), sp = today ? A.MoonPhase(now) / 360 : smp.p;
   const pct = Math.round((1 - Math.cos(2 * Math.PI * sp)) / 2 * 100), sky = moonSky(sd), sun = signOf(lonOf('Sun', today ? now : noon(sd)));
-  const msg = MJ.MSG[smp.idx][mod(dn(sd), MJ.MSG[smp.idx].length)];
+  const msg = MJ.MSG[smp.idx][mod(dn(sd) + pOff(), MJ.MSG[smp.idx].length)];
   let h = `<div class="monthnav"><button class="navb" data-act="mprev" aria-label="Previous month">‹</button><div class="center"><h1 class="ht ttl h1m">${esc(mv.toLocaleDateString(LOC, {month: 'long'}))}</h1><div class="ht lab">${mv.getFullYear()}</div></div><button class="navb" data-act="mnext" aria-label="Next month">›</button></div>`;
   h += `<div class="cal${ui.mark ? ' marking' : ''}">` + [1, 2, 3, 4, 5, 6, 0].map((i, j) => `<div class="dow"><span>${L7M[j]}</span><span class="pgl" title="${pln(PLANETS[i].key)}">${PLANETS[i].g}</span></div>`).join('');
   for (let i = 0; i < mod(mv.getDay() - 1, 7); i++) h += '<div></div>';
