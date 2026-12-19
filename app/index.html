@@ -321,9 +321,12 @@ html.night #welcome .wProg i{background:rgba(205,186,247,.25)}html.night #welcom
 @keyframes wsBreath{0%,100%{opacity:.3;transform:scale(.78)}50%{opacity:1;transform:scale(1.14)}}
 @keyframes wsDim{0%,100%{opacity:.62}50%{opacity:1}}
 @keyframes wsCore{0%,100%{transform:scale(.7)}50%{transform:scale(1.5)}}
+html.night .wsHaloD{display:none}
+html:not(.night) .wStar{animation:wsDayShine 4.5s ease-in-out infinite}
+@keyframes wsDayShine{0%,100%{filter:drop-shadow(0 0 1.4px rgba(112,88,190,.75)) drop-shadow(0 0 10px rgba(255,255,255,.8)) drop-shadow(0 0 22px rgba(170,140,240,.45))}50%{filter:drop-shadow(0 0 1.4px rgba(112,88,190,.75)) drop-shadow(0 0 18px rgba(255,255,255,1)) drop-shadow(0 0 44px rgba(170,140,240,.9))}}
 @keyframes wsSpin{to{transform:rotate(360deg)}}
 html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(0 0 32px rgba(255,247,228,.45))}
-@media (prefers-reduced-motion:reduce){.wsRays,.wsHalo,.wsBody,.wsCore{animation:none}}
+@media (prefers-reduced-motion:reduce){.wsRays,.wsHalo,.wsBody,.wsCore,.wStar{animation:none!important}}
 .agedit{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
 .agrow{display:flex;gap:6px;align-items:center}
 .agt{flex:none;width:92px;padding:8px 6px;font-family:Jost,sans-serif;text-align:center}

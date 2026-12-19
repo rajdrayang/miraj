@@ -1026,8 +1026,9 @@ function starHero() {
   const spark = (x, y, s, d) => `<path class="mj-tw" style="animation-delay:${d}s" d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z" fill="${K}"/>`;
   return `<svg class="wStar" viewBox="0 0 260 260" width="230" height="230" role="img" aria-label="Radiant Merkaba star">
 <defs><radialGradient id="wsGlow"><stop offset="0" stop-color="${K}" stop-opacity=".9"/><stop offset=".45" stop-color="${K}" stop-opacity=".25"/><stop offset="1" stop-color="${K}" stop-opacity="0"/></radialGradient>
+<radialGradient id="wsGlowD"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".3" stop-color="#D9C8FF" stop-opacity=".75"/><stop offset=".65" stop-color="#B49CF0" stop-opacity=".25"/><stop offset="1" stop-color="#B49CF0" stop-opacity="0"/></radialGradient>
 <radialGradient id="wsFl"><stop offset="0" stop-color="${K}"/><stop offset="1" stop-color="${K}" stop-opacity="0"/></radialGradient></defs>
-<circle class="wsHalo" cx="${c}" cy="${c}" r="118" fill="url(#wsGlow)"/>
+<circle class="wsHalo wsHaloD" cx="${c}" cy="${c}" r="118" fill="url(#wsGlowD)"/><circle class="wsHalo" cx="${c}" cy="${c}" r="118" fill="url(#wsGlow)"/>
 <g class="wsRays">${flare(126, 2.2, 0)}${flare(126, 2.2, 90)}${flare(92, 1.4, 45)}${flare(92, 1.4, 135)}</g>
 <g class="wsBody"><g>${faces}</g>
 <g fill="none" stroke="${K}" stroke-linejoin="round"><path d="${outline}Z" stroke-width="1.7"/><path d="${edges}" stroke-width=".9"/><path d="${inner}" stroke-width=".5" opacity=".8"/></g>
