@@ -1312,7 +1312,16 @@ $('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClos
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
 function typing() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+/* a new version reloads by itself, but never while you are writing, breathing or reading a letter */
+let updReady = false;
+function updReload() {
+  if (!updReady) return;
+  if (!document.hidden && (typing() || !$('#veil').hidden)) return;
+  try { sessionStorage.setItem('mjUpdated', '1'); } catch (e) {}
+  updReady = false; location.reload();
+}
 function tick() {
+  updReload();
   const d = new Date();
   if (d.getMinutes() === now.getMinutes() && ymd(d) === ymd(now)) return;
   const newDay = ymd(d) !== ymd(now); now = d;
@@ -1322,7 +1331,8 @@ function tick() {
   if (newDay || wasN !== N || ((view === 'today' || view === 'day') && !ui.ag)) render();
 }
 setInterval(tick, 20000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) updReload(); else tick(); });
+document.addEventListener('focusout', () => setTimeout(updReload, 400));
 
 /* ---------- first run ---------- */
 function starHero() {
@@ -1521,11 +1531,12 @@ if (PT) {
 }
 now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
 if (!S.starts.length && !P && S.mode !== 'moon') welcome();
+try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUpdated'); setTimeout(() => toast(T('MiRaj is up to date: version {0}.', APP_VERSION)), 600); } } catch (e) {}
 
 /* ---------- offline and updates ---------- */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast(T('A new version of MiRaj is ready.'), T('Reload'), () => location.reload()); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { updReady = true; updReload(); } });
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });

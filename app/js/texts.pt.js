@@ -939,6 +939,7 @@ Object.assign(MJ.UI, {
 "Sound on": "Som ligado", "Sound off": "Som desligado",
 "Close": "Fechar",
 "{0} left": "faltam {0}",
-"Well done. Take this calm with you.": "Muito bem. Leve essa calma com você."
+"Well done. Take this calm with you.": "Muito bem. Leve essa calma com você.",
+"MiRaj is up to date: version {0}.": "MiRaj está atualizado: versão {0}."
 });
 }
