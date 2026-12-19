@@ -16,7 +16,7 @@ MJ.RAT_N = {Mental:'Mental',Emotional:'Emocional',Physical:'Físico'};
 
 MJ.ETXT = {Fire:'iniciativa, apresentações, visibilidade',Earth:'finanças, contratos, estrutura',Air:'conversas, networking, escrita',Water:'intuição, relações, descanso'};
 
-MJ.PHN = ['Lua Nova','Lua Crescente','Quarto Crescente','Crescente Gibosa','Lua Cheia','Minguante Gibosa','Quarto Minguante','Lua Minguante'];
+MJ.PHN = ['Lua Nova','Lua Crescente','Quarto Crescente','Quase Cheia','Lua Cheia','Pós-Cheia','Quarto Minguante','Lua Minguante'];
 MJ.MTITLE = ['Lua Nova','Lua Crescente','Lua Quarto Crescente','Lua Crescente','Lua Cheia','Lua Minguante','Lua Quarto Minguante','Lua Minguante'];   // phase name for the Moon page title
 MJ.PH = [
   ['Semente','Plante uma intenção clara. Menos fazer, mais escolher.'],
