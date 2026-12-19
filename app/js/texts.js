@@ -437,7 +437,28 @@ MJ.PLAY = {
     ['A message of love','Send someone a short message: why you are glad they exist.'],
     ['Flowers and green','Spend three minutes with a plant, a tree or flowers, noticing every detail.'],
     ['Childhood joy','Do one thing you loved as a child: draw, sing, swing, play.'],
-    ['Smell something lovely','Find a scent you love, an oil, a flower, coffee, and breathe it in slowly.']]
+    ['Smell something lovely','Find a scent you love, an oil, a flower, coffee, and breathe it in slowly.']],
+  random:[
+    ['Royal walk','Cross a room walking like a queen in a slow parade. Wave to the furniture.'],
+    ['Talk to a spoon','Pick up a spoon and tell it, in a whisper, about your day.'],
+    ['Robot hello','Say good morning to someone, or to the mirror, in your best robot voice.'],
+    ['Opera moment','Sing one ordinary sentence like an opera: \"I am making tea now\".'],
+    ['Name a cloud','Find a cloud and give it a full name and a job.'],
+    ['Sock on the hand','Put a sock on your hand and let it give you one piece of advice.'],
+    ['Wrong hand','Brush your teeth or stir your drink with the other hand.'],
+    ['Tiny award','Give an object in your home a prize for best performance this year. Make a speech.'],
+    ['Slow-motion minute','Do the next thing in slow motion, like a film scene, for one minute.'],
+    ['Animal walk','Walk to the next room like a penguin, a cat or a flamingo.'],
+    ['Secret compliment','Leave a sticky note with a compliment where a stranger will find it.'],
+    ['Narrate yourself','For one minute, describe what you are doing like a nature documentary.'],
+    ['Hat for a plant','Make a tiny hat out of paper and put it on a plant, a cup or a lamp.'],
+    ['Invent a word','Invent a new word for a feeling you had today and use it once out loud.'],
+    ['Dance with a broom','Dance one song with a broom, a pillow or a coat as your partner.'],
+    ['Upside-down view','Lie on the floor or on the bed with your head hanging down and look at the room upside down.'],
+    ['Applause for nothing','Give yourself a standing ovation for something very small you just did.'],
+    ['Draw with eyes closed','Draw your own face with your eyes closed. Keep the masterpiece.'],
+    ['Fake accent','Read the next message you send out loud in a made-up accent.'],
+    ['Odd socks','Wear two different socks today and tell no one.']]
 };
 /* Rewards: unlocked after three things done in one day */
 MJ.REWARDS = ['A song you love, at full volume','A slow cup of your favourite drink','Ten minutes outside with nothing to do','A treat you love, without guilt',
