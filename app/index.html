@@ -432,6 +432,9 @@ svg .sun{font-family:'Noto Sans Symbols',sans-serif;font-size:20px;fill:#6A4FC8}
 .brOrb{width:200px;height:200px;border-radius:50%;transform:scale(.5);background:radial-gradient(circle at 35% 30%,#FFFFFF,#F5D6E7 35%,#CDBAF7 60%,#9FB6FF 85%,#A8F0E0);box-shadow:0 0 40px rgba(205,186,247,.9),0 0 90px rgba(159,182,255,.55),inset 0 -8px 20px rgba(106,79,200,.25)}
 .brOrb.hold{box-shadow:0 0 50px rgba(245,214,231,1),0 0 110px rgba(168,240,224,.6),inset 0 -8px 20px rgba(106,79,200,.25)}
 .brTxt{font-size:28px;min-height:1.3em}
+.compass{overflow:visible}.cmp-n{transform-box:view-box;transform-origin:24px 24px;animation:cmpSway 6s ease-in-out infinite}
+@keyframes cmpSway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.cmp-n{animation:none}}
 .brBtns{margin-top:6px}
 @media (prefers-reduced-motion:reduce){.brMini,#veil .vcard{animation:none!important}}
 </style>
