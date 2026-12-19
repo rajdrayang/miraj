@@ -490,3 +490,40 @@ MJ.PROMPT_E = {Fire:'Where did I feel courage?',Earth:'What felt solid and real?
 MJ.ORDER = ['1A','1C','2A','1B','2C','2B','3A','3B','3C'];
 MJ.PRI = {1:'1 Urgent',2:'2 Important',3:'3 Desirable'};
 MJ.EN = {A:'A Quick',B:'B Long',C:'C Complex'};
+
+/* Seed and harvest: one intention carried through one Moon */
+MJ.SEED = {
+  plantNew: 'The New Moon opens a new cycle. Plant one intention for the next 29 days.',
+  plantLate: 'Plant one intention for the rest of this Moon. It is never too late to begin.',
+  rest: 'Planted. Let it rest in the dark for a day, as seeds do.',
+  tend: 'How is your seed growing? What small step does it ask of you?',
+  light: 'What came to light? What has grown from your seed?',
+  keep: 'What do I keep?',
+  release: 'What do I release?',
+  close: 'A Moon has turned. Read your seed once more, thank it and let it go: what it gave you stays with you.'
+};
+
+/* The wheel of the year: solstices, equinoxes and your solar return */
+MJ.WHEEL = {
+  'Winter solstice': {title: 'Winter Solstice', word: 'The return of the light', text: 'The longest night of the year. From today the light grows again, a little every day.', invite: 'Light a candle in the dark. Name one thing you are ready to let grow with the returning light.'},
+  'Spring equinox': {title: 'Spring Equinox', word: 'Balance and new beginnings', text: 'Day and night stand equal, and the year leans toward growth.', invite: 'Plant something, in the earth or on paper. Choose one fresh start and take its first step today.'},
+  'Summer solstice': {title: 'Summer Solstice', word: 'The fullness of the light', text: 'The longest day of the year. Everything is in full bloom, you too.', invite: 'Spend time in the sun. Celebrate what has grown in you this year, out loud or in writing.'},
+  'Autumn equinox': {title: 'Autumn Equinox', word: 'Harvest and gratitude', text: 'Day and night stand equal again, and the year turns inward.', invite: 'Write down three harvests of this year. Thank them, then choose what you will not carry into the darker months.'},
+  'Solar return': {title: 'Your Solar Return', word: 'A new year of you', text: 'The Sun comes back to the exact place it held when you were born. Your personal new year begins.', invite: 'Write a letter to yourself for your next birthday in Your Journey, then celebrate you.'}
+};
+
+/* Two circles: the phase of the Moon when your Winter (bleeding) begins */
+MJ.RHYTHM = [
+  ['White Moon rhythm', 'Your Winter began near the New Moon: you rest with the dark Moon and bloom with the full one. A rhythm of renewal and inner listening.'],
+  ['Pink Moon rhythm', 'Your Winter began with the waxing Moon: you turn inward while the light grows outside. A rhythm of quiet becoming.'],
+  ['Red Moon rhythm', 'Your Winter began near the Full Moon: you turn inward when the sky is brightest. A rhythm of healing, creativity and wisdom to share.'],
+  ['Purple Moon rhythm', 'Your Winter began with the waning Moon: you let go together with the sky. A rhythm of change and deep transformation.']
+];
+
+/* Breathe with the Moon: a breath and a soft tone for each part of the lunar month */
+MJ.BREATH = {
+  n: {name: 'Resting breath', why: 'For the dark Moon: a long, slow breath that settles you.', steps: [['in', 4], ['hold', 7], ['out', 8]], hz: [110, 164.8]},
+  w: {name: 'Rising breath', why: 'For the waxing Moon: an even breath that lifts your energy.', steps: [['in', 4], ['hold', 2], ['out', 4]], hz: [146.8, 220]},
+  f: {name: 'Full breath', why: 'For the Full Moon: four even sides, to hold the fullness with calm.', steps: [['in', 4], ['hold', 4], ['out', 4], ['hold', 4]], hz: [130.8, 196, 261.6]},
+  l: {name: 'Releasing breath', why: 'For the waning Moon: a long breath out, to let go.', steps: [['in', 4], ['out', 8]], hz: [123.5, 185]}
+};

@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.5 · 19 Dec 2026';
+const APP_VERSION = '1.6 · 19 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -31,13 +31,13 @@ const up = s => String(s).toUpperCase();
 /* ---------- state (this device only) ---------- */
 const KEY = 'miraj';
 let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null, mode: null, rday: 0, me: {}, lang: 'en'};
-let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {}, dayplan = {}, joy = {};
+let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {}, dayplan = {}, joy = {}, seeds = {}, letters = [];
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; dayplan = j.dayplan || {}; joy = j.joy || {}; }
+  if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; dayplan = j.dayplan || {}; joy = j.joy || {}; seeds = j.seeds || {}; letters = Array.isArray(j.letters) ? j.letters : []; }
 } catch (e) {}
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy})); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); return true; }
   catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
 }
 if (!S.mode && (S.starts.length || P)) S.mode = 'cycle';
@@ -326,7 +326,7 @@ function statusRow() {
 
 /* ---------- views ---------- */
 let now = new Date(), view = '';
-const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null};
+const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null, lw: 'full', letter: '', seedEdit: null};
 
 function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
@@ -346,8 +346,12 @@ function renderToday() {
     const set = (weekly[ymd(now)] || {}).agDays || [];
     h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? T('Next week’s agenda: {0} of 7 days set. Tap to finish your weekly review.', set.length) : T('Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.')}</div></div></a>`;
   }
+  // a sealed letter that opens today, and the turning points of the year
+  h += letterToday() + wheelToday(now);
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
+  // the seed of this Moon, and an echo of an earlier one
+  h += seedCards(now) + echoCard(now);
   // Day of the planet
   const life = MJ.PLANETS_LIFE[pl.key] && me().life && me().life !== 'business' ? MJ.PLANETS_LIFE[pl.key] : null, focus = life ? life.focus : pl.focus;
   const tr = (life || pl).try[pgroup(m.idx)];
@@ -384,8 +388,10 @@ function renderToday() {
     ${three.slice(1).map(x => `<div class="nextrow"><span class="ht tsm">${hm(x.abs)}</span><span class="ht">${esc(x.x)}${x.day === 1 ? `<span class="w4"> · ${T('tomorrow')}</span>` : ''}</span></div>`).join('')}
     <a class="ht link" href="#day">See the whole day ›</a>`
     : `<p class="ht p14">Nothing on your agenda yet. Add what you want to do today, with times.</p><a class="ht link" href="#day">Plan your day ›</a>`}`);
-  h += '</div>';
+  h += journeyLink() + '</div>';
+  const keep = $('#seedNew') ? $('#seedNew').value : null;
   $('#v-today').innerHTML = h;
+  if (keep && $('#seedNew') && !$('#seedNew').value) $('#seedNew').value = keep;
 }
 
 function upcoming() {
@@ -399,6 +405,8 @@ function upcoming() {
   ensureEv(add(now, -40), add(now, 60));
   const t0 = now.getTime();
   for (const k of [0, 2]) { const e = ev.find(e => e.k === k && e.t > t0); if (e) out.push([T('{0} in {1}', PHN[k * 2], sgn(e.s)), e.t]); }
+  for (const e of wheelNext(now)) if (dn(e.d) - dn(now) <= 60) out.push([wName(e.k), e.d]);
+  for (const l of letters) if (!l.r && isDate(l.o) && l.o > ymd(now) && dn(pd(l.o)) - dn(now) <= 60) out.push([T('A Moon letter opens'), pd(l.o)]);
   for (const e of (P && P.events) || []) {
     if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a;
     if (dn(a) <= dn(now) && dn(b) >= dn(now)) out.push([e.title + T(' · now, until {0}', fmt(b)), now]);
@@ -448,6 +456,7 @@ function renderAxis() {
   const pr = practices(d, m), done = a.prac || [];
   h += card(`${lab('5-MINUTE PRACTICES · TODAY')}<p class="ht small">${esc(s ? T('Chosen for a {0} day, the Moon in {1} and your {2}.', pln(pl.key), sgn(msign(d)), ssn(s)) : T('Chosen for a {0} day and the Moon in {1}.', pln(pl.key), sgn(msign(d))))}</p>
     ${pr.map((x, i) => `<button class="prac" data-act="prac" data-i="${i}" aria-pressed="${!!done[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2])}</span><span class="ht p13">${esc(x[3])}</span></span><span class="chk${done[i] ? ' on' : ''}" aria-hidden="true">${done[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
+  h += breathCard();
   h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
   const sun = isReview(d);
@@ -552,6 +561,7 @@ function renderMoon() {
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab(T('YOUR BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
     <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
+  if (dn(d) <= dn(now)) h += echoCard(d);
   // the Moon note: the question and the answers only
   h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
     <div class="ht ql">What else did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
@@ -645,7 +655,7 @@ function renderInsight() {
   let h;
   if (day > 28) {
     const r = insReport();
-    h = pageHead('INSIGHT · YOUR 28 DAYS', 'Your 28 days', T('{0} to {1}. What happened, and where to grow next.', fmt(st, {day: 'numeric', month: 'long'}), fmt(end, {day: 'numeric', month: 'long'}))) + '<div class="cards">';
+    h = pageHead('INSIGHT · YOUR 28 DAYS', 'Your 28 days', T('{0} to {1}. What happened, and where to grow next.', fmt(st, {day: 'numeric', month: 'long'}), fmt(end, {day: 'numeric', month: 'long'}))) + '<div class="cards">' + journeyLink();
     const stat = (n, l) => `<div class="stat"><b class="ht">${n}</b><span class="ht small">${T(l)}</span></div>`;
     h += card(`${lab('WHAT HAPPENED')}<div class="stats">${stat(r.nights + '/28', 'Axis check-ins')}${stat(r.clarity ? r.clarity.toFixed(1) : '–', 'average clarity')}${stat(r.done, 'tasks done')}${stat(r.prac, 'practices done')}${stat(r.play, 'moments of play')}${stat(r.rewards, 'rewards taken')}${stat(r.reviews, 'weekly reviews')}${stat(r.nNotes, 'Moon notes')}${stat(r.planned, 'days you planned')}</div>
       ${r.bestP ? `<p class="ht p135">${esc(T('Clearest at the {0}', PHN[r.bestP[0]]))}${r.feel.length ? '. ' + esc(T('Most felt: {0}', r.feel.map(feelN).join(', '))) : ''}.</p>` : r.feel.length ? `<p class="ht p135">${esc(T('Most felt: {0}', r.feel.map(feelN).join(', ')))}.</p>` : ''}`);
@@ -659,7 +669,7 @@ function renderInsight() {
   const way = (me().ways || []).filter(x => MJ.WAY_PLAY[x]), wy = way.length ? way[mod(dn(now), way.length)] : null;
   const items = [wy ? [T('{0} · YOUR WAY', up(wayN(wy))), '☽', pick(MJ.WAY_PLAY[wy], 0)] : [T('MEDITATE · 1–3 MIN'), '☽', pick(MJ.PLAY.meditate, 0)], [T('NOTICE · SELF-AWARENESS'), '✧', pick(MJ.PLAY.notice, 1)], [T('JOY · APPRECIATION'), '♀', pick(MJ.PLAY.joy, 2)], [T('RANDOM · JUST FOR FUN'), '✺', pick(MJ.PLAY.random, 3)]];
   const n = joyCount(now), rw = MJ.REWARDS[mod(dn(now) * 7 + 2, MJ.REWARDS.length)];
-  h = pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', T('Small games of presence, joy and appreciation. Day {0} of 28.', day)) + '<div class="cards">';
+  h = pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', T('Small games of presence, joy and appreciation. Day {0} of 28.', day)) + '<div class="cards">' + journeyLink();
   h += card(`${lab('TODAY’S GAME')}<p class="ht small">Playing with reality is realizing we are here to have fun.</p>
     ${items.map((x, i) => `<button class="prac" data-act="play" data-i="${i}" aria-pressed="${!!pd_[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2][0])}</span><span class="ht p13">${esc(x[2][1])}</span></span><span class="chk${pd_[i] ? ' on' : ''}" aria-hidden="true">${pd_[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
   h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${T('{0} of 3 done', Math.min(n, 3))}">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
@@ -671,6 +681,279 @@ function renderInsight() {
     <details class="remd"><summary class="ht ql">Your patterns so far</summary>${patterns(ymd(st), null).replace(/<section class="glass card[^"]*">/g, '<div class="sub">').replace(/<\/section>/g, '</div>').replace(/<div class="shine" aria-hidden="true"><\/div>/g, '')}</details>`);
   h += '</div>';
   $('#v-insight').innerHTML = h;
+}
+
+/* ---------- the Moon as a story: lunations from one New Moon to the next ---------- */
+function luna(d) {
+  ensureEv(add(d, -35), add(d, 35));
+  const D = dn(d), NM = ev.filter(e => e.k === 0);
+  let a = null; for (const e of NM) if (dn(pd(e.d)) <= D) a = e;
+  const b = NM.find(e => dn(pd(e.d)) > D);
+  if (!a || !b) return null;
+  return {k: a.d, from: pd(a.d), to: add(pd(b.d), -1), next: pd(b.d)};
+}
+const hasNote = n => !!(n && (((n.t || '').trim()) || (n.f || []).length));
+const clip = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
+const lower = L => L.map(x => x.toLowerCase()).join(', ');
+
+/* Seed and harvest: an intention planted at the New Moon, tended, seen in the light, then kept or released */
+const seedStage = d => { const i = mphase(d).idx; return i === 0 ? 'rest' : i <= 3 ? 'tend' : i === 4 ? 'light' : 'release'; };
+const STAGE = {rest: 'PLANTED', tend: 'GROWING', light: 'IN THE LIGHT', release: 'KEEP AND RELEASE'};
+function seedLines(s, skip) {
+  const L = [['tend', 'Growing'], ['light', 'In the light'], ['keep', 'I keep'], ['release', 'I release']].filter(([f]) => !(skip || []).includes(f) && (s[f] || '').trim());
+  return L.map(([f, l]) => `<p class="ht p13"><b>${esc(T(l))}:</b> ${esc(s[f])}</p>`).join('');
+}
+function seedCards(d) {
+  const L = luna(d); if (!L) return '';
+  const s = seeds[L.k] || {}, st = seedStage(d), left = dn(L.next) - dn(d);
+  let h = '';
+  const P_ = luna(add(L.from, -1)), ps = P_ && seeds[P_.k];
+  if (ps && (ps.seed || '').trim() && !ps.closed && dn(d) - dn(L.from) <= 6)
+    h += card(`<div class="glow sgl" aria-hidden="true">✧</div>${lab('CLOSE THE LAST MOON’S SEED')}<p class="ht it seedtxt">“${esc(ps.seed)}”</p>${seedLines(ps)}
+      <p class="ht p13">${esc(MJ.SEED.close)}</p><button class="btn" data-act="seedClose" data-k="${P_.k}">Close with gratitude</button><a class="ht link" href="#journey">Read its page in your Book of Moons ›</a>`, 'center seedc');
+  const icon = `<div class="glow sgl" aria-hidden="true">☽</div>`;
+  if (!(s.seed || '').trim() || ui.seedEdit === L.k) {
+    h += card(`${icon}${lab('SEED OF THIS MOON')}<p class="ht it conn">${esc(dn(d) - dn(L.from) <= 2 ? MJ.SEED.plantNew : MJ.SEED.plantLate)}</p>
+      <label for="seedNew" class="ht ql">${T('My intention for this Moon')}</label><textarea id="seedNew" class="field" rows="2" placeholder="${T('One clear intention…')}">${esc(s.seed || '')}</textarea>
+      <button class="btn" data-act="seedPlant" data-k="${L.k}">Plant my seed</button>`, 'center seedc');
+    return h;
+  }
+  const field = (f, q) => `<label for="seed-${f}" class="ht ql">${esc(q)}</label><textarea id="seed-${f}" class="field" rows="2" data-in="seed" data-k="${L.k}" data-f="${f}">${esc(s[f] || '')}</textarea>`;
+  const ask = st === 'tend' ? field('tend', MJ.SEED.tend) : st === 'light' ? field('light', MJ.SEED.light) : st === 'release' ? field('keep', MJ.SEED.keep) + field('release', MJ.SEED.release) : `<p class="ht it conn">${esc(MJ.SEED.rest)}</p>`;
+  h += card(`${icon}${lab(T('YOUR SEED · {0}', T(STAGE[st])))}<p class="ht it seedtxt">“${esc(s.seed)}”</p>
+    <p class="ht small">${esc(T(left === 1 ? 'Planted {0} · the next New Moon is tomorrow' : 'Planted {0} · {1} days to the next New Moon', fmt(s.at ? new Date(s.at) : L.from, {day: 'numeric', month: 'long'}), left))} · <button class="linkbtn" data-act="seedEdit" data-k="${L.k}">Rewrite</button></p>
+    ${seedLines(s, st === 'tend' ? ['tend'] : st === 'light' ? ['light'] : st === 'release' ? ['keep', 'release'] : [])}<div class="seedask">${ask}</div>`, 'center seedc');
+  return h;
+}
+
+/* Echoes: what you wrote at this phase of an earlier Moon, or a year ago */
+function echoOf(d) {
+  const D = dn(d), L = Object.entries(notes).filter(([k, n]) => isDate(k) && hasNote(n) && dn(pd(k)) < D);
+  let best = null;
+  for (const [k, n] of L) { const off = Math.abs(D - dn(pd(k)) - 365); if (off <= 7 && (!best || off < best.off)) best = {k, n, off, year: true}; }
+  if (best) return best;
+  const idx = mphase(d).idx;
+  for (const [k, n] of L) { const gap = D - dn(pd(k)); if (gap >= 20 && (!best || gap < best.gap) && mphase(pd(k)).idx === idx) best = {k, n, gap}; }
+  return best;
+}
+function echoCard(d) {
+  const e = echoOf(d); if (!e) return '';
+  const D = pd(e.k), m = mphase(D), f = (e.n.f || []).map(feelN), t = (e.n.t || '').trim();
+  return card(`<div class="rowsb">${lab(e.year ? 'ECHO · ONE YEAR AGO' : 'ECHO · AN EARLIER MOON')}${miniMoon(m.p, 22)}</div>
+    <p class="ht p13">${esc(T(e.year ? 'A year ago, in this season, on {0}:' : 'At this same phase of an earlier Moon, on {0}:', fmt(D, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '')))}</p>
+    ${f.length ? `<p class="ht p14">${esc(T('You felt {0}.', lower(f)))}</p>` : ''}${t ? `<p class="ht it echoq">“${esc(clip(t, 280))}”</p>` : ''}
+    <p class="ht small">${T('What has changed since then? What stayed the same?')}</p>`);
+}
+
+/* The wheel of the year */
+const southern = () => { const l = S.loc || (P && P.location); return l && typeof l.lat === 'number' ? l.lat < 0 : S.hemi === 'S'; };
+const wheelCache = {};
+function wheelYear(y) {
+  const nt = natal(), sun = nt && typeof nt.Sun === 'number' ? nt.Sun : null, sh = southern(), key = y + '|' + sh + '|' + sun;
+  if (wheelCache[key]) return wheelCache[key];
+  const s = A.Seasons(y), L = [[s.mar_equinox.date, sh ? 'Autumn equinox' : 'Spring equinox'], [s.jun_solstice.date, sh ? 'Winter solstice' : 'Summer solstice'], [s.sep_equinox.date, sh ? 'Spring equinox' : 'Autumn equinox'], [s.dec_solstice.date, sh ? 'Summer solstice' : 'Winter solstice']];
+  if (sun != null) { try { const r = A.SearchSunLongitude(sun, A.MakeTime(new Date(y, 0, 1)), 367); if (r && r.date.getFullYear() === y) L.push([r.date, 'Solar return']); } catch (e) {} }
+  return wheelCache[key] = L.map(([t, k]) => ({t, k, d: new Date(t.getFullYear(), t.getMonth(), t.getDate())})).sort((a, b) => a.t - b.t);
+}
+const wheelNext = d => wheelYear(d.getFullYear()).concat(wheelYear(d.getFullYear() + 1)).filter(e => dn(e.d) >= dn(d));
+const wName = k => MJ.WHEEL[k].title;
+function wheelToday(d) {
+  const e = wheelNext(d)[0]; if (!e) return '';
+  const gap = dn(e.d) - dn(d); if (gap > 3) return '';
+  const W = MJ.WHEEL[e.k], sr = e.k === 'Solar return';
+  return card(`<div class="glow sgl" aria-hidden="true">${sr ? '✦' : '☉'}</div>${lab(gap === 0 ? (sr ? 'TODAY · YOUR NEW YEAR' : 'TODAY · THE WHEEL OF THE YEAR') : T(gap === 1 ? 'TOMORROW · THE WHEEL OF THE YEAR' : 'IN {0} DAYS · THE WHEEL OF THE YEAR', gap))}
+    <h2 class="ht ttl h2">${esc(W.title)}</h2><p class="ht it conn">${esc(W.word)}</p><p class="ht p14">${esc(W.text)}</p>
+    <p class="ht small">${esc(T('{0} at {1}', fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''), hm(mins(e.t))))}</p>${divider}
+    ${lab('INVITATION', 'h3')}<p class="ht it msg">${esc(W.invite)}</p>`, 'center wheelc');
+}
+function wheelCard() {
+  const y = now.getFullYear(), L = wheelNext(now).slice(0, 5), all_ = wheelYear(y), cx = 150, cy = 140, R = 96;
+  const lonA = t => norm(lonOf('Sun', A.MakeTime(t))), pos = (l, r) => { const a = (l - 270) / 180 * Math.PI - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const f1 = v => v.toFixed(1);
+  let pts = '';
+  for (const e of all_) {
+    const l = lonA(e.t), [x, yy] = pos(l, R), [lx, ly] = pos(l, R + 16), sr = e.k === 'Solar return', dx = lx - cx, anc = dx > 20 ? 'start' : dx < -20 ? 'end' : 'middle';
+    pts += sr ? `<path d="M${f1(x)} ${f1(yy - 8)}l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#FFF3DC" stroke="#8F7FE0" stroke-width="1"/>`
+      : `<circle cx="${f1(x)}" cy="${f1(yy)}" r="7" fill="#FFFFFF" stroke="#8F7FE0" stroke-width="1.2"/><text x="${f1(lx)}" y="${f1(ly + (ly > cy + 20 ? 9 : ly < cy - 20 ? -2 : 3.5))}" text-anchor="${anc}" class="svgt">${esc(up(T(e.k.split(' ')[0])))}</text>`;
+  }
+  const [tx, ty] = pos(lonA(now), R);
+  const svg = `<svg class="wheel" viewBox="-30 0 360 280" role="img" aria-label="${esc(T('The wheel of the year, with today’s place on it'))}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="url(#mjHolo)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R - 14}" fill="none" stroke="url(#mjHolo)" stroke-width=".7" stroke-dasharray="1 5" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="34" fill="url(#mjGlow)"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" class="sun">☉</text>${pts}
+    <circle cx="${f1(tx)}" cy="${f1(ty)}" r="13" fill="url(#mjGlow)"/><circle cx="${f1(tx)}" cy="${f1(ty)}" r="4.5" fill="#E58BD0" stroke="#FFFFFF" stroke-width="1.2"/></svg>`;
+  return card(`${lab('THE WHEEL OF THE YEAR')}<p class="ht p13">${T('The Sun’s turning points: solstices, equinoxes and, as a star, your solar return. The pink dot is today.')}</p>${svg}
+    <ul class="uplist">${L.map(e => { const n = dn(e.d) - dn(now); return `<li><span class="ht">${esc(wName(e.k))}</span><b class="ht">${fmt(e.d)} · ${n <= 0 ? T('today') : T('in {0}d', n)}</b></li>`; }).join('')}</ul>
+    ${natal() ? '' : `<p class="ht small">${T('Add your birth date in Settings › About you to see your solar return.')}</p>`}`);
+}
+
+/* Moon letters: sealed until the day you choose */
+const birthDay = () => { const b = me().birth || (P && P.birth && P.birth.date); return isDate(b) ? pd(b) : null; };
+function letterWhen() {
+  const t0 = dn(now), out = [];
+  ensureEv(now, add(now, 45));
+  const nx = k => { const e = ev.find(e => e.k === k && dn(pd(e.d)) > t0); return e && pd(e.d); };
+  out.push(['full', T('Next Full Moon'), nx(2)], ['new', T('Next New Moon'), nx(0)]);
+  const w = wheelNext(add(now, 1)).find(e => e.k !== 'Solar return'); if (w) out.push(['wheel', wName(w.k), w.d]);
+  const b = birthDay(); if (b) { let n = new Date(now.getFullYear(), b.getMonth(), b.getDate()); if (dn(n) <= t0) n = new Date(now.getFullYear() + 1, b.getMonth(), b.getDate()); out.push(['birthday', T('My birthday'), n]); }
+  out.push(['year', T('In one year'), add(now, 365)]);
+  return out.filter(x => x[2]);
+}
+const ENV = `<svg class="env" width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="5" fill="rgba(255,255,255,.7)" stroke="url(#mjHolo)" stroke-width="1.4"/><path d="M2 3l18 14L38 3" fill="none" stroke="#8F7FE0" stroke-width="1.2"/><circle cx="20" cy="17" r="4.2" fill="#E58BD0" stroke="#FFFFFF"/></svg>`;
+const dueLetters = () => letters.filter(l => !l.r && isDate(l.o) && l.o <= ymd(now)).sort((a, b) => a.o < b.o ? -1 : 1);
+function letterToday() {
+  const L = dueLetters(); if (!L.length) return '';
+  const l = L[0];
+  return card(`<div class="row1">${ENV}<div class="grow">${lab('A LETTER FROM YOU')}<p class="ht p13">${esc(T('You wrote it on {0} and sealed it until today.', fmt(new Date(l.w), {day: 'numeric', month: 'long', year: 'numeric'})))}</p></div></div>
+    <button class="btn" data-act="letterOpen" data-id="${esc(l.id)}">${T(L.length > 1 ? 'Open it ({0} letters waiting)' : 'Open it', L.length)}</button>`);
+}
+function lettersCard() {
+  const W = letterWhen(); if (!W.some(x => x[0] === ui.lw)) ui.lw = W[0][0];
+  const sealed = letters.filter(l => !l.r).sort((a, b) => a.o < b.o ? -1 : 1), read = letters.filter(l => l.r).sort((a, b) => a.r < b.r ? 1 : -1);
+  return card(`${lab('MOON LETTERS')}<p class="ht p13">${T('Write to your future self. The letter stays sealed until the day you choose, then opens on Today.')}</p>
+    <label for="letterT" class="ht ql">${T('Dear me…')}</label><textarea id="letterT" class="field" rows="5" data-in="letter" placeholder="${T('What do you want to tell yourself?')}">${esc(ui.letter || '')}</textarea>
+    <div class="ht ql">${T('Open it on')}</div><div class="chips opts when">${W.map(([k, l, d]) => `<button class="chip${ui.lw === k ? ' on' : ''}" data-act="letterWhen" data-v="${k}" aria-pressed="${ui.lw === k}"><span>${esc(l)}</span><small>${esc(fmt(d, {day: 'numeric', month: 'short', year: 'numeric'}))}</small></button>`).join('')}</div>
+    <button class="btn" data-act="letterSeal">Seal the letter</button>
+    ${sealed.length ? sealed.map(l => { const due = l.o <= ymd(now); return `<div class="letter">${ENV}<div class="grow"><div class="ht b14">${esc(due ? T('Ready to open') : T('Sealed until {0}', fmt(pd(l.o), {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}).replace(',', '')))}</div><div class="ht small">${esc(T('Written {0}', fmt(new Date(l.w), {day: 'numeric', month: 'long', year: 'numeric'})))}</div></div>${due ? `<button class="seg" data-act="letterOpen" data-id="${esc(l.id)}">${T('Open')}</button>` : ''}</div>`; }).join('') : ''}
+    ${read.length ? `<details class="remd"><summary class="ht ql">${T(read.length === 1 ? '{0} opened letter' : '{0} opened letters', read.length)}</summary>${read.map(l => `<div class="sub"><div class="ht small">${esc(T('Written {0} · opened {1}', fmt(new Date(l.w), {day: 'numeric', month: 'short', year: 'numeric'}), fmt(new Date(l.r), {day: 'numeric', month: 'short', year: 'numeric'})))}</div><p class="ht it lettertxt">${esc(l.t)}</p></div>`).join('')}</details>` : ''}`);
+}
+
+/* Two circles: the Moon outside, your cycle inside */
+const rhythmOf = d => { const p = A.MoonPhase(noon(d)) / 360; return p < .125 || p >= .875 ? 0 : p < .375 ? 1 : p < .625 ? 2 : 3; };
+function twoCirclesCard() {
+  const cx = 150, cy = 150, R1 = 120, R2 = 80, p = A.MoonPhase(now) / 360, c = cday(now), n = S.len, f1 = v => v.toFixed(1);
+  const at = (r, f) => { const a = f * 2 * Math.PI - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  let moons = '';
+  for (let i = 0; i < 8; i++) { const f = i / 8, [x, y] = at(R1, f); moons += `<circle cx="${f1(x)}" cy="${f1(y)}" r="9" class="mdark"/><path d="${litPath(f || .001, 9, x, y)}"${S.hemi === 'S' ? ` transform="translate(${f1(2 * x)} 0) scale(-1 1)"` : ''} fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/>`; }
+  const [mx, my] = at(R1, p), md = Math.min(30, Math.floor(p * 29.53) + 1);
+  const st = S.starts.filter(isDate).sort(), last = st.filter(x => x <= ymd(now)).pop();
+  let inner = '', mark = '';
+  if (c) {
+    for (let d = 1; d <= n; d++) { const [x, y] = at(R2, (d - 1) / n); inner += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${d === c ? 6.5 : 3.2}" fill="${scol(d)}" stroke="#FFFFFF" stroke-width="${d === c ? 1.6 : .7}"/>`; }
+    if (last) { const [wx, wy] = at(R1 - 18, A.MoonPhase(noon(pd(last))) / 360); mark = `<path d="M${f1(wx)} ${f1(wy - 5)}l4 5-4 5-4-5z" fill="${SEA.Winter.col}" stroke="#FFFFFF" stroke-width=".8"/>`; }
+  }
+  const svg = `<svg class="circles" viewBox="0 0 300 300" role="img" aria-label="${esc(c ? T('Two circles: the Moon on day {0} of its month outside, your cycle on day {1} inside', md, c) : T('The Moon on day {0} of its month', md))}">
+    <circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="url(#mjHolo)" stroke-width="1.4"/>${moons}
+    ${c ? `<circle cx="${cx}" cy="${cy}" r="${R2}" fill="none" stroke="url(#mjHolo)" stroke-width=".8" stroke-dasharray="1 4" stroke-linecap="round"/>${inner}` : ''}${mark}
+    <circle cx="${f1(mx)}" cy="${f1(my)}" r="16" fill="url(#mjGlow)"/><circle cx="${f1(mx)}" cy="${f1(my)}" r="5" fill="#E58BD0" stroke="#FFFFFF" stroke-width="1.4"/>
+    <circle cx="${cx}" cy="${cy}" r="44" fill="url(#mjGlow)"/>
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="svgt2">${esc(up(T('Moon day {0}', md)))}</text>${c ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" class="svgt2">${esc(up(T('Cycle day {0}', c)))}</text>` : ''}</svg>`;
+  let body = '';
+  if (c && last) {
+    const r = MJ.RHYTHM[rhythmOf(pd(last))];
+    body = `<p class="ht ttl h3">${esc(T(r[0]))}</p><p class="ht p14">${esc(r[1])}</p>
+      <div class="ht ql">${T('Your Winters and their Moons')}</div><div class="wints">${st.slice(-6).reverse().map(x => { const D = pd(x); return `<span class="wint">${miniMoon(A.MoonPhase(noon(D)) / 360, 22)}<span class="ht small">${esc(fmt(D, {day: 'numeric', month: 'short'}))}</span></span>`; }).join('')}</div>
+      <p class="ht small">${T('Every rhythm is natural. It can change from cycle to cycle, and it often moves with the seasons of your life.')}</p>`;
+  } else body = `<p class="ht p13">${cyc() ? T('Mark the day your Winter began on the Moon tab to see your inner circle.') : T('Choose Moon and my cycle in Settings to see your own cycle as an inner circle.')}</p>`;
+  return card(`${lab('TWO CIRCLES')}<p class="ht p13">${c ? T('Outside, the Moon’s month. Inside, your cycle. The pink dot is the Moon today; the diamond is where the Moon stood when your Winter began.') : T('The Moon’s month, from New Moon to New Moon. The pink dot is the Moon today.')}</p>${svg}${body}`);
+}
+
+/* Book of Moons: each Moon becomes a page */
+function moonPage(L) {
+  const from = ymd(L.from), to = ymd(L.to), inR = k => isDate(k) && k >= from && k <= to;
+  const s = seeds[L.k] || {}, N = Object.keys(notes).filter(k => inR(k) && hasNote(notes[k])).sort();
+  const cl = Object.entries(axis).filter(([k, a]) => inR(k) && a && a.clarity).map(([, a]) => a.clarity);
+  const play = Object.entries(joy).filter(([k]) => inR(k)).reduce((n, [, j]) => n + (j.p || []).filter(Boolean).length, 0);
+  const lt = letters.filter(l => l.w && inR(ymd(new Date(l.w)))).length;
+  return {L, s, N, cl: cl.length ? avg(cl) : null, nights: cl.length, play, lt, empty: !(s.seed || '').trim() && !N.length && !cl.length && !play && !lt};
+}
+function moonPages() {
+  const out = [], first = [...Object.keys(notes), ...Object.keys(axis), ...Object.keys(joy), ...Object.keys(seeds)].filter(isDate).sort()[0];
+  let L = luna(now);
+  for (let i = 0; L && i < 13; i++) { const pg = moonPage(L); if (!pg.empty) out.push(pg); if (!first || ymd(L.from) <= first) break; L = luna(add(L.from, -1)); }
+  return out;
+}
+const range = L => fmt(L.from, L.from.getFullYear() === L.to.getFullYear() ? {day: 'numeric', month: 'long'} : {day: 'numeric', month: 'long', year: 'numeric'}) + ' – ' + fmt(L.to, {day: 'numeric', month: 'long', year: 'numeric'});
+function pageBody(pg) {
+  const {s, N} = pg;
+  let h = '';
+  if ((s.seed || '').trim()) h += `<div class="ht lab2">${T('THE SEED')}</div><p class="ht it echoq">“${esc(s.seed)}”</p>${seedLines(s)}`;
+  const stats = [pg.cl != null ? T(pg.nights === 1 ? 'Clarity {0} on {1} night' : 'Clarity {0} over {1} nights', pg.cl.toFixed(1), pg.nights) : '', pg.play ? T(pg.play === 1 ? '{0} moment of play' : '{0} moments of play', pg.play) : '', pg.lt ? T(pg.lt === 1 ? '{0} letter sealed' : '{0} letters sealed', pg.lt) : ''].filter(Boolean);
+  if (stats.length) h += `<p class="ht p13">${esc(stats.join(' · '))}</p>`;
+  if (N.length) h += `<div class="ht lab2">${T('MOON NOTES')}</div>` + N.map(k => { const n = notes[k], D = pd(k), m = mphase(D); return `<div class="pnote"><div class="row1">${miniMoon(m.p, 18)}<span class="ht b135">${esc(fmt(D, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${esc(m.name)}</span></div>${(n.f || []).length ? `<p class="ht small">${esc(lower((n.f || []).map(feelN)))}</p>` : ''}${(n.t || '').trim() ? `<p class="ht p14 lettertxt">${esc(n.t)}</p>` : ''}</div>`; }).join('');
+  return h;
+}
+function bookCard() {
+  const P_ = moonPages(), cur = luna(now);
+  return card(`${lab('BOOK OF MOONS')}<p class="ht p13">${T('Every Moon becomes a page: your seed, your Moon notes and how you felt. Save a page to keep it, print it or share it.')}</p>
+    ${P_.length ? P_.map((pg, i) => `<details class="remd mpage"${i === 0 && cur && pg.L.k !== cur.k ? ' open' : ''}><summary class="ht ql">${miniMoon(0.001, 18)}<span>${esc(range(pg.L))}${cur && pg.L.k === cur.k ? ` <span class="w4">· ${T('this Moon')}</span>` : ''}</span></summary>${pageBody(pg)}<button class="seg" data-act="pageSave" data-k="${pg.L.k}">Save this page</button></details>`).join('')
+      : `<p class="ht p14">${T('Your first page starts now: plant a seed on Today and write Moon notes on the Moon tab.')}</p>`}`);
+}
+async function pageSave(k) {
+  const L = luna(pd(k)); if (!L) return;
+  const pg = moonPage(L), name = 'miraj-moon-' + k + '.html';
+  const body = pageBody(pg).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/ class="([^"]*)"/g, (_, c) => { const w = c.split(' '), k = ['pnote', 'lettertxt', 'it'].filter(x => w.includes(x)); return w.includes('lab2') ? ' class="lab"' : k.length ? ` class="${k.join(' ')}"` : ''; });
+  const doc = `<!DOCTYPE html><html lang="${PT ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(T('Book of Moons'))} · ${esc(range(L))}</title>
+<style>body{margin:0;padding:40px 24px;font:16px/1.6 Georgia,serif;color:#24306E;background:linear-gradient(180deg,#F3EEF9,#D3D7F2) fixed}main{max-width:560px;margin:0 auto;padding:32px 28px;border-radius:24px;background:rgba(255,255,255,.8);box-shadow:0 18px 40px rgba(69,78,147,.2)}h1{font-weight:300;letter-spacing:.08em;text-transform:uppercase;font-size:28px;margin:0 0 4px}.lab,.k{font:11px/1.4 sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6A4FC8;margin-top:22px}.it{font-style:italic;font-size:20px}p{margin:6px 0}.pnote{border-top:1px solid #CDBAF7;padding:10px 0}.lettertxt{white-space:pre-wrap}footer{margin-top:28px;font:12px sans-serif;color:#5A5B9F;text-align:center}</style></head>
+<body><main><div class="k">MiRaj · ${esc(up(T('Book of Moons')))}</div><h1>${esc(range(L))}</h1>${body}<footer>${esc(T('Written with MiRaj, from one New Moon to the next.'))}</footer></main></body></html>`;
+  const file = new File([doc], name, {type: 'text/html'});
+  let done = false;
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: T('Book of Moons')}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (!done) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+}
+
+/* Breathe with the Moon: a pace and a soft tone for each part of the month */
+const bGroup = i => i === 0 || i === 7 ? 'n' : i <= 3 ? 'w' : i === 4 ? 'f' : 'l';
+function breathCard() {
+  const B = MJ.BREATH[bGroup(mphase(now).idx)], pat = B.steps.map(x => x[1]).join(' · ');
+  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 3 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
+    <p class="ht p14">${esc(B.why)}</p><p class="ht small">${esc(T('Pace {0} seconds. With a soft tone if you like: turn the sound off or on while you breathe.', pat))}</p>
+    <button class="btn" data-act="breathe">Begin</button>`);
+}
+function veil(html, cls) { $('#veilIn').innerHTML = html; const v = $('#veil'); v.className = cls || ''; v.hidden = false; const b = v.querySelector('button'); if (b) b.focus({preventScroll: true}); }
+function veilClose() { breathStop(); $('#veil').hidden = true; $('#veilIn').innerHTML = ''; }
+let br = null;
+function breathStart() {
+  breathStop();
+  const B = MJ.BREATH[bGroup(mphase(now).idx)];
+  veil(`<div class="ht lab">${T('BREATHE WITH THE MOON')}</div><h2 class="ht ttl h2">${esc(B.name)}</h2><div class="brStage"><div class="brOrb" id="brOrb"></div></div>
+    <p class="ht it brTxt" id="brTxt" aria-live="polite"></p><p class="ht small" id="brLeft"></p>
+    <div class="g2 brBtns"><button class="seg" data-act="breathSound" aria-pressed="${!!S.sound}">${S.sound ? T('Sound on') : T('Sound off')}</button><button class="seg" data-act="veilClose">${T('Close')}</button></div>`, 'breath');
+  br = {B, i: 0, end: Date.now() + 180000, t: null, iv: null, ac: null, g: null};
+  if (S.sound) breathSound(true);
+  br.iv = setInterval(() => { if (!br) return; const s = Math.max(0, Math.ceil((br.end - Date.now()) / 1000)), el = $('#brLeft'); if (el) el.textContent = s ? T('{0} left', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : ''; }, 500);
+  breathStep();
+}
+function breathStep() {
+  if (!br) return;
+  const n = br.B.steps.length;
+  if (Date.now() >= br.end && br.i % n === 0) {
+    const o = $('#brOrb'); if (o) { o.style.transition = 'transform 3s ease-in-out'; o.style.transform = 'scale(.8)'; }
+    $('#brTxt').textContent = T('Well done. Take this calm with you.'); $('#brLeft').textContent = '';
+    if (br.g) { const t = br.ac.currentTime; br.g.gain.cancelScheduledValues(t); br.g.gain.setValueAtTime(br.g.gain.value, t); br.g.gain.linearRampToValueAtTime(0, t + 3); }
+    clearInterval(br.iv); return;
+  }
+  const [kind, sec] = br.B.steps[br.i % n]; br.i++;
+  const o = $('#brOrb'); if (!o) return;
+  o.style.transition = `transform ${sec}s ease-in-out`;
+  if (kind !== 'hold') o.style.transform = kind === 'in' ? 'scale(1)' : 'scale(.5)';
+  o.classList.toggle('hold', kind === 'hold');
+  $('#brTxt').textContent = T(kind === 'in' ? 'Breathe in' : kind === 'out' ? 'Breathe out' : 'Hold');
+  if (br.g) { const t = br.ac.currentTime, gg = br.g.gain; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); if (kind !== 'hold') gg.linearRampToValueAtTime(kind === 'in' ? .22 : .05, t + sec); }
+  br.t = setTimeout(breathStep, sec * 1000);
+}
+function breathSound(on) {
+  if (!br) return;
+  if (on && !br.ac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ac = new AC(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = 0; g.connect(lp).connect(ac.destination);
+    br.B.hz.forEach((hz, i) => { const o = ac.createOscillator(), og = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = hz; og.gain.value = .5 / br.B.hz.length; lfo.frequency.value = .13 + i * .07; lg.gain.value = 1.2; lfo.connect(lg).connect(o.detune); o.connect(og).connect(g); o.start(); lfo.start(); });
+    g.gain.linearRampToValueAtTime(.08, ac.currentTime + 1.5);
+    br.ac = ac; br.g = g;
+  } else if (!on && br.ac) { br.ac.close().catch(() => {}); br.ac = null; br.g = null; }
+}
+function breathStop() { if (!br) return; clearTimeout(br.t); clearInterval(br.iv); if (br.ac) br.ac.close().catch(() => {}); br = null; }
+
+/* the Journey link, on Today and Insight */
+function journeyLink() {
+  const L = luna(now), P_ = L && luna(add(L.from, -1)), fresh = L && dn(now) - dn(L.from) <= 3 && P_ && !moonPage(P_).empty;
+  return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✧</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('Breathe with the Moon, your two circles, the wheel of the year, Moon letters and your Book of Moons.')}</div></div></a>`;
+}
+function renderJourney() {
+  let h = pageHead('INSIGHT · YOUR JOURNEY', 'Your Journey', 'Your Moons, your seasons and your words, gathered over time.') + '<div class="cards">';
+  h += breathCard() + twoCirclesCard() + wheelCard() + lettersCard() + bookCard();
+  h += '</div>';
+  const keep = $('#letterT') ? $('#letterT').value : null; if (keep != null) ui.letter = keep;
+  $('#v-journey').innerHTML = h;
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -728,8 +1011,8 @@ function renderSettings() {
   $('#v-settings').innerHTML = h;
 }
 
-const R = {today: renderToday, day: renderDay, axis: renderAxis, weekly: renderWeekly, plan: renderPlan, moon: renderMoon, insight: renderInsight, settings: renderSettings};
-const NAV = {today: 'today', day: 'today', axis: 'axis', weekly: 'axis', plan: 'plan', moon: 'moon', insight: 'insight'};
+const R = {today: renderToday, day: renderDay, axis: renderAxis, weekly: renderWeekly, plan: renderPlan, moon: renderMoon, insight: renderInsight, journey: renderJourney, settings: renderSettings};
+const NAV = {today: 'today', day: 'today', axis: 'axis', weekly: 'axis', plan: 'plan', moon: 'moon', insight: 'insight', journey: 'insight'};
 function render(v = view) { renderTop(); R[v](); }
 function route() {
   const h = location.hash.slice(1), v = R[h] ? h : 'today', changed = v !== view;
@@ -774,13 +1057,15 @@ function useBackup(j) {
   S.starts = [...new Set([...S.starts, ...(Array.isArray(s.starts) ? s.starts.filter(isDate) : [])])].sort();
   if (+s.len >= 21 && +s.len <= 40) S.len = +s.len; if (+s.bleed >= 2 && +s.bleed <= 9) S.bleed = +s.bleed;
   if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look; if (s.rem && typeof s.rem === 'object') S.rem = s.rem;
-  if (s.mode === 'moon' || s.mode === 'cycle') S.mode = s.mode; if (s.me && typeof s.me === 'object') S.me = s.me; if (+s.rday >= 0 && +s.rday <= 6) S.rday = +s.rday; if (s.lang === 'pt' || s.lang === 'en') S.lang = s.lang;
+  if (s.mode === 'moon' || s.mode === 'cycle') S.mode = s.mode; if (s.me && typeof s.me === 'object') S.me = s.me; if (+s.rday >= 0 && +s.rday <= 6) S.rday = +s.rday; if (s.lang === 'pt' || s.lang === 'en') S.lang = s.lang; if (typeof s.sound === 'boolean') S.sound = s.sound;
   for (const [k, v] of Object.entries(obj(j.tasks))) if (v && typeof v.title === 'string') tasks[k] = v;
   for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
   for (const [k, v] of Object.entries(obj(j.weekly))) if (isDate(k) && v) weekly[k] = v;
   for (const [k, v] of Object.entries(obj(j.notes))) if (isDate(k) && v) notes[k] = v;
   for (const [k, v] of Object.entries(obj(j.dayplan))) if (isDate(k) && Array.isArray(v)) dayplan[k] = v;
   for (const [k, v] of Object.entries(obj(j.joy))) if (isDate(k) && v) joy[k] = v;
+  for (const [k, v] of Object.entries(obj(j.seeds))) if (isDate(k) && v && typeof v === 'object') seeds[k] = v;
+  if (Array.isArray(j.letters)) for (const l of j.letters) if (l && l.id && isDate(l.o) && typeof l.t === 'string' && !letters.some(x => x.id === l.id)) letters.push(l);
   if (j.ins && isDate(j.ins.start) && !meta.ins) meta.ins = j.ins;
   if (j.P && typeof j.P === 'object') useProfile(Object.assign({cycle: null}, j.P));
   save();
@@ -870,7 +1155,7 @@ async function addReminders() {
 }
 
 async function backup() {
-  const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 3, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, ins: meta.ins || null};
+  const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null};
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
   let done = false;
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MiRaj backup'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -963,6 +1248,30 @@ const ACT = {
     navigator.geolocation.getCurrentPosition(p => { S.loc = {name: T('this iPhone’s place'), lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); applyLook(); render(); flash('#geoMsg', 'Place updated.'); },
       () => flash('#geoMsg', 'Location was not shared. You can allow it in iPhone Settings.'), {timeout: 15000, maximumAge: 36e5});
   },
+  seedPlant: b => {
+    const el = $('#seedNew'), v = el ? el.value.trim() : ''; if (!v) { toast(T('Write your intention first.')); if (el) el.focus(); return; }
+    const k = b.dataset.k; seeds[k] = Object.assign({}, seeds[k] || {}, {seed: v, at: (seeds[k] && seeds[k].at) || new Date().toISOString()}); ui.seedEdit = null; save(); render(); toast(T('Your seed is planted.'));
+  },
+  seedEdit: b => { ui.seedEdit = b.dataset.k; render(); const f = $('#seedNew'); if (f) f.focus(); },
+  seedClose: b => { const s = seeds[b.dataset.k]; if (!s) return; s.closed = new Date().toISOString(); save(); render(); toast(T('Closed with gratitude. What it gave you stays.')); },
+  letterWhen: b => { ui.lw = b.dataset.v; renderJourney(); },
+  letterSeal: () => {
+    const el = $('#letterT'), t = el ? el.value.trim() : ''; if (!t) { toast(T('Write your letter first.')); if (el) el.focus(); return; }
+    const w = letterWhen().find(x => x[0] === ui.lw) || letterWhen()[0];
+    letters.push({id: 'l' + Date.now().toString(36), w: new Date().toISOString(), o: ymd(w[2]), why: w[0], t});
+    ui.letter = ''; if (el) el.value = ''; save(); renderJourney();
+    toast(T('Sealed until {0}.', fmt(w[2], {day: 'numeric', month: 'long', year: 'numeric'})));
+  },
+  letterOpen: b => {
+    const l = letters.find(x => x.id === b.dataset.id); if (!l) return;
+    l.r = new Date().toISOString(); save();
+    veil(`<div class="glow sgl" aria-hidden="true">✧</div><div class="ht lab">${T('A LETTER FROM YOU')}</div><p class="ht small">${esc(T('Written {0}', fmt(new Date(l.w), {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}).replace(',', '')))}</p><p class="ht it lettertxt big">${esc(l.t)}</p><button class="btn" data-act="veilClose">${T('Keep it in my heart')}</button>`, 'letter');
+    render();
+  },
+  pageSave: b => pageSave(b.dataset.k),
+  breathe: () => breathStart(),
+  breathSound: b => { S.sound = !S.sound; save(); breathSound(S.sound); b.textContent = S.sound ? T('Sound on') : T('Sound off'); b.setAttribute('aria-pressed', S.sound); },
+  veilClose: () => veilClose(),
   wNext: () => wGo(1),
   wBack: () => wGo(-1),
   wMode: b => { W.mode = b.dataset.v; wRender(); },
@@ -981,6 +1290,8 @@ document.addEventListener('input', e => {
   else if (el.dataset.w) W[el.dataset.w] = el.value;
   else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
+  else if (el.dataset.in === 'seed') { const k = el.dataset.k, r = seeds[k] || (seeds[k] = {}); r[el.dataset.f] = el.value; save(); }
+  else if (el.dataset.in === 'letter') ui.letter = el.value;
   else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); save(); }
 });
 document.addEventListener('change', e => {
@@ -995,6 +1306,8 @@ document.addEventListener('submit', e => {
   save(); $('#tTitle').value = ''; $('#tGoal').value = ''; renderPlan(); toast('Task added.');
 });
 window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
+$('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClose(); });
 
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
@@ -1218,5 +1531,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   }).catch(() => {});
 }
-window.__mj = {insReport, joyCount, routineAgenda, buildReminders, toIcs, remRange, agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
+window.__mj = {luna, echoOf, wheelYear, wheelNext, letterWhen, moonPages, rhythmOf, insReport, joyCount, routineAgenda, buildReminders, toIcs, remRange, agenda, skyLinks, mphase, cday, season, reflection, practices, isNight, timeline};
 })();

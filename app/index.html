@@ -393,6 +393,47 @@ html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(
 @keyframes beam{0%,100%{opacity:.45}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.ufo,.ufo-l,.ufo-beam{animation:none}}
 .hello{margin-bottom:2px}
+
+/* ---------- your journey ---------- */
+.sgl{font-size:26px;text-align:center}
+.seedc{gap:8px}
+.seedtxt{font-size:23px;line-height:1.2;margin:2px 0}
+.seedask{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;margin-top:4px}
+.seedc .field{text-align:left}.seedc .link{align-self:center}.seedc .btn{align-self:stretch}
+.echoq{font-size:19px;line-height:1.3}
+.wheelc .h2{font-size:28px}
+svg.wheel,svg.circles{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+svg .sun{font-family:'Noto Sans Symbols',sans-serif;font-size:20px;fill:#6A4FC8}
+.night svg .sun{fill:#F5D6E7}
+.wints{display:flex;flex-wrap:wrap;gap:10px}
+.wint{display:flex;flex-direction:column;align-items:center;gap:2px}
+.letter{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.env{flex:none}
+.night .env rect{fill:rgba(205,186,247,.15)}
+.lettertxt{white-space:pre-wrap;text-align:left;font-size:18px;line-height:1.35}
+.lettertxt.big{font-size:21px;line-height:1.35;margin:6px 0}
+.chips.opts.when .chip{flex-direction:column;justify-content:center;gap:1px;padding:6px 10px}
+.chips.opts.when .chip small{font-weight:400;opacity:.8;font-size:11.5px}
+.letter .seg{flex:none;min-height:40px;padding:4px 16px}
+.mpage summary{gap:8px}
+.mpage summary svg{flex:none}
+.mpage[open]{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.mpage .seg{margin-top:6px}
+.pnote{padding:8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.brMini{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#F5D6E7 35%,#CDBAF7 60%,#9FB6FF 85%,#A8F0E0);box-shadow:0 0 14px rgba(205,186,247,.9);animation:mjBr 8s ease-in-out infinite}
+@keyframes mjBr{0%,100%{transform:scale(.7)}50%{transform:scale(1)}}
+#veil{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));background:rgba(36,48,110,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.night #veil{background:rgba(5,7,26,.55)}
+#veil .vcard{width:100%;max-width:410px;max-height:100%;overflow:auto;padding:26px 22px;display:flex;flex-direction:column;gap:10px;text-align:center;animation:mjReveal 1.2s ease-out}
+#veil.letter .vcard{animation-duration:1.8s}
+#veilIn{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+@keyframes mjReveal{from{opacity:0;transform:scale(.9) translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.brStage{height:230px;display:grid;place-items:center}
+.brOrb{width:200px;height:200px;border-radius:50%;transform:scale(.5);background:radial-gradient(circle at 35% 30%,#FFFFFF,#F5D6E7 35%,#CDBAF7 60%,#9FB6FF 85%,#A8F0E0);box-shadow:0 0 40px rgba(205,186,247,.9),0 0 90px rgba(159,182,255,.55),inset 0 -8px 20px rgba(106,79,200,.25)}
+.brOrb.hold{box-shadow:0 0 50px rgba(245,214,231,1),0 0 110px rgba(168,240,224,.6),inset 0 -8px 20px rgba(106,79,200,.25)}
+.brTxt{font-size:28px;min-height:1.3em}
+.brBtns{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.brMini,#veil .vcard{animation:none!important}}
 </style>
 </head>
 <body data-view="today">
@@ -426,6 +467,7 @@ html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(
     <section id="v-plan" hidden></section>
     <section id="v-moon" hidden></section>
     <section id="v-insight" hidden></section>
+    <section id="v-journey" hidden></section>
     <section id="v-settings" hidden></section>
   </main>
 </div>
@@ -448,6 +490,7 @@ html.night .wStar{filter:drop-shadow(0 0 10px rgba(255,247,228,.8)) drop-shadow(
   </div>
 </div>
 
+<div id="veil" hidden role="dialog" aria-modal="true" aria-label="MiRaj"><div class="glass vcard"><div class="shine" aria-hidden="true"></div><div id="veilIn"></div></div></div>
 <div id="toast" hidden role="status"><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
 

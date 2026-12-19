@@ -1,6 +1,6 @@
 # MiRaj · Going Beyond
 
-A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights.
+A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights. Your Journey adds a seed for each Moon, echoes of what you wrote at earlier Moons, Moon letters sealed until a chosen day, two circles (the Moon and your cycle), the wheel of the year, a Book of Moons and a breath paced by the Moon.
 
 It is an installable web app (PWA). No build step: `app/` is the whole app.
 
@@ -9,7 +9,7 @@ It is an installable web app (PWA). No build step: `app/` is the whole app.
 The published code holds **no personal data**. Everything personal comes from two places, both on the phone only:
 
 - **The profile file** (`miraj-profile.json`, kept privately, never in this repository): birth chart longitudes, routine, place for sunset, fixed dates and the phrases of the day. Load it in Settings › Load my profile. Loading a newer profile replaces the old one and keeps the logs.
-- **The logs** (tasks, check-ins, weekly reviews, Moon notes, cycle starts), stored in `localStorage` under the key `miraj`. Settings › Save a backup exports them as one JSON file; Restore merges one back.
+- **The logs** (tasks, check-ins, weekly reviews, Moon notes, cycle starts, seeds, Moon letters), stored in `localStorage` under the key `miraj`. Settings › Save a backup exports them as one JSON file; Restore merges one back.
 
 `.gitignore` blocks profile and backup files so they cannot be committed by accident.
 
