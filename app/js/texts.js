@@ -25,14 +25,67 @@ MJ.PH = [
 /* cycle seasons: a quiet body reference */
 MJ.SEA = {
   Winter:{col:'#687CC8',word:'Acceptance',work:'Vision, intentions, light admin',gym:'Gentle: walk, yoga or mobility',plan:'vision, light admin, rest',
-    focus:'Slow down. Vision, intentions and reading the field; light admin only.'},
+    focus:'Slow down. Vision, intentions and reading the field; light admin only.',
+    best:['Rest and sleep a little longer','Vision, intentions and journaling','Gentle movement: walk, yoga, stretching','Light admin only'],
+    avoid:['Big launches and hard negotiations','Intense training','A full calendar']},
   Spring:{col:'#4DB3A9',word:'Energy',work:'Plan, brainstorm, draft proposals',gym:'Build strength',plan:'plan, draft, begin',
-    focus:'Ideas rise. Plan, brainstorm, draft and start new habits.'},
+    focus:'Ideas rise. Plan, brainstorm, draft and start new habits.',
+    best:['Planning and brainstorming','Starting projects and new habits','Building strength','Drafting proposals and ideas'],
+    avoid:['Saying yes to everything at once','Skipping rest because energy is rising']},
   Summer:{col:'#E58BD0',word:'Magnetism',work:'Meetings, negotiations, calls',gym:'Hardest training of the month',plan:'close, sign, negotiate',
-    focus:'Your peak. Meetings, negotiations, closing deals and decisive calls.'},
+    focus:'Your peak. Meetings, negotiations, closing deals and decisive calls.',
+    best:['Meetings, calls and negotiations','Being visible: present, pitch, post','Your hardest training','Closing and deciding'],
+    avoid:['Overbooking yourself','Long detail work that dims your spark','Forgetting to rest after peak days']},
   Autumn:{col:'#8A4FB5',word:'Patience',work:'Reviews, contracts, finance',gym:'Moderate, then ease off',plan:'review, finish, follow up',
-    focus:'Detail mode. Reviews, contracts, finance and follow-ups by message.'}
+    focus:'Detail mode. Reviews, contracts, finance and follow-ups by message.',
+    best:['Reviews, contracts and finance','Finishing and following up','Clearing and organising','Moderate exercise, then easing off'],
+    avoid:['Starting big new projects','Hard conversations when tired','Overtraining']}
 };
+
+/* Moon page · the energy of each phase (consciousness), the Moon in each sign, the Moon's links to the sky */
+MJ.PHE = [
+  'The sky is dark and the soil is ready. What you choose now grows with the light. Sit with your desire before you act on it.',
+  'A thin line of light appears: faith in small things. Take the first gentle step and protect what is still young.',
+  'Half light, half dark: the Moon asks for a decision. Tension is energy; use it to move past doubt.',
+  'Almost full: patience and refinement. Adjust, polish and trust the timing; the fruit is nearly ripe.',
+  'Full light reveals everything. Feelings run high and truths come to the surface. Celebrate, see clearly, and let it be.',
+  'The light begins to give itself away. Share what you learned, give thanks and teach what you know.',
+  'Half light again, now turning inward. Let go of what no longer fits: habits, objects, thoughts.',
+  'The last thin light before the dark. Rest, dream and listen. Emptiness is the space where the new begins.'
+];
+MJ.MSIGN = {
+  Aries:'Moon in Aries: courage and fresh starts. Feelings move fast; let them become brave action, not impatience.',
+  Taurus:'Moon in Taurus: the body, the senses and slowness. Comfort, nature and beauty bring you home to yourself.',
+  Gemini:'Moon in Gemini: curiosity and conversation. A good day to learn, write, ask and connect ideas.',
+  Cancer:'Moon in Cancer: home, care and belonging. Feelings are deep; nourish yourself and the people you love.',
+  Leo:'Moon in Leo: the heart wants to shine. Create, play and let yourself be seen with warmth.',
+  Virgo:'Moon in Virgo: order and care in the details. Clean, organise and serve, without demanding perfection.',
+  Libra:'Moon in Libra: harmony and relationships. Seek balance, beauty and fair agreements.',
+  Scorpio:'Moon in Scorpio: depth and truth. Emotions are intense; transform them instead of hiding them.',
+  Sagittarius:'Moon in Sagittarius: faith and expansion. Look far, learn something new and say yes to adventure.',
+  Capricorn:'Moon in Capricorn: structure and commitment. Steady steps toward what really matters.',
+  Aquarius:'Moon in Aquarius: freedom and the collective. Think differently and connect with your community.',
+  Pisces:'Moon in Pisces: intuition, dreams and compassion. Slow down, feel and trust what cannot be measured.'
+};
+MJ.MA = {
+  Sun:{flow:'Heart and will agree: act from what you feel.',hard:'Head and heart pull apart: pause before you react.'},
+  Mercury:{flow:'Words come easily: say what you feel.',hard:'Thoughts race: write it down before you speak.'},
+  Venus:{flow:'Softness and beauty: let yourself receive.',hard:'Wanting more: notice what you truly value.'},
+  Mars:{flow:'Courage rises: move your body and take one brave step.',hard:'Quick temper: put the fire into movement, not words.'},
+  Jupiter:{flow:'Faith and generosity: think bigger.',hard:'Too much of a good thing: choose, do not overdo.'},
+  Saturn:{flow:'Steady ground: commit to one thing.',hard:'Heavy feelings come to teach: rest, they will pass.'}
+};
+/* a daily message to expand consciousness, by phase */
+MJ.MSG = [
+  ['You are not behind. You are at the beginning.','In the silence before the start, listen to what you truly want.','Every cycle gives you a new chance to choose again.'],
+  ['Trust the small light. It is enough for the next step.','What you water with attention grows.','Begin before you feel ready: readiness comes from moving.'],
+  ['Resistance shows you where your power is waiting.','Choose, and the path will meet you.','Courage is a feeling that comes after the first step.'],
+  ['Refine with love, not with fear.','Almost is a sacred place: keep going, gently.','Details are how care becomes visible.'],
+  ['You are allowed to be seen in your full light.','What is revealed now came to set you free.','Celebrate how far you have come.'],
+  ['Wisdom grows when it is shared.','Gratitude turns what you have into enough.','Give what you learned; it will return multiplied.'],
+  ['Letting go is also a way of moving forward.','What leaves makes room for what is truly yours.','Forgive, release, breathe out.'],
+  ['Rest is part of the work.','In stillness, the answers find you.','Dream freely: the new cycle is listening.']
+];
 
 /* planet of each weekday (index = getDay(), 0 = Sunday).
    try: two activities for New Moon and waxing (w), Full Moon (f), waning (n). */
@@ -203,8 +256,10 @@ MJ.AXQ = [['pull','What pulled me in, without pressure?','A task, a talk, an ide
   ['clear','When was I most clear, and least clear?','Morning focus block? After calls?']];
 
 /* Weekly review */
-MJ.WEEK_STEPS = [['15 min','Check-in: how the week felt in body, mind and heart.'],['10 min','Look back at what did not get done, without judging.'],
+MJ.WEEK_STEPS = [['5 min','Open with music: play a frequency track or your favourite song. Listen closely, close your eyes and breathe deeply until it ends.'],
+  ['15 min','Check-in: how the week felt in body, mind and heart.'],['10 min','Look back at what did not get done, without judging.'],
   ['20 min','Set the agenda of next week below: each day, its tasks and times.'],['15 min','Align with the Moon and your cycle: place the C tasks in Spring and Summer days.']];
+MJ.WEEK_MOON = ['15 min','Align with the Moon: new starts in the waxing days, reviews and finishing in the waning days.'];
 MJ.HAB = ['Slept well','Water','Exercise','Sun','Ate well','Felt conscious'];
 MJ.RAT = ['Mental','Emotional','Physical'];
 
@@ -274,4 +329,3 @@ MJ.PROMPT_E = {Fire:'Where did I feel courage?',Earth:'What felt solid and real?
 MJ.ORDER = ['1A','1C','2A','1B','2C','2B','3A','3B','3C'];
 MJ.PRI = {1:'1 Urgent',2:'2 Important',3:'3 Desirable'};
 MJ.EN = {A:'A Quick',B:'B Long',C:'C Complex'};
-MJ.GOALS = ['Discipline','Company and clients','Focus','Personal'];

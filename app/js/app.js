@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.2.1 · 19 Dec 2026';
+const APP_VERSION = '1.3 · 19 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -22,7 +22,7 @@ const up = s => String(s).toUpperCase();
 
 /* ---------- state (this device only) ---------- */
 const KEY = 'miraj';
-let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null};
+let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null, mode: null, rday: 0};
 let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {}, dayplan = {}, joy = {};
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -32,10 +32,13 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy})); return true; }
   catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
 }
+if (!S.mode && (S.starts.length || P)) S.mode = 'cycle';
+const cyc = () => S.mode !== 'moon';
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- cycle (a quiet body reference) ---------- */
 function cday(d) {
+  if (!cyc()) return 0;
   const st = S.starts.filter(isDate).map(pd).sort((a, b) => a - b);
   if (!st.length) return 0;
   const n = dn(d); let base = st[0];
@@ -208,7 +211,9 @@ function skyLinks(t) {
 
 /* ---------- the crystal Moon and the serpent ---------- */
 function heroSvg(p, c, idp) {
-  const cx = 195, cy = 150, R = 82, n = S.len, f1 = v => v.toFixed(1);
+  const moonOnly = !cyc(), cx = 195, cy = 150, R = 82, n = moonOnly ? 30 : S.len, f1 = v => v.toFixed(1);
+  if (moonOnly) c = Math.min(30, Math.floor(p * 29.53) + 1);
+  const dcol = d => moonOnly ? '#CDBAF7' : scol(d);
   const ring = (k, r, off) => Array.from({length: k}, (_, i) => { const a = (i + off) / k * 2 * Math.PI; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
   const r1 = ring(8, R * .36, .25), r2 = ring(16, R * .7, 0), r3 = ring(32, R, .5);
   const pal = ['#FFFFFF','#F7EDFB','#E9DDFB','#DCE6FD','#FBE3F0','#E2F7F2','#D9DBF8','#FFFFFF','#EEE6FF','#E6F3FF'];
@@ -241,8 +246,8 @@ function heroSvg(p, c, idp) {
       segs.push(`<polygon points="${pts([Pq(Aa, wa, 1), Pq(Bb, wb, 1), Pq(Bb, wb, -1), Pq(Aa, wa, -1)])}" fill="${fill}" stroke="${fill}" stroke-width=".6"/><polygon points="${pts(scl)}" fill="#C9C2EE" opacity=".35"/><line x1="${f1(hA[0])}" y1="${f1(hA[1])}" x2="${f1(hB[0])}" y2="${f1(hB[1])}" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round"/>`);
     }
     serp = `<g filter="url(#mjSoft)" opacity=".92">${segs.reverse().join('')}</g>`;
-    for (let d = 1; d < today; d++) { const q = E(tDay(d)); dotsP += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.2" fill="${scol(d)}" stroke="#FFFFFF" stroke-width=".6"/>`; }
-    for (let d = today + 1; d <= n; d++) { const q = E(tDay(d)); dotsA += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.1" fill="${scol(d)}" fill-opacity=".8" stroke="#FFFFFF" stroke-width=".6"/>`; }
+    for (let d = 1; d < today; d++) { const q = E(tDay(d)); dotsP += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.2" fill="${dcol(d)}" stroke="#FFFFFF" stroke-width=".6"/>`; }
+    for (let d = today + 1; d <= n; d++) { const q = E(tDay(d)); dotsA += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.1" fill="${dcol(d)}" fill-opacity=".8" stroke="#FFFFFF" stroke-width=".6"/>`; }
     const s1x = cx, s1y = cy - OR - 12, r = 5;
     star = `<path class="mj-tw" d="M${s1x} ${s1y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3} ${-r * .7} ${r * .3} ${-r * .3} ${r * .7} ${-r * .3} ${-r * .7} ${-r * .7} ${-r * .3} ${r * .7} ${-r * .3}z" fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/>`;
     const H = E(tH), H2 = E(tH + .05), ang = Math.atan2(H2[1] - H[1], H2[0] - H[0]) * 180 / Math.PI;
@@ -256,7 +261,7 @@ function heroSvg(p, c, idp) {
       <circle cx="20" cy="-1.3" r=".45" fill="#2F3D7A"/><circle cx="20" cy="1.3" r=".45" fill="#2F3D7A"/><path d="M8 -2 l1 -1.6 1 1.6 -1 1.6z" fill="#FFFFFF"/></g>`;
   }
   const pct = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
-  const label = `The Moon as a crystal, ${pct}% lit` + (c ? `, circled by a glowing serpent that grows through your cycle; its head is on cycle day ${c} and it closes the circle on day ${n}` : '');
+  const label = `The Moon as a crystal, ${pct}% lit` + (c ? (moonOnly ? `, circled by a glowing serpent that grows through the lunar month; its head is on Moon day ${c}` : `, circled by a glowing serpent that grows through your cycle; its head is on cycle day ${c} and it closes the circle on day ${n}`) : '');
   return `<svg class="hero" viewBox="0 0 390 300" role="img" aria-label="${esc(label)}">
     <defs><clipPath id="${idp}Lit"><path d="${litPath(p, R, cx, cy)}"${flip(cx)}/></clipPath></defs>
     <circle cx="195" cy="150" r="128" fill="url(#mjGlow)" opacity="${N ? .55 : .9}"/>
@@ -278,6 +283,10 @@ function heroSvg(p, c, idp) {
 
 /* ---------- small building blocks ---------- */
 const MERKABA = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" class="mj-tw"><g fill="none" stroke="url(#mjHolo)" stroke-width="1.1" stroke-linejoin="round"><path d="M17 2 L30 25 L4 25 Z" fill="rgba(205,186,247,.18)"/><path d="M17 32 L4 9 L30 9 Z" fill="rgba(168,240,224,.14)"/></g><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".7"><path d="M17 2 L17 18 M4 25 L17 18 L30 25 M17 32 L17 16 M4 9 L17 16 L30 9"/></g><circle cx="17" cy="17" r="1.6" fill="#FFFFFF"/></svg>`;
+const SHIP = `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="shipB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E9DDFB"/><stop offset="1" stop-color="#9FB6FF"/></linearGradient><linearGradient id="shipF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3DC"/><stop offset=".5" stop-color="#F5B6E0"/><stop offset="1" stop-color="#9FB6FF" stop-opacity="0"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#mjGlow)" opacity=".9"/>
+  <g transform="rotate(38 24 24)"><path class="ship-fl" d="M20.6 31.5 Q24 44 27.4 31.5Z" fill="url(#shipF)"/><path d="M19.6 25 L13.6 32.6 L20.2 31Z M28.4 25 L34.4 32.6 L27.8 31Z" fill="#CDBAF7" stroke="#FFFFFF" stroke-width=".8" stroke-linejoin="round"/><path d="M24 4.5 C30.4 10.4 31.6 21.4 28.4 31.6 L19.6 31.6 C16.4 21.4 17.6 10.4 24 4.5Z" fill="url(#shipB)" stroke="#FFFFFF" stroke-width="1"/><path d="M24 4.5 C27 8 28.4 12 28.9 15.6 L19.1 15.6 C19.6 12 21 8 24 4.5Z" fill="#F5D6E7" opacity=".7"/><circle cx="24" cy="19.6" r="3.3" fill="#2F3D7A" stroke="#FFFFFF" stroke-width="1.1"/><circle cx="23" cy="18.6" r="1" fill="#FFFFFF"/></g>
+  <path class="mj-tw" d="M8 9 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFFFFF"/><path class="mj-tw" style="animation-delay:.9s" d="M40 34 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#FFF3DC"/><path class="mj-tw" style="animation-delay:1.7s" d="M41 8 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8z" fill="#A8F0E0"/></svg>`;
 const card = (inner, cls = '') => `<section class="glass card ${cls}"><div class="shine" aria-hidden="true"></div>${inner}</section>`;
 const lab = (t, tag = 'h2', extra = '') => `<${tag} class="ht lab"${extra}>${esc(t)}</${tag}>`;
 const divider = '<div class="div" aria-hidden="true"></div>';
@@ -289,7 +298,7 @@ function statusRow() {
 
 /* ---------- views ---------- */
 let now = new Date(), view = '';
-const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ng: 'Company and clients', ag: null, agDay: null};
+const ui = {wmode: 'cycle', sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null};
 
 function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
@@ -305,9 +314,9 @@ function renderToday() {
   // 28-day review ready
   if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve. Tap to open.</div></div></a>`;
   // Sunday: the day of action and organisation
-  if (now.getDay() === 0) {
+  if (isReview(now)) {
     const set = (weekly[ymd(now)] || {}).agDays || [];
-    h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">☉</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? `Next week’s agenda: ${set.length} of 7 days set. Tap to finish your weekly review.` : 'Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.'}</div></div></a>`;
+    h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? `Next week’s agenda: ${set.length} of 7 days set. Tap to finish your weekly review.` : 'Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.'}</div></div></a>`;
   }
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p><p class="ht lab2">${up(m.name)} · ${up(WD[now.getDay()])}</p>`, 'center');
@@ -382,14 +391,16 @@ function agEditor(d) {
     <p class="ht small">${edited ? `<button class="linkbtn" data-act="agReset">Go back to my usual routine</button>` : P && P.routine ? 'Changes apply to this day only.' : ''}${inCal ? ' Reminders already in your Calendar do not change.' : ''}</p>`;
 }
 
-function renderDay() {
-  const L = agenda(now), mm = mins(now), c = cday(now);
+function agendaCard(d, title) {
+  const L = agenda(d), k = ymd(d), mm = dn(d) === dn(now) ? mins(now) : -1;
   let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
-  const notes_ = dayNotes(now);
-  let h = statusRow() + pageHead('TODAY · THE WHOLE DAY', WD[now.getDay()] + '’s flow', notes_.join(' ') || null) + '<div class="cards">';
-  const k = ymd(now);
-  h += card(ui.ag && ui.ag.k === k ? agEditor(now) : `<div class="rowsb">${lab('AGENDA')}<button class="linkbtn" data-act="agEdit" data-d="${k}">${L.length ? 'Edit' : 'Add items'}</button></div>` + (L.length ? `<ul class="agenda">${L.map((x, i) => `<li class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><span class="ht tsm">${hm(x.t)}</span><span><span class="ht">${x.link ? `<a href="#${x.link}">${esc(x.x)}</a>` : esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</span></li>`).join('')}</ul>${Array.isArray(dayplan[k]) ? '<p class="ht small">Edited for today only. Your usual routine comes back tomorrow.</p>' : ''}`
+  return card(ui.ag && ui.ag.k === k ? agEditor(d) : `<div class="rowsb">${lab(title)}<button class="linkbtn" data-act="agEdit" data-d="${k}">${L.length ? 'Edit' : 'Add items'}</button></div>` + (L.length ? `<ul class="agenda">${L.map((x, i) => `<li class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><span class="ht tsm">${hm(x.t)}</span><span><span class="ht">${x.link ? `<a href="#${x.link}">${esc(x.x)}</a>` : esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</span></li>`).join('')}</ul>${Array.isArray(dayplan[k]) ? '<p class="ht small">Edited for this day only. Your usual routine comes back the next day.</p>' : ''}`
     : `<p class="ht p14">Nothing here yet. Tap Add items to plan your day.</p>`));
+}
+function renderDay() {
+  const c = cday(now), notes_ = dayNotes(now);
+  let h = statusRow() + pageHead('TODAY · THE WHOLE DAY', WD[now.getDay()] + '’s flow', notes_.join(' ') || null) + '<div class="cards">';
+  h += agendaCard(now, 'AGENDA');
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab('BODY · ' + up(s) + ' · DAY ' + c)}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p><p class="ht p14">${esc(o.focus)}</p>`); }
   const U = upcoming();
   if (U.length) h += card(`${lab('COMING UP')}<ul class="uplist">${U.map(([a, d]) => { const n = dn(d) - dn(now); return `<li><span class="ht">${esc(a)}</span><b class="ht">${fmt(d)} · ${n <= 0 ? 'today' : 'in ' + n + 'd'}</b></li>`; }).join('')}</ul>`);
@@ -400,7 +411,7 @@ function renderDay() {
 const axDay = () => mins(now) < 240 ? add(now, -1) : now;
 function renderAxis() {
   const d = axDay(), k = ymd(d), a = axis[k] || {}, m = mphase(d), pl = PLANETS[d.getDay()], c = cday(d), s = season(c), clar = a.clarity || 0;
-  let h = statusRow() + pageHead('AXIS · NIGHTLY CHECK-IN', 'Tonight’s Axis', 'Did today make me clearer, or more confused?') + '<div class="cards">';
+  let h = pageHead('AXIS · NIGHTLY CHECK-IN', 'Tonight’s Axis', 'Did today make me clearer, or more confused?') + '<div class="cards">';
   h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="Clarity ${n}, ${MJ.CLAR[n - 1]}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
     <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
   const pr = practices(d, m), done = a.prac || [];
@@ -408,20 +419,22 @@ function renderAxis() {
     ${pr.map((x, i) => `<button class="prac" data-act="prac" data-i="${i}" aria-pressed="${!!done[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2])}</span><span class="ht p13">${esc(x[3])}</span></span><span class="chk${done[i] ? ' on' : ''}" aria-hidden="true">${done[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
   h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
-  const sun = d.getDay() === 0;
-  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">☉</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? 'Today is the Day of the Sun: review your week and set the next one. Tap to open.' : 'Sunday is your day of action and organisation: habits, ratings, lessons and the agenda of the next week. Tap to open.'}</div></div></a>`;
+  const sun = isReview(d);
+  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? 'Today is your review day: look back at the week and set the next one. Tap to open.' : WD[+S.rday || 0] + ' is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week. Tap to open.'}</div></div></a>`;
   h += '</div>';
   $('#v-axis').innerHTML = h;
 }
 
-const sunday = d => add(d, -d.getDay());
+const sunday = d => add(d, -mod(d.getDay() - (+S.rday || 0), 7));
+const isReview = d => d.getDay() === (+S.rday || 0);
 function renderWeekly() {
   const wk = sunday(now), k = ymd(wk), w = weekly[k] || {}, hb = w.habits || {}, rt = w.rates || {};
   const rv = P && P.routine && (P.routine.items || []).find(it => it.link === 'weekly');
-  let h = statusRow() + pageHead('AXIS · WEEKLY REVIEW', 'Weekly Review', 'Sunday, Day of the Sun' + (rv ? ' · ' + rv.t + (rv.n === '1 hour' ? ' to ' + hm(toMin(rv.t) + 60) : '') : '')) + '<div class="cards">';
-  h += card(`${lab('YOUR HOUR')}${MJ.WEEK_STEPS.map(([m, l]) => `<div class="steprow"><span class="ht tsm">${m}</span><span class="ht p14">${esc(l)}</span></div>`).join('')}`, 'g8');
-  h += card(`${lab('HABITS · DAYS THIS WEEK')}<p class="ht small">Week of ${esc(fmt(wk, {day: 'numeric', month: 'long'}))}. Tap how many days you kept each one.</p>${MJ.HAB.map((x, i) => { const v = hb[x] ?? 0; return `<div class="habrow"><div class="habtop"><span class="ht habn">${esc(x)}</span><span class="ht habv">${v}<small> / 7</small></span></div><div class="habdots" role="group" aria-label="${esc(x)}: days this week">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="hdot${n <= v ? ' on' : ''}" data-act="habn" data-i="${i}" data-n="${n}" aria-pressed="${n === v}" aria-label="${esc(x)}: ${n} day${n === 1 ? '' : 's'}">${n}</button>`).join('')}</div></div>`; }).join('')}`);
+  let h = pageHead('AXIS · WEEKLY REVIEW', 'Weekly Review', WD[+S.rday || 0] + ', ' + PLANETS[+S.rday || 0].title + (rv && (+S.rday || 0) === 0 ? ' · ' + rv.t + (rv.n === '1 hour' ? ' to ' + hm(toMin(rv.t) + 60) : '') : '')) + '<div class="cards">';
+  const steps = cyc() ? MJ.WEEK_STEPS : MJ.WEEK_STEPS.slice(0, -1).concat([MJ.WEEK_MOON]);
+  h += card(`${lab('YOUR HOUR')}${steps.map(([m, l]) => `<div class="steprow"><span class="ht tsm">${m}</span><span class="ht p14">${esc(l)}</span></div>`).join('')}`, 'g8');
   h += card(`${lab('HOW I FELT · 1 TO 5')}${MJ.RAT.map(r => `<div class="ratrow"><span class="ht b14 rl">${r}</span><span class="rates">${[1, 2, 3, 4, 5].map(n => `<button class="rate${rt[r] === n ? ' on' : ''}" data-act="rate" data-r="${r}" data-n="${n}" aria-pressed="${rt[r] === n}" aria-label="${r} ${n} of 5">${n}</button>`).join('')}</span></div>`).join('')}`);
+  h += card(`${lab('HABITS · DAYS THIS WEEK')}<p class="ht small">Week of ${esc(fmt(wk, {day: 'numeric', month: 'long'}))}. Tap how many days you kept each one.</p>${MJ.HAB.map((x, i) => { const v = hb[x] ?? 0; return `<div class="habrow"><div class="habtop"><span class="ht habn">${esc(x)}</span><span class="ht habv">${v}<small> / 7</small></span></div><div class="habdots" role="group" aria-label="${esc(x)}: days this week">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="hdot${n <= v ? ' on' : ''}" data-act="habn" data-i="${i}" data-n="${n}" aria-pressed="${n === v}" aria-label="${esc(x)}: ${n} day${n === 1 ? '' : 's'}">${n}</button>`).join('')}</div></div>`; }).join('')}`);
   // the agenda of next week
   const days = [1, 2, 3, 4, 5, 6, 7].map(i => add(wk, i)), set = w.agDays || [];
   if (!ui.agDay || !days.some(d => ymd(d) === ui.agDay)) ui.agDay = ymd(days[0]);
@@ -444,29 +457,53 @@ function renderPlan() {
   const c = cday(now), s = season(c), m = mphase(now), wax = m.idx <= 3 ? 'a waxing Moon' : m.idx === 4 ? 'the Full Moon' : 'a waning Moon';
   const lead = s ? `${s} and ${wax}: ${SEA[s].plan}.` : `The order of your day, with ${wax}.`;
   const L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
-  let h = statusRow() + pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
+  let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
   h += `<div class="order" aria-label="Order of the day: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
-  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc(MJ.PRI[t.p] + ' · ' + MJ.EN[t.e].slice(2) + ' · ' + (t.goal || ''))}</span></span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button><button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">×</button></div>`; }).join('')
+  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span></span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button><button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
   if (L.length) h += `<p class="ht p13 note">${s ? `Bold tasks fit ${s} best. ` : ''}Category 3 waits until 1 and 2 are done. Tap a task to tick it off.${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
   h += card(`${lab('NEW TASK')}<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
     <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
-    <div class="ht ql">Goal</div><div class="g2">${MJ.GOALS.map(v => seg('ng', v, v)).join('')}</div>
+    <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <button class="btn" type="submit">Add task</button></form>`);
+  h += agendaCard(now, 'TODAY · THE WHOLE DAY');
   h += '</div>';
-  const keep = $('#tTitle') ? $('#tTitle').value : '';
+  const keep = $('#tTitle') ? $('#tTitle').value : '', keepG = $('#tGoal') ? $('#tGoal').value : '';
   $('#v-plan').innerHTML = h;
-  if (keep) $('#tTitle').value = keep;
+  if (keep) $('#tTitle').value = keep; if (keepG) $('#tGoal').value = keepG;
 }
 
+/* the Moon's links to the sky on one day: Moon × Sun … Saturn */
+function moonSky(d) {
+  const t = dn(d) === dn(now) ? now : noon(d), ml = norm(lonOf('Moon', t)), out = [];
+  for (const pl of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) {
+    const pl_ = norm(lonOf(pl, t)), diff = Math.abs(mod(ml - pl_ + 180, 360) - 180);
+    for (const asp of MJ.ASP) { const orb = Math.abs(diff - asp.a); if (orb <= 6) out.push({pl, asp, orb, sign: signOf(pl_)}); }
+  }
+  return out.sort((a, b) => a.orb - b.orb).slice(0, 3);
+}
 function renderMoon() {
   if (!ui.mv) ui.mv = new Date(now.getFullYear(), now.getMonth(), 1);
   if (!ui.sel) ui.sel = new Date(now);
   const mv = ui.mv, last = new Date(mv.getFullYear(), mv.getMonth() + 1, 0);
   ensureEv(add(mv, -1), add(last, 1));
-  let h = `<div class="monthnav"><button class="navb" data-act="mprev" aria-label="Previous month">‹</button><div class="center"><h1 class="ht ttl h1m">${esc(mv.toLocaleDateString('en-GB', {month: 'long'}))}</h1><div class="ht lab">${mv.getFullYear()}</div></div><button class="navb" data-act="mnext" aria-label="Next month">›</button></div>`;
+  const sd = ui.sel, today = dn(sd) === dn(now), smp = mphase(sd), ssg = msign(sd), sp = today ? A.MoonPhase(now) / 360 : smp.p;
+  const pct = Math.round((1 - Math.cos(2 * Math.PI * sp)) / 2 * 100), sky = moonSky(sd), sun = signOf(lonOf('Sun', today ? now : noon(sd)));
+  const msg = MJ.MSG[smp.idx][mod(dn(sd), MJ.MSG[smp.idx].length)];
+  let h = pageHead('MOON · ' + (today ? 'TODAY' : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))), smp.name + ' in ' + ssg, null) + '<div class="cards">';
+  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab2">${pct}% LIT · ${up(ELEM[ssg])} · SUN IN ${up(sun)}</div><div class="ht ttl h3">${esc(MJ.PH[smp.idx][0])}</div></div></div>
+    <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
+    ${lab('THE MOON IN ' + up(ssg), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
+    ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">Moon ${esc(x.asp.w)} ${esc(x.pl)} in ${esc(x.sign)}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
+    ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>`, 'center0');
+  // for those who follow their cycle with the Moon
+  const c = cday(sd);
+  if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab('YOUR BODY · ' + up(s) + ' · DAY ' + c)}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
+    <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
+  h += '</div>';
+  h += `<div class="monthnav"><button class="navb" data-act="mprev" aria-label="Previous month">‹</button><div class="center"><h1 class="ht ttl h1m">${esc(mv.toLocaleDateString('en-GB', {month: 'long'}))}</h1><div class="ht lab">${mv.getFullYear()}</div></div><button class="navb" data-act="mnext" aria-label="Next month">›</button></div>`;
   h += `<div class="cal${ui.mark ? ' marking' : ''}">` + [1, 2, 3, 4, 5, 6, 0].map((i, j) => `<div class="dow"><span>${'MTWTFSS'[j]}</span><span class="pgl" title="${PLANETS[i].key}">${PLANETS[i].g}</span></div>`).join('');
   for (let i = 0; i < mod(mv.getDay() - 1, 7); i++) h += '<div></div>';
   for (let i = 1; i <= last.getDate(); i++) {
@@ -478,17 +515,18 @@ function renderMoon() {
   const marks = [];
   for (let i = 1; i <= last.getDate(); i++) { const d = new Date(mv.getFullYear(), mv.getMonth(), i), a = season(cday(add(d, -1))), b = season(cday(d)); if (b && a !== b) marks.push(b + ' ' + fmt(d)); }
   for (const e of (P && P.events) || []) { if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a; if (a <= last && b >= mv) marks.push(e.title + ' ' + fmt(a) + '–' + fmt(b)); }
-  h += `<div class="legend">${['Winter', 'Spring', 'Summer', 'Autumn'].map(s => `<span><i style="background:${SEA[s].col}"></i>${s}</span>`).join('')}<span><i class="nd"></i>Moon note</span>${marks.length ? `<span class="ht full">This month: ${esc(marks.join(' · '))}</span>` : ''}</div>`;
-  // Moon note for the selected day
-  const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), c = cday(d), nt = notes[k] || {t: '', f: []};
+  h += `<div class="legend">${cyc() ? ['Winter', 'Spring', 'Summer', 'Autumn'].map(s => `<span><i style="background:${SEA[s].col}"></i>${s}</span>`).join('') : ''}<span><i class="nd"></i>Moon note</span>${marks.length ? `<span class="ht full">This month: ${esc(marks.join(' · '))}</span>` : ''}</div>`;
+  const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
   h += `<div class="cards">` + card(`<div class="row1">${miniMoon(mp.p, 40, {ring: true})}<div class="grow"><h2 class="ht lab">MOON NOTE · ${up(fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</h2><div class="ht ttl h3">${esc(mp.name)} in ${esc(sg)}</div></div></div>
     <p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
     <div class="ht ql">How did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${f}</button>`).join('')}</div>
     <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>
     <div class="ht small">Saved on this iPhone${c ? ' · Body: ' + season(c) + ', day ' + c : ''}. Notes feed Insight, so you can see what each Moon brings you.</div>`) + '</div>';
+  if (cyc()) {
   const st = S.starts.filter(isDate).sort(), lastStart = st.filter(x => x <= ymd(now)).pop() || st[0];
   h += `<div class="markrow"><button class="markbtn${ui.mark ? ' on' : ''}" data-act="mark" aria-pressed="${ui.mark}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>${ui.mark ? 'Cancel' : 'Mark Winter start'}</button>
     <span class="ht p125">${ui.mark ? 'Now tap the day your Winter (bleeding) began, on the calendar above. The whole month re-aligns.' : lastStart ? `Winter began ${esc(fmt(pd(lastStart)))} · ${S.len}-day cycle.` : 'Tap here, then the day your bleeding began.'}</span></div>`;
+  }
   $('#v-moon').innerHTML = h;
 }
 
@@ -556,7 +594,7 @@ function patterns(from, to) {
     <p class="ht p135">${bestP && worstP && bestP[0] !== worstP[0] ? `Schedule decisions for the ${PHN[bestP[0]]}. At the ${PHN[worstP[0]]}, plan less and listen more.` : 'Check in each night at the Axis. After a few weeks, your clearest phase shows here.'}</p>`);
   const barRow = (k, a, col) => `<div class="brow"><span class="ht b135">${k}</span><span class="track"><span class="${col ? '' : 'holo-bar'}" style="width:${avg(a) / 5 * 100}%${col ? `;background:linear-gradient(90deg,${col}AA,${col})` : ''}"></span></span><span class="ht jv r">${a.length ? avg(a).toFixed(1) : '–'}</span></div>`;
   h += card(`${lab('BY MOON ELEMENT')}${Object.entries(byE).map(([k, a]) => barRow(k, a)).join('')}`);
-  h += card(`${lab('BY CYCLE SEASON · REFERENCE')}${Object.entries(byS).map(([k, a]) => barRow(k, a, SEA[k].col)).join('')}`);
+  if (cyc()) h += card(`${lab('BY CYCLE SEASON · REFERENCE')}${Object.entries(byS).map(([k, a]) => barRow(k, a, SEA[k].col)).join('')}`);
   const W = Object.entries(weekly).filter(([k, w]) => isDate(k) && w && w.habits && Object.keys(w.habits).length && (!from || k >= ymd(add(pd(from), -6))) && (!to || k <= to)).sort((a, b) => b[0] < a[0] ? -1 : 1).slice(0, 4), Lc = 2 * Math.PI * 26;
   h += card(`${lab('HABITS · LAST 4 WEEKS · DAYS OF 7')}<div class="rings">${MJ.HAB.map(x => { const v = W.length ? avg(W.map(w => +((w[1].habits || {})[x] || 0))) : 0; return `<div><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="url(#mjRingG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(v / 7 * Lc).toFixed(1)} ${Lc.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" class="svgt2">${W.length ? v.toFixed(1) : '–'}</text></svg><span class="ht small">${esc(x === 'Felt conscious' ? 'Conscious' : x)}</span></div>`; }).join('')}</div>`);
   const G = [['New Moon', [0], .02], ['Waxing', [1, 2, 3], .3], ['Full Moon', [4], .5], ['Waning', [5, 6, 7], .8]], cnt = G.map(() => ({})), nN = G.map(() => 0);
@@ -576,7 +614,7 @@ function renderInsight() {
   let h;
   if (day > 28) {
     const r = insReport();
-    h = statusRow() + pageHead('INSIGHT · YOUR 28 DAYS', 'Your 28 days', fmt(st, {day: 'numeric', month: 'long'}) + ' to ' + fmt(end, {day: 'numeric', month: 'long'}) + '. What happened, and where to grow next.') + '<div class="cards">';
+    h = pageHead('INSIGHT · YOUR 28 DAYS', 'Your 28 days', fmt(st, {day: 'numeric', month: 'long'}) + ' to ' + fmt(end, {day: 'numeric', month: 'long'}) + '. What happened, and where to grow next.') + '<div class="cards">';
     const stat = (n, l) => `<div class="stat"><b class="ht">${n}</b><span class="ht small">${l}</span></div>`;
     h += card(`${lab('WHAT HAPPENED')}<div class="stats">${stat(r.nights + '/28', 'Axis check-ins')}${stat(r.clarity ? r.clarity.toFixed(1) : '–', 'average clarity')}${stat(r.done, 'tasks done')}${stat(r.prac, 'practices done')}${stat(r.play, 'moments of play')}${stat(r.rewards, 'rewards taken')}${stat(r.reviews, 'weekly reviews')}${stat(r.nNotes, 'Moon notes')}${stat(r.planned, 'days you planned')}</div>
       ${r.bestP ? `<p class="ht p135">Clearest at the ${esc(PHN[r.bestP[0]])}${r.feel.length ? `. Most felt: ${esc(r.feel.join(', '))}` : ''}.</p>` : r.feel.length ? `<p class="ht p135">Most felt: ${esc(r.feel.join(', '))}.</p>` : ''}`);
@@ -589,7 +627,7 @@ function renderInsight() {
   const pick = (L, o) => L[mod(dn(now) * 3 + o, L.length)];
   const items = [['MEDITATE · 1–3 MIN', '☽', pick(MJ.PLAY.meditate, 0)], ['NOTICE · SELF-AWARENESS', '✧', pick(MJ.PLAY.notice, 1)], ['JOY · APPRECIATION', '♀', pick(MJ.PLAY.joy, 2)]];
   const n = joyCount(now), rw = MJ.REWARDS[mod(dn(now) * 7 + 2, MJ.REWARDS.length)];
-  h = statusRow() + pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', 'Small games of presence, joy and appreciation. Day ' + day + ' of 28.') + '<div class="cards">';
+  h = pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', 'Small games of presence, joy and appreciation. Day ' + day + ' of 28.') + '<div class="cards">';
   h += card(`${lab('TODAY’S PLAY')}<p class="ht small">Three small invitations. Tap when you have played.</p>
     ${items.map((x, i) => `<button class="prac" data-act="play" data-i="${i}" aria-pressed="${!!pd_[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2][0])}</span><span class="ht p13">${esc(x[2][1])}</span></span><span class="chk${pd_[i] ? ' on' : ''}" aria-hidden="true">${pd_[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
   h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${Math.min(n, 3)} of 3 done">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
@@ -617,15 +655,20 @@ function renderSettings() {
   h += card(`${lab('YOUR DATA')}<p class="ht p14">On this iPhone: ${nT} task${nT === 1 ? '' : 's'}, ${nA} night${nA === 1 ? '' : 's'}, ${nW} week${nW === 1 ? '' : 's'}, ${nN} Moon note${nN === 1 ? '' : 's'}. ${meta.lastBackup ? 'Last backup: ' + esc(fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'})) + '.' : 'No backup saved yet.'}</p>
     <p class="ht p13">Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>`);
-  h += card(`${lab('YOUR CYCLE · REFERENCE')}<div class="g2"><div><label for="cLen" class="ht ql">Cycle length (days)</label><input id="cLen" class="field" type="number" inputmode="numeric" min="21" max="40" value="${S.len}" data-ch="len"></div><div><label for="cBleed" class="ht ql">Bleeding days</label><input id="cBleed" class="field" type="number" inputmode="numeric" min="2" max="9" value="${S.bleed}" data-ch="bleed"></div></div>
+  h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', 'Moon calendar')}${seg('mode', 'cycle', cyc() ? 'cycle' : '', 'Moon and my cycle')}</div>
+    <p class="ht p13">${cyc() ? 'MiRaj follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.' : 'MiRaj follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.'}</p>`);
+  const rd = +S.rday || 0;
+  h += card(`${lab('WEEKLY REVIEW DAY')}<div class="g7">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button class="seg${rd === i ? ' on' : ''}" data-act="rday" data-v="${i}" aria-pressed="${rd === i}" aria-label="${WD[i]}">${WD[i].slice(0, 3)}</button>`).join('')}</div>
+    <p class="ht p13">The day you review your week and set the agenda of the next. Sunday is suggested: the Day of the Sun, for action and organisation.</p>`);
+  if (cyc()) h += card(`${lab('YOUR CYCLE · REFERENCE')}<div class="g2"><div><label for="cLen" class="ht ql">Cycle length (days)</label><input id="cLen" class="field" type="number" inputmode="numeric" min="21" max="40" value="${S.len}" data-ch="len"></div><div><label for="cBleed" class="ht ql">Bleeding days</label><input id="cBleed" class="field" type="number" inputmode="numeric" min="2" max="9" value="${S.bleed}" data-ch="bleed"></div></div>
     <div class="ht ql">Winter starts you marked</div>${S.starts.length ? `<div class="chips">${S.starts.slice().sort().reverse().map(x => `<span class="chip">${esc(fmt(pd(x), {day: 'numeric', month: 'short', year: 'numeric'}))}<button class="x" data-act="unstart" data-d="${x}" aria-label="Remove ${esc(fmt(pd(x), {day: 'numeric', month: 'long'}))}">×</button></span>`).join('')}</div>` : '<p class="ht p13">None yet.</p>'}
     <p class="ht p13">Add a new one on the Moon tab: Mark Winter start, then tap the day.</p>`);
   const ro = remOpts(), rr = remRange(), nRem = buildReminders(rr.from, REM_DAYS).length, titles = routineTitles();
   const tog = (k, l) => `<button class="chip${ro[k] ? ' on' : ''}" data-act="remopt" data-k="${k}" aria-pressed="${!!ro[k]}">${l}</button>`;
   h += card(`${lab('NOTIFICATIONS')}<p class="ht p14">MiRaj puts your reminders into the iPhone Calendar, so they ring on time, even offline. Nothing leaves your phone.</p>
-    <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('moon', 'Moon phases')}${tog('seasons', 'Body seasons')}${tog('dates', 'Fixed dates')}</div>
+    <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('moon', 'Moon phases')}${cyc() ? tog('seasons', 'Body seasons') : ''}${tog('dates', 'Fixed dates')}</div>
     ${ro.routine && titles.length ? `<details class="remd"><summary class="ht ql">Choose routine items (${titles.length - titles.filter(t => ro.skip.includes(t)).length} of ${titles.length})</summary><div class="chips">${titles.map(t => `<button class="chip${ro.skip.includes(t) ? '' : ' on'}" data-act="remskip" data-t="${esc(t)}" aria-pressed="${!ro.skip.includes(t)}">${esc(t)}</button>`).join('')}</div></details>` : ''}
-    <p class="ht p13">Routine items ring at their time. Moon phases, body seasons and fixed dates ring at 08:00 on the day; fixed dates also one week before.</p>
+    <p class="ht p13">Routine items ring at their time. Moon phases${cyc() ? ', body seasons' : ''} and fixed dates ring at 08:00 on the day; fixed dates also one week before.</p>
     <button class="btn" data-act="rem">Add ${esc(fmt(rr.from))} to ${esc(fmt(rr.to))} to Calendar</button>
     <span class="ht small saved" id="remMsg" role="status">About ${nRem} reminders.</span>
     <p class="ht p13">Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MiRaj in the Calendar app and choose it, so you can hide or delete all MiRaj reminders at once.</p>
@@ -672,6 +715,7 @@ function useProfile(j) {
   if (Array.isArray(j.events)) p.events = j.events.filter(e => e && isDate(e.from) && typeof e.title === 'string');
   if (j.birth && typeof j.birth === 'object') p.birth = j.birth;
   P = p;
+  if (!S.mode) S.mode = j.cycle ? 'cycle' : 'moon';
   if (j.cycle && Array.isArray(j.cycle.starts)) {
     const fresh = !S.starts.length;
     S.starts = [...new Set([...S.starts, ...j.cycle.starts.filter(isDate)])].sort();
@@ -684,6 +728,7 @@ function useBackup(j) {
   S.starts = [...new Set([...S.starts, ...(Array.isArray(s.starts) ? s.starts.filter(isDate) : [])])].sort();
   if (+s.len >= 21 && +s.len <= 40) S.len = +s.len; if (+s.bleed >= 2 && +s.bleed <= 9) S.bleed = +s.bleed;
   if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look; if (s.rem && typeof s.rem === 'object') S.rem = s.rem;
+  if (s.mode === 'moon' || s.mode === 'cycle') S.mode = s.mode; if (+s.rday >= 0 && +s.rday <= 6) S.rday = +s.rday;
   for (const [k, v] of Object.entries(obj(j.tasks))) if (v && typeof v.title === 'string') tasks[k] = v;
   for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
   for (const [k, v] of Object.entries(obj(j.weekly))) if (isDate(k) && v) weekly[k] = v;
@@ -793,7 +838,7 @@ $('#file').onchange = async e => {
   if (j.kind === 'profile') { useProfile(j); toast('Your profile is loaded' + (P.name ? ', ' + P.name : '') + '.'); }
   else if (j.S || j.settings || j.tasks || j.axis) { useBackup(j); toast('Backup restored.'); }
   else { toast('That file is not a MiRaj file.'); return; }
-  if (S.starts.length || P) $('#welcome').hidden = true;
+  if (S.starts.length || P || S.mode) $('#welcome').hidden = true;
   all();
 };
 
@@ -829,7 +874,7 @@ const ACT = {
   hab: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i]; w.habits = w.habits || {}; w.habits[x] = Math.max(0, Math.min(7, (w.habits[x] || 0) + +b.dataset.x)); save(); renderWeekly(); },
   rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
   wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },
-  np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); }, ng: b => { ui.ng = b.dataset.v; renderPlan(); },
+  np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); },
   task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done && joyCount(new Date()) === 3) toast('Three things done today: a reward is waiting in Insight.'); } },
   del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast('Task deleted.', 'Undo', () => { tasks[id] = t; save(); renderPlan(); }); },
   clearDone: () => { const gone = Object.entries(tasks).filter(([, t]) => t.done); for (const [id] of gone) delete tasks[id]; save(); renderPlan(); toast(gone.length + ' done task' + (gone.length === 1 ? '' : 's') + ' cleared.', 'Undo', () => { for (const [id, t] of gone) tasks[id] = t; save(); renderPlan(); }); },
@@ -847,6 +892,9 @@ const ACT = {
   },
   mark: () => { ui.mark = !ui.mark; renderMoon(); },
   feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },
+  mode: b => { S.mode = b.dataset.v; if (S.mode === 'cycle' && !S.starts.length) { save(); location.hash = 'moon'; ui.mark = true; all(); toast('Tap the day your last period began.'); return; } save(); all(); },
+  rday: b => { S.rday = +b.dataset.v; ui.agDay = null; save(); renderSettings(); },
+  wmode: b => { ui.wmode = b.dataset.v; document.querySelectorAll('[data-act=wmode]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#wCycle').hidden = ui.wmode !== 'cycle'; },
   look: b => { S.look = b.dataset.v; save(); applyLook(); render(); },
   hemi: b => { S.hemi = b.dataset.v; save(); render(); },
   pick: () => $('#file').click(),
@@ -863,9 +911,10 @@ const ACT = {
       () => flash('#geoMsg', 'Location was not shared. You can allow it in iPhone Settings.'), {timeout: 15000, maximumAge: 36e5});
   },
   begin: () => {
+    if (ui.wmode === 'moon') { S.mode = 'moon'; save(); $('#welcome').hidden = true; all(); return; }
     const v = $('#wStart').value, l = +$('#wLen').value, b = +$('#wBleed').value;
     if (!isDate(v)) { $('#wStart').focus(); return; }
-    S.starts = [...new Set([...S.starts, v])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = b >= 2 && b <= 9 ? b : 5;
+    S.mode = 'cycle'; S.starts = [...new Set([...S.starts, v])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = b >= 2 && b <= 9 ? b : 5;
     save(); $('#welcome').hidden = true; all();
   }
 };
@@ -885,8 +934,8 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   if (e.target.id !== 'tForm') return; e.preventDefault();
   const title = $('#tTitle').value.trim(); if (!title) { $('#tTitle').focus(); return; }
-  tasks['t' + Date.now().toString(36)] = {title, p: ui.np, e: ui.ne, goal: ui.ng, done: false, created: new Date().toISOString()};
-  save(); $('#tTitle').value = ''; renderPlan(); toast('Task added.');
+  tasks['t' + Date.now().toString(36)] = {title, p: ui.np, e: ui.ne, goal: $('#tGoal').value.trim(), done: false, created: new Date().toISOString()};
+  save(); $('#tTitle').value = ''; $('#tGoal').value = ''; renderPlan(); toast('Task added.');
 });
 window.addEventListener('hashchange', route);
 
@@ -913,7 +962,7 @@ function welcome() {
 }
 
 now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
-if (!S.starts.length && !P) welcome();
+if (!S.starts.length && !P && S.mode !== 'moon') welcome();
 
 /* ---------- offline and updates ---------- */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
