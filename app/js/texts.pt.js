@@ -554,7 +554,7 @@ MJ.UI = {
 "HABITS · LAST 4 WEEKS · DAYS OF 7": "HÁBITOS · ÚLTIMAS 4 SEMANAS · DIAS DE 7",
 "HOW I FELT · 1 TO 5": "COMO ME SENTI · 1 A 5",
 "HOW YOU USE MIRAJ": "COMO VOCÊ USA O MIRAJ",
-"What did I feel?": "O que eu senti?",
+"What else did I feel?": "O que mais eu senti?",
 "TRY TODAY": "EXPERIMENTE HOJE",
 "How do you like to reconnect?": "Como você gosta de se reconectar?",
 "How do you want to use MiRaj?": "Como você quer usar o MiRaj?",

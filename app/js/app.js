@@ -554,7 +554,7 @@ function renderMoon() {
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
   // the Moon note: the question and the answers only
   h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
-    <div class="ht ql">What did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
+    <div class="ht ql">What else did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
     <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>`);
 
   h += '</div>';
