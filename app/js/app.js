@@ -983,10 +983,33 @@ setInterval(tick, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
 /* ---------- first run ---------- */
+function starHero() {
+  const c = 130, R = 74, pt = a => [c + R * Math.sin(a), c - R * Math.cos(a)];
+  const P6 = [0, 1, 2, 3, 4, 5].map(i => pt(i * Math.PI / 3)), f = p => p.map(n => n.toFixed(1)).join(' ');
+  const up = [P6[0], P6[2], P6[4]], dn = [P6[3], P6[5], P6[1]];
+  let rays = '';
+  for (let i = 0; i < 36; i++) {
+    const a = i * Math.PI / 18, long = i % 3 === 0, r1 = 88, r2 = long ? 128 : 108;
+    rays += `<line x1="${(c + r1 * Math.sin(a)).toFixed(1)}" y1="${(c - r1 * Math.cos(a)).toFixed(1)}" x2="${(c + r2 * Math.sin(a)).toFixed(1)}" y2="${(c - r2 * Math.cos(a)).toFixed(1)}" stroke-width="${long ? 1.4 : .8}" opacity="${long ? .95 : .6}"/>`;
+  }
+  const spark = (x, y, s, cl, d) => `<path class="mj-tw" style="animation-delay:${d}s" d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z" fill="${cl}"/>`;
+  const facets = [0, 1, 2, 3, 4, 5].map(i => `M${c} ${c} L${f(P6[i])}`).join(' ');
+  return `<svg class="wStar" viewBox="0 0 260 260" width="230" height="230" role="img" aria-label="Radiant six-pointed star">
+<defs><radialGradient id="wsGlow"><stop offset="0" stop-color="#FFFDF6" stop-opacity=".95"/><stop offset=".35" stop-color="#F4E9FF" stop-opacity=".55"/><stop offset="1" stop-color="#CDBAF7" stop-opacity="0"/></radialGradient>
+<linearGradient id="wsHolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8E7"/><stop offset=".35" stop-color="#E9DDFB"/><stop offset=".65" stop-color="#D6F4EE"/><stop offset="1" stop-color="#FBE3F0"/></linearGradient>
+<linearGradient id="wsEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A2EE"/><stop offset=".5" stop-color="#8FD9CC"/><stop offset="1" stop-color="#E7A9CF"/></linearGradient></defs>
+<circle cx="${c}" cy="${c}" r="120" fill="url(#wsGlow)"/>
+<g class="wsRays" stroke="url(#wsEdge)" stroke-linecap="round">${rays}</g>
+<g stroke="url(#wsEdge)" stroke-width="1.8" stroke-linejoin="round"><path d="M${f(up[0])} L${f(up[1])} L${f(up[2])}Z" fill="url(#wsHolo)"/><path d="M${f(dn[0])} L${f(dn[1])} L${f(dn[2])}Z" fill="url(#wsHolo)" fill-opacity=".85"/></g>
+<path d="${facets}" stroke="#fff" stroke-width=".8" opacity=".85"/>
+<circle cx="${c}" cy="${c}" r="9" fill="#fff" opacity=".9"/><circle class="mj-tw" cx="${c}" cy="${c}" r="4" fill="#fff"/>
+${spark(38, 52, 9, '#fff', 0)}${spark(222, 70, 6, '#F6C9E2', .8)}${spark(214, 206, 8, '#fff', 1.5)}${spark(46, 212, 5, '#A8F0E0', 2.1)}
+</svg>`;
+}
 function welcome() {
   const w = $('#welcome'); w.hidden = false;
   $('#wAbout').innerHTML = aboutForm('w');
-  $('#wMoon').innerHTML = heroSvg(A.MoonPhase(now) / 360, 0, 'wel');
+  $('#wMoon').innerHTML = starHero();
   $('#wStart').value = ymd(now); $('#wStart').max = ymd(now);
 }
 

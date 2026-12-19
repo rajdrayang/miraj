@@ -293,6 +293,12 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
 #welcome .wWords{font-family:Jost,sans-serif;font-weight:300;font-size:13px;letter-spacing:.12em;margin:0}
 #welcome .wIntro .p14{margin:0;max-width:330px}
 #welcome .wWel{margin-top:8px}
+#wMoon{display:flex;justify-content:center;padding-top:8px}
+.wStar{filter:drop-shadow(0 0 10px rgba(150,120,225,.55)) drop-shadow(0 0 26px rgba(255,255,255,.9))}
+.wsRays{transform-origin:130px 130px;animation:wsSpin 90s linear infinite,mjRay 4s ease-in-out infinite}
+@keyframes wsSpin{to{transform:rotate(360deg)}}
+html.night .wStar{filter:drop-shadow(0 0 24px rgba(255,248,231,.7))}
+@media (prefers-reduced-motion:reduce){.wsRays{animation:none}}
 .agedit{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
 .agrow{display:flex;gap:6px;align-items:center}
 .agt{flex:none;width:92px;padding:8px 6px;font-family:Jost,sans-serif;text-align:center}
@@ -384,9 +390,9 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
     <div class="wIntro">
       <h1 class="ht ttl">MiRaj</h1>
       <p class="ht lab">MI · RA · GE</p>
-      <p class="ht wWords">Mirror · Radiance · Genesis</p>
-      <p class="ht lead">Where light meets reflection, creation remembers itself.</p>
-      <p class="ht p14">All in this planet reflects tools for us to tune ourselves into the highest frequencies and experiences.</p>
+      <p class="ht wWords">Mirror - Radiance - Genesis</p>
+      <p class="ht lead">Where light meets reflection,<br>creation remembers itself.</p>
+      <p class="ht p14">All in this planet reflects tools for us to tune<br>into the highest frequencies and experiences,<br>our true nature.</p>
       <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p>
       <p class="ht lab wWel">Welcome to MiRaj</p>
     </div>
