@@ -1027,11 +1027,11 @@ function starHero() {
   return `<svg class="wStar" viewBox="0 0 260 260" width="230" height="230" role="img" aria-label="Radiant Merkaba star">
 <defs><radialGradient id="wsGlow"><stop offset="0" stop-color="${K}" stop-opacity=".9"/><stop offset=".45" stop-color="${K}" stop-opacity=".25"/><stop offset="1" stop-color="${K}" stop-opacity="0"/></radialGradient>
 <radialGradient id="wsFl"><stop offset="0" stop-color="${K}"/><stop offset="1" stop-color="${K}" stop-opacity="0"/></radialGradient></defs>
-<circle cx="${c}" cy="${c}" r="118" fill="url(#wsGlow)"/>
+<circle class="wsHalo" cx="${c}" cy="${c}" r="118" fill="url(#wsGlow)"/>
 <g class="wsRays">${flare(126, 2.2, 0)}${flare(126, 2.2, 90)}${flare(92, 1.4, 45)}${flare(92, 1.4, 135)}</g>
-<g>${faces}</g>
+<g class="wsBody"><g>${faces}</g>
 <g fill="none" stroke="${K}" stroke-linejoin="round"><path d="${outline}Z" stroke-width="1.7"/><path d="${edges}" stroke-width=".9"/><path d="${inner}" stroke-width=".5" opacity=".8"/></g>
-<circle cx="${c}" cy="${c}" r="5" fill="#fff"/><circle class="mj-tw" cx="${c}" cy="${c}" r="12" fill="url(#wsFl)"/>
+</g><circle class="wsCore" cx="${c}" cy="${c}" r="5" fill="#fff"/><circle class="mj-tw" cx="${c}" cy="${c}" r="12" fill="url(#wsFl)"/>
 ${spark(56, 58, 8, 0)}${spark(206, 74, 5, .9)}${spark(204, 200, 7, 1.6)}${spark(58, 206, 4.5, 2.3)}
 </svg>`;
 }
@@ -1041,6 +1041,7 @@ const wChip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : 
 function wRender() {
   const L = wSteps(), st = L[Math.min(W.step, L.length - 1)], m = me(), n = L.length - 1, i = Math.min(W.step, n);
   $('#wMoon').innerHTML = st === 'intro' ? starHero() : '';
+  if (st === 'intro') skyStart();
   document.querySelector('#welcome .wLang').hidden = st !== 'intro';
   if (st === 'intro') {
     $('#wStep').innerHTML = `<div class="wIntro"><h1 class="ht ttl">MiRaj</h1><p class="ht lab">MI · RA · GE</p><p class="ht wWords">Mirror - Radiance - Genesis</p>
@@ -1081,6 +1082,78 @@ function wGo(d) {
   if (d > 0 && W.step > 0 && !wOk()) return;
   W.step = Math.max(0, Math.min(wSteps().length - 1, W.step + d)); wRender(); $('#welcome').scrollTo(0, 0);
   const f = document.querySelector('#wStep input'); if (f && !f.value && W.step) f.focus({preventScroll: true});
+}
+/* ---------- the living sky behind the first page: 1 stars, 2 orbits, 3 nebula ---------- */
+const SKY_KIND = +(new URLSearchParams(location.search).get('sky') || 2);
+let skyRun = null;
+function skyStart() {
+  if (!SKY_KIND || skyRun || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#wSky'); if (!cv) return;
+  const g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  let W = 0, H = 0;
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const star = N ? [255, 255, 255] : [120, 100, 210];
+  const stars = Array.from({length: SKY_KIND === 1 ? 170 : 90}, () => ({x: rnd(0, 1), y: rnd(0, 1), r: Math.random() < .08 ? rnd(1.3, 2) : rnd(.4, 1.2), ph: rnd(0, 6.3), sp: rnd(.6, 2), z: rnd(.2, 1)}));
+  const dust = Array.from({length: 46}, () => ({x: rnd(0, 1), y: rnd(0, 1), r: rnd(.8, 2.2), v: rnd(.006, .02), ph: rnd(0, 6.3), c: ['#FFF3DC', '#CDBAF7', '#A8F0E0', '#F5D6E7'][Math.floor(rnd(0, 4))]}));
+  const planets = [[.30, .03, 4.6, '#A8F0E0', 0], [.43, -.02, 6.4, '#F5D6E7', 2], [.57, .014, 8.2, '#CDBAF7', 4], [.74, -.01, 5.2, '#FFE7B8', 1]];
+  let shoot = null, nextShoot = 1.5, t0 = performance.now(), last = t0;
+  const dot = (x, y, r, col, a, glow) => { g.globalAlpha = a; if (glow) { const gr = g.createRadialGradient(x, y, 0, x, y, r * glow); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * glow, 0, 7); g.fill(); } g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function frame(now) {
+    if ($('#welcome').hidden || !$('#wSky')) { skyRun = null; return; }
+    const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
+    g.clearRect(0, 0, W, H);
+    const box = $('#wMoon').getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    if (SKY_KIND === 3) {
+      g.globalCompositeOperation = N ? 'lighter' : 'source-over';
+      [[.3, .25, '#CDBAF7', 0], [.7, .35, '#A8F0E0', 2], [.5, .7, '#F5D6E7', 4], [.2, .85, '#9FB6FF', 1]].forEach(([x, y, c, o], i) => {
+        const X = (x + .12 * Math.sin(t * .11 + o)) * W, Y = (y + .08 * Math.cos(t * .09 + o * 1.3)) * H, R = (.55 + .1 * Math.sin(t * .2 + i)) * Math.max(W, H) * .55;
+        const gr = g.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, c + (N ? '40' : '66')); gr.addColorStop(1, c + '00');
+        g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      });
+      g.globalCompositeOperation = 'source-over';
+    }
+    for (const s of stars) {
+      if (SKY_KIND === 1) { s.y += dt * .006 * s.z; if (s.y > 1) { s.y = 0; s.x = Math.random(); } }
+      const a = (.35 + .65 * (.5 + .5 * Math.sin(t * s.sp + s.ph))) * (SKY_KIND === 1 ? .6 + .4 * s.z : .7);
+      dot(s.x * W, s.y * H, s.r, rgba(star, 1), a, s.r > 1.2 ? 4 : 0);
+      if (s.r > 1.6) { g.strokeStyle = rgba(star, a * .6); g.lineWidth = .6; g.beginPath(); g.moveTo(s.x * W - 6, s.y * H); g.lineTo(s.x * W + 6, s.y * H); g.moveTo(s.x * W, s.y * H - 6); g.lineTo(s.x * W, s.y * H + 6); g.stroke(); }
+    }
+    if (SKY_KIND === 1) {
+      nextShoot -= dt;
+      if (!shoot && nextShoot <= 0) { shoot = {x: rnd(.2, 1.1) * W, y: rnd(-.05, .35) * H, l: 0}; nextShoot = rnd(2.5, 5); }
+      if (shoot) {
+        shoot.l += dt; const p = shoot.l / .9, x = shoot.x - p * W * .55, y = shoot.y + p * W * .3;
+        const gr = g.createLinearGradient(x, y, x + 90, y - 50); gr.addColorStop(0, rgba(star, .95 * (1 - p))); gr.addColorStop(1, rgba(star, 0));
+        g.strokeStyle = gr; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 90, y - 50); g.stroke();
+        dot(x, y, 1.6, rgba(star, 1), 1 - p, 5);
+        if (p >= 1) shoot = null;
+      }
+    }
+    if (SKY_KIND === 2) {
+      const base = Math.min(W, 430);
+      for (const [rr, sp, pr, col, o] of planets) {
+        const rx = base * rr, ry = rx * .32, tilt = -.18;
+        g.save(); g.translate(cx, cy); g.rotate(tilt);
+        g.strokeStyle = N ? 'rgba(205,186,247,.5)' : 'rgba(120,100,210,.4)'; g.lineWidth = 1; g.setLineDash([1.5, 4]);
+        g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke(); g.setLineDash([]);
+        const a = o + t * sp * 6.283 * 1.2, x = rx * Math.cos(a), y = ry * Math.sin(a);
+        if (!N) dot(x, y, pr + 1.2, 'rgba(120,100,210,.35)', 1, 0);
+        dot(x, y, pr, col, 1, 3.4);
+        dot(x - pr * .3, y - pr * .3, pr * .35, '#FFFFFF', .9, 0);
+        g.restore();
+      }
+    }
+    if (SKY_KIND === 3) for (const d of dust) {
+      d.y -= dt * d.v; if (d.y < -.02) { d.y = 1.02; d.x = Math.random(); }
+      const a = .25 + .55 * (.5 + .5 * Math.sin(t * 1.4 + d.ph));
+      dot((d.x + .01 * Math.sin(t * .6 + d.ph)) * W, d.y * H, d.r, d.c, a, 3);
+    }
+    skyRun = requestAnimationFrame(frame);
+  }
+  skyRun = requestAnimationFrame(frame);
 }
 function welcome() {
   const w = $('#welcome'); w.hidden = false;
