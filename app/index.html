@@ -317,6 +317,15 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
 .skyrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.skyrow .sg{width:26px;text-align:center;font-size:20px}
 .fa{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.fa .tl{margin:4px 0 0;padding-left:16px;font-size:13.5px}
 .fa .av li::marker{color:#E58BD0}
+.ufo{animation:hover 3s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.ufo-l{animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.ufo-beam{animation:beam 2.4s ease-in-out infinite}
+@keyframes beam{0%,100%{opacity:.45}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.ufo,.ufo-l,.ufo-beam{animation:none}}
+.hello{margin-bottom:2px}
+#wAbout{margin:4px 0 6px}
 </style>
 </head>
 <body data-view="today">
@@ -357,9 +366,9 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
 
 <nav class="glass" aria-label="Sections">
   <a href="#today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><circle cx="14" cy="15.46" r="4"/><circle cx="10" cy="15.46" r="4"/><circle cx="8" cy="12" r="4"/><circle cx="10" cy="8.54" r="4"/><circle cx="14" cy="8.54" r="4"/></svg><span>TODAY</span></a>
-  <a href="#axis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/><path d="M12 2.5v19"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>AXIS</span></a>
-  <a href="#moon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span>MOON</span></a>
   <a href="#plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><g transform="translate(2 5.8) scale(.952)"><rect x="0" y="0" width="21" height="13" opacity=".5"/><path d="M13 0v13M13 8h8M16 8v5M13 10h3M15 8v2" opacity=".5"/><path d="M0 13A13 13 0 0 1 13 0A8 8 0 0 1 21 8A5 5 0 0 1 16 13A3 3 0 0 1 13 10A2 2 0 0 1 15 8A1 1 0 0 1 16 9"/></g></svg><span>PLAN</span></a>
+  <a href="#moon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span>MOON</span></a>
+  <a href="#axis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/><path d="M12 2.5v19"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>AXIS</span></a>
   <a href="#insight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 18L21 16.5" stroke-dasharray="1.5 1.8" opacity=".45"/><path d="M12 2.5L3 18l11 3.5 7-5z"/><path d="M12 2.5l2 19"/></svg><span>INSIGHT</span></a>
 </nav>
 
@@ -378,6 +387,7 @@ html.night #welcome{background:radial-gradient(120% 60% at 50% 10%,#2F3D7A 0%,#1
       <div class="ht ql">How do you want to use MiRaj?</div>
       <div class="g2"><button class="seg" data-act="wmode" data-v="moon" aria-pressed="false">Moon calendar</button><button class="seg on" data-act="wmode" data-v="cycle" aria-pressed="true">Moon and my cycle</button></div>
       <p class="ht p13">Moon calendar follows the energy of the Moon. Moon and my cycle also follows your menstrual cycle with the Moon.</p>
+      <div id="wAbout" class="col10"></div>
       <div id="wCycle">
       <label for="wStart" class="ht ql">When did your last period start?</label>
       <input type="date" id="wStart" class="field">

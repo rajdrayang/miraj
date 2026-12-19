@@ -134,14 +134,112 @@ MJ.PLANETS = [
    connect:'Sit still with a straight spine for 3 minutes. Ask: how do I want to grow this year? Write the first answer that comes.'}
 ];
 
-/* Reflection: used until your profile brings your own phrases.
+/* Reflection: the daily phrases and questions, written from the MiRaj author's own writings,
+   shared to be used freely in the app. A profile can bring its own.
    phases: 8 lists (by Moon phase), questions: 7 lists (by weekday, 0 = Sunday). */
 MJ.REFLECT = {
-  phases:[['In the dark, every seed already knows its shape.'],['Small light is still light. Begin.'],['Tension is the bow that sends the arrow.'],
-    ['The Moon never hurries, and still she is always on time.'],['What is whole in you wants to be seen.'],['What you share returns as wisdom.'],
-    ['Release makes room for what is truly yours.'],['Stillness is also a form of moving forward.']],
-  questions:[['Where do I want to shine this week?'],['What is my body asking me to feel?'],['What would I do today if I were not afraid?'],
-    ['Which conversation will open a door?'],['Where could I think bigger?'],['What do I truly value, and does my day show it?'],['What can I finish, so I can rest?']]
+  "phases": [
+   [
+    "In the dark I remember who I am, why I am here, and what I came to do.",
+    "My memories were only paths. Tonight I choose where I walk.",
+    "The universe connects me with what I need. My part is to ask.",
+    "I release the idea of how I should be, and open to every possibility.",
+    "I am free to create my mission, my purpose, everything I know I have to do."
+   ],
+   [
+    "The path forward asks for preparation. I choose my tools wisely.",
+    "The universe brings the idea. I am the one who believes in it and acts.",
+    "Fear is just my cells changing. I give the change room to happen.",
+    "To change a pattern, I live it again, this time the new way.",
+    "Small and steady, I tune my frequency to what I want to live."
+   ],
+   [
+    "At the point of pressure, my choice becomes clear.",
+    "Challenges are not obstacles. They are signs of my growth.",
+    "No external authority governs my signal.",
+    "When the unexpected comes, I stay calm, trust, and look for the solution.",
+    "I use the uncomfortable feeling as a tool to move on."
+   ],
+   [
+    "I give my vision form and discipline. Now is the time to make it real.",
+    "I discern without separating. I measure without judging.",
+    "My hands joined with my heart turn intention into form.",
+    "My choices rest on foundations that are true for me.",
+    "I can only live what I am tuned to. I keep refining my frequency."
+   ],
+   [
+    "Love is the only objective truth. Today I choose love over being right.",
+    "With every heartbeat I send my light around the whole world.",
+    "The more truly I express who I am, the closer my true family comes.",
+    "I am free to be me. I AM.",
+    "Light and love is what I am."
+   ],
+   [
+    "Gratitude is my antidote to fear.",
+    "I receive most when I let go of the need to receive and simply give.",
+    "What I see in others is a mirror. I look with love and learn about me.",
+    "Wisdom with love, love with power, power with wisdom.",
+    "What I say, do and make others feel keeps travelling, from heart to heart."
+   ],
+   [
+    "To renounce is to open my hands after holding on for so long.",
+    "Detachment is how the cycle of karma ends.",
+    "My boundaries come from my worth, never from anger.",
+    "Those who knew who I was may question who I am becoming. I see it, and I let go.",
+    "While my old skin falls, I rise in my Goddess essence."
+   ],
+   [
+    "Like the ocean, only my surface moves. Deep inside, all is calm.",
+    "Everything is perfect as it is. I let go and let flow.",
+    "Among broken mirrors, I close my eyes and find my own ground.",
+    "Every breath I take must be released to begin again. So do I.",
+    "Presence is simple: open, alert, here."
+   ]
+  ],
+  "questions": [
+   [
+    "Who do I believe I am?",
+    "What is my deepest truth at this moment?",
+    "Where am I in my life cycle right now?",
+    "Looking back five years, what am I living now that I once dreamed of?"
+   ],
+   [
+    "What is my body processing that my mind has not understood yet?",
+    "Where do I feel balance in every beat of my heart?",
+    "Am I respecting my own rhythm today?",
+    "What is this emotion signalling to me?"
+   ],
+   [
+    "Am I ready to choose differently?",
+    "How can I use this fear as a tool to move on?",
+    "Where am I choosing “hard” when “easy” is possible?",
+    "What would I do now if no external authority governed my signal?"
+   ],
+   [
+    "Which belief am I ready to unlearn?",
+    "What intention am I carrying across oceans today?",
+    "What would I say if I spoke only from my heart?",
+    "Is my mind searching its own encyclopedia, or repeating old stories?"
+   ],
+   [
+    "Why would anything I want be limited?",
+    "Am I ready to trust the unknown?",
+    "Who could help me, and have I asked?",
+    "What would I create if I truly believed in my idea?"
+   ],
+   [
+    "Am I creating trust fields, or only transactions?",
+    "Am I giving my time to people who truly value it?",
+    "Do I see the beauty in myself and in all things today?",
+    "Where can I express love instead of the wish to be right?"
+   ],
+   [
+    "What am I ready to renounce, to open a greater space?",
+    "Which old structure no longer holds me?",
+    "Am I just living, or fully experiencing life?",
+    "What are the foundations behind my choices?"
+   ]
+  ]
 };
 
 /* Your sky × today: transit planet × your natal point × aspect */
@@ -262,6 +360,47 @@ MJ.WEEK_STEPS = [['5 min','Open with music: play a frequency track or your favou
 MJ.WEEK_MOON = ['15 min','Align with the Moon: new starts in the waxing days, reviews and finishing in the waning days.'];
 MJ.HAB = ['Slept well','Water','Exercise','Sun','Ate well','Felt conscious'];
 MJ.RAT = ['Mental','Emotional','Physical'];
+
+/* New profile: questions that tune the app to each person */
+MJ.LIVES = [['business','Running my own business'],['job','Working for a company'],['create','Creating: art, content, design'],['study','Studying'],['care','Caring for home and family']];
+MJ.WANTS = ['Clarity','Calm','Energy','Joy','Love','Abundance','Focus','Creativity','Confidence'];
+MJ.WAYS = ['Meditation','Movement','Writing','Music','Nature','Ritual'];
+/* weekday advice for lives other than running a business (Sun and Saturn are the same for everyone) */
+MJ.PLANETS_LIFE = {
+  Moon:{focus:'rest and body care, listening to your feelings, home and the people you love.',
+    try:{w:['Plan meals, rest and care for the coming days.','Note what your body asks for.'],f:['A full rest ritual: bath, early night.','Write down a dream or a feeling.'],n:['Clear one drawer or corner at home.','Let go of one thing that weighs.']}},
+  Mars:{focus:'the hardest task first, courage in conversations, moving your body, starting what you postponed.',
+    try:{w:['Start the task you postponed.','Your strongest workout of the week.'],f:['Say clearly what you need.','One brave action.'],n:['Finish or drop one stuck task.','A lighter workout and a long stretch.']}},
+  Mercury:{focus:'messages and conversations, learning, writing, short trips and errands.',
+    try:{w:['Start a conversation you have been putting off.','Study something for 20 minutes.'],f:['Share an idea out loud.','Make the important call.'],n:['Answer the messages you owe.','Edit or tidy what you wrote.']}},
+  Jupiter:{focus:'the big picture, learning and teaching, generosity, plans that make you grow.',
+    try:{w:['Explore a course, a place or an idea that expands you.','Plan something long-range.'],f:['Teach or share what you know.','Thank a mentor or a friend.'],n:['Review your goals for the year.','Give something away.']}},
+  Venus:{focus:'love and friendship, beauty, pleasure, what you value and how you spend.',
+    try:{w:['Make one space more beautiful.','Send someone a small gesture of love.'],f:['Spend time with someone you love.','Wear what makes you feel beautiful.'],n:['Review what you spend and what you value.','A little pleasure, guilt-free.']}}
+};
+/* for each wish: tips, one a day */
+MJ.WANT_TIPS = {
+  Clarity:['Write one question you need answered, then let it rest until tonight.','Remove one thing from today\u2019s list.','Before deciding, take three slow breaths.','Clear your desk: outer order helps inner order.'],
+  Calm:['Breathe out longer than you breathe in, ten times.','Choose one moment today to do nothing at all.','Lower the volume: fewer screens for one hour.','Walk slowly somewhere green.'],
+  Energy:['Drink a big glass of water before anything else.','Move your body for ten minutes.','Step into daylight in the first hour.','Notice what drains you and give it less time.'],
+  Joy:['Plan one small thing you can look forward to today.','Play a song you love, loud.','Laugh with someone, on purpose.','Do something only because it is fun.'],
+  Love:['Tell someone what you love about them.','Treat yourself as you would treat your best friend.','Listen to someone fully, without planning your answer.','Write three things you love about yourself.'],
+  Abundance:['Write ten things you already have and are grateful for.','Give something: time, a tip, a kind word.','Name one way you can receive more today.','Notice abundance in nature: leaves, waves, stars.'],
+  Focus:['Choose the one task that matters most and start there.','Phone in another room for 45 minutes.','Work in one block, then rest for five minutes.','Write your goal on a card where you can see it.'],
+  Creativity:['Make something small without judging it.','Change one routine: a new path, a new playlist.','Collect three images that inspire you.','Write for five minutes without stopping.'],
+  Confidence:['Remember one time you did something hard. You can again.','Stand tall for two minutes before an important moment.','Say yes to one thing that stretches you.','Speak your idea first, before you doubt it.']
+};
+/* how you like to reconnect: one invitation a day in Play */
+MJ.WAY_PLAY = {
+  Meditation:null,
+  Movement:[['Shake it out','Stand and shake your whole body for one minute, then stand still and feel.'],['Slow stretch','Stretch your spine up, sideways and forward, breathing with each move.'],['Dance it','Move freely to one song, eyes closed if you like.'],['Walk and breathe','Walk for five minutes, breathing in for four steps and out for four.']],
+  Writing:[['Three pages, one minute','Write anything for one minute without lifting the pen.'],['Letter to now','Write two lines to yourself as you are today.'],['What I know','Finish this sentence five times: I know that\u2026'],['Word of the day','Choose one word for today and write why.']],
+  Music:[['Frequency moment','Play a frequency track and breathe with it for three minutes.'],['Song as a prayer','Choose a song that says what you feel, and listen with your whole body.'],['Hum','Hum one long note for a minute and feel it in your chest.'],['Music walk','Walk with one favourite song and notice the world around you.']],
+  Nature:[['Barefoot','Stand barefoot on earth, grass or sand for three minutes.'],['Sky watch','Watch the sky for three minutes: clouds, light, birds.'],['Water','Touch water with full attention: the sea, a river, your hands.'],['One plant','Look closely at one plant for one minute, as if for the first time.']],
+  Ritual:[['Light a candle','Light a candle and say one intention out loud.'],['Clear the air','Burn incense or open the windows and bless your space.'],['Gratitude bowl','Hold your hands like a bowl and name three blessings.'],['Moon words','Tell the Moon one thing you release and one thing you welcome.']]
+};
+/* your Sun and today's Moon: by element */
+MJ.SUN_MOON = {same:'The Moon is in your element today: you feel at home. Trust your instinct.',kind:'The Moon supports your Sun today: a good day to move with ease.',stretch:'The Moon stretches your Sun today: be patient with yourself, growth is happening.'};
 
 /* Today */
 MJ.HERO_TITLE = 'Is all a dream';

@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.3 · 19 Dec 2026';
+const APP_VERSION = '1.4 · 19 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -22,7 +22,7 @@ const up = s => String(s).toUpperCase();
 
 /* ---------- state (this device only) ---------- */
 const KEY = 'miraj';
-let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null, mode: null, rday: 0};
+let S = {starts: [], len: 29, bleed: 5, hemi: 'N', look: 'auto', loc: null, rem: null, mode: null, rday: 0, me: {}};
 let P = null, tasks = {}, axis = {}, weekly = {}, notes = {}, meta = {}, dayplan = {}, joy = {};
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -34,6 +34,7 @@ function save() {
 }
 if (!S.mode && (S.starts.length || P)) S.mode = 'cycle';
 const cyc = () => S.mode !== 'moon';
+const me = () => S.me || {};
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- cycle (a quiet body reference) ---------- */
@@ -283,10 +284,16 @@ function heroSvg(p, c, idp) {
 
 /* ---------- small building blocks ---------- */
 const MERKABA = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" class="mj-tw"><g fill="none" stroke="url(#mjHolo)" stroke-width="1.1" stroke-linejoin="round"><path d="M17 2 L30 25 L4 25 Z" fill="rgba(205,186,247,.18)"/><path d="M17 32 L4 9 L30 9 Z" fill="rgba(168,240,224,.14)"/></g><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".7"><path d="M17 2 L17 18 M4 25 L17 18 L30 25 M17 32 L17 16 M4 9 L17 16 L30 9"/></g><circle cx="17" cy="17" r="1.6" fill="#FFFFFF"/></svg>`;
-const SHIP = `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="shipB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E9DDFB"/><stop offset="1" stop-color="#9FB6FF"/></linearGradient><linearGradient id="shipF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3DC"/><stop offset=".5" stop-color="#F5B6E0"/><stop offset="1" stop-color="#9FB6FF" stop-opacity="0"/></linearGradient></defs>
-  <circle cx="24" cy="24" r="22" fill="url(#mjGlow)" opacity=".9"/>
-  <g transform="rotate(38 24 24)"><path class="ship-fl" d="M20.6 31.5 Q24 44 27.4 31.5Z" fill="url(#shipF)"/><path d="M19.6 25 L13.6 32.6 L20.2 31Z M28.4 25 L34.4 32.6 L27.8 31Z" fill="#CDBAF7" stroke="#FFFFFF" stroke-width=".8" stroke-linejoin="round"/><path d="M24 4.5 C30.4 10.4 31.6 21.4 28.4 31.6 L19.6 31.6 C16.4 21.4 17.6 10.4 24 4.5Z" fill="url(#shipB)" stroke="#FFFFFF" stroke-width="1"/><path d="M24 4.5 C27 8 28.4 12 28.9 15.6 L19.1 15.6 C19.6 12 21 8 24 4.5Z" fill="#F5D6E7" opacity=".7"/><circle cx="24" cy="19.6" r="3.3" fill="#2F3D7A" stroke="#FFFFFF" stroke-width="1.1"/><circle cx="23" cy="18.6" r="1" fill="#FFFFFF"/></g>
-  <path class="mj-tw" d="M8 9 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFFFFF"/><path class="mj-tw" style="animation-delay:.9s" d="M40 34 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#FFF3DC"/><path class="mj-tw" style="animation-delay:1.7s" d="M41 8 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8z" fill="#A8F0E0"/></svg>`;
+const SHIP = `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ufoB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#E9DDFB"/><stop offset=".75" stop-color="#9FB6FF"/><stop offset="1" stop-color="#CDBAF7"/></linearGradient><radialGradient id="ufoD" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C8F3EA"/><stop offset="1" stop-color="#7FB8E8"/></radialGradient><linearGradient id="ufoL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3DC" stop-opacity=".85"/><stop offset="1" stop-color="#A8F0E0" stop-opacity="0"/></linearGradient></defs>
+  <circle cx="24" cy="22" r="21" fill="url(#mjGlow)" opacity=".9"/>
+  <path class="ufo-beam" d="M18.5 27 L13 45 L35 45 L29.5 27Z" fill="url(#ufoL)"/>
+  <g class="ufo"><path d="M15.5 20.5 C15.5 13.6 19.4 10.4 24 10.4 C28.6 10.4 32.5 13.6 32.5 20.5Z" fill="url(#ufoD)" stroke="#FFFFFF" stroke-width="1"/><path d="M19 14.6 C20.4 12.8 22 12.2 23.4 12.1" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="24" cy="22.6" rx="18" ry="5.6" fill="url(#ufoB)" stroke="#FFFFFF" stroke-width="1"/><ellipse cx="24" cy="21.4" rx="12" ry="2" fill="#FFFFFF" opacity=".55"/>
+  <circle class="ufo-l" cx="12.5" cy="23.6" r="1.4" fill="#F5D6E7"/><circle class="ufo-l" style="animation-delay:.3s" cx="18" cy="25.4" r="1.4" fill="#A8F0E0"/><circle class="ufo-l" style="animation-delay:.6s" cx="24" cy="26" r="1.4" fill="#FFF3DC"/><circle class="ufo-l" style="animation-delay:.9s" cx="30" cy="25.4" r="1.4" fill="#9FB6FF"/><circle class="ufo-l" style="animation-delay:1.2s" cx="35.5" cy="23.6" r="1.4" fill="#E58BD0"/></g>
+  <path class="mj-tw" d="M7 8 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFFFFF"/><path class="mj-tw" style="animation-delay:.9s" d="M41 33 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#FFF3DC"/><path class="mj-tw" style="animation-delay:1.7s" d="M40 6 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8z" fill="#A8F0E0"/></svg>`;
+const sunSignOf = d => signOf(lonOf('Sun', noon(d)));
+const elemLink = (a, b) => a === b ? 'same' : ({Fire: 'Air', Air: 'Fire', Earth: 'Water', Water: 'Earth'})[a] === b ? 'kind' : 'stretch';
+const wishOfDay = d => { const W = (me().wants || []).filter(x => MJ.WANT_TIPS[x]); return W.length ? W[mod(dn(d), W.length)] : null; };
 const card = (inner, cls = '') => `<section class="glass card ${cls}"><div class="shine" aria-hidden="true"></div>${inner}</section>`;
 const lab = (t, tag = 'h2', extra = '') => `<${tag} class="ht lab"${extra}>${esc(t)}</${tag}>`;
 const divider = '<div class="div" aria-hidden="true"></div>';
@@ -308,7 +315,7 @@ function renderToday() {
   const m = mphase(now), c = cday(now), s = season(c), sg = msign(now), pNow = A.MoonPhase(now) / 360;
   const pct = Math.round((1 - Math.cos(2 * Math.PI * pNow)) / 2 * 100), ph = PH[m.idx], pl = PLANETS[now.getDay()], rf = reflection(now, m);
   let h = `<div class="herobox">${heroSvg(pNow, c, 'hero')}</div>
-  <div class="heroText"><h1 class="ht ttl">${esc(MJ.HERO_TITLE)}</h1>
+  <div class="heroText">${(me().name || (P && P.name)) ? `<div class="ht lab hello">${up(mins(now) < 720 ? 'Good morning' : mins(now) < 1080 ? 'Good afternoon' : 'Good evening')}, ${esc(up(me().name || P.name))}</div>` : ''}<h1 class="ht ttl">${esc(MJ.HERO_TITLE)}</h1>
   <div class="ht lab2">${up(m.name)} · ${pct}% LIT<br>MOON IN ${up(sg)} · ${up(ELEM[sg])}</div>
   <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
   // 28-day review ready
@@ -321,9 +328,10 @@ function renderToday() {
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p><p class="ht lab2">${up(m.name)} · ${up(WD[now.getDay()])}</p>`, 'center');
   // Day of the planet
-  const tr = pl.try[pgroup(m.idx)];
+  const life = MJ.PLANETS_LIFE[pl.key] && me().life && me().life !== 'business' ? MJ.PLANETS_LIFE[pl.key] : null, focus = life ? life.focus : pl.focus;
+  const tr = (life || pl).try[pgroup(m.idx)];
   h += card(`<div class="row1"><div class="glow pg" aria-hidden="true">${pl.g}</div><h2 class="ht ttl h2">${esc(pl.title)}</h2></div>
-    <p class="ht"><b>Energy:</b> ${esc(pl.energy)}</p><p class="ht"><b>Focus:</b> ${esc(pl.focus)}</p>${divider}
+    <p class="ht"><b>Energy:</b> ${esc(pl.energy)}</p><p class="ht"><b>Focus:</b> ${esc(focus)}</p>${divider}
     ${lab('TRY TODAY · ' + up(pl.key) + ' × ' + up(m.name), 'h3')}<ul class="ht tl">${tr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${lab('CONNECT WITH ' + up(pl.key) + ' · 3 MIN', 'h3')}<p class="ht it conn">${esc(pl.connect)}</p>`);
   // Your sky × today
@@ -341,7 +349,9 @@ function renderToday() {
         <div class="ht lab2">PRACTICE · 3 MIN</div><p class="ht p14">${esc(o.practice)}</p></div>` : ''}
       <p class="ht">${esc(sum)}</p>${hard ? `<p class="ht p14"><b>Watch:</b> ${esc(hard.title)}. ${esc(MJ.NP[hard.np].hard)}</p>` : ''}`);
   } else {
-    h += card(`${lab('YOUR SKY × TODAY')}<p class="ht p14">Load your profile in Settings to see how today’s sky meets your birth chart.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
+    const bs = isDate(me().birth) ? sunSignOf(pd(me().birth)) : null, w = wishOfDay(now);
+    if (bs || w) h += card(`<div class="rowsb">${lab('YOUR SKY × TODAY')}${bs ? `<span class="ht small">${esc(bs)} Sun</span>` : ''}</div>${bs ? `<p class="ht p14">${esc(MJ.SUN_MOON[elemLink(ELEM[bs], ELEM[sg])])}</p>` : ''}${w ? `<div class="ht lab2">FOR MORE ${up(w)}</div><p class="ht it msg">${esc(MJ.WANT_TIPS[w][mod(dn(now), MJ.WANT_TIPS[w].length)])}</p>` : ''}`);
+    else h += card(`${lab('YOUR SKY × TODAY')}<p class="ht p14">Add your birth date and wishes in Settings › About you, or load a profile, to see how today’s sky meets you.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
   }
   // Now
   const tl = timeline(now), mm = mins(now);
@@ -458,17 +468,17 @@ function renderPlan() {
   const lead = s ? `${s} and ${wax}: ${SEA[s].plan}.` : `The order of your day, with ${wax}.`;
   const L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
-  h += `<div class="order" aria-label="Order of the day: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
   h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span></span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button><button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
-  if (L.length) h += `<p class="ht p13 note">${s ? `Bold tasks fit ${s} best. ` : ''}Category 3 waits until 1 and 2 are done. Tap a task to tick it off.${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
+  if (L.length) h += `<p class="ht p13 note">${s ? `Bold tasks fit ${s} best. ` : ''}Tap a task to tick it off.${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
   h += card(`${lab('NEW TASK')}<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
     <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <button class="btn" type="submit">Add task</button></form>`);
-  h += agendaCard(now, 'TODAY · THE WHOLE DAY');
+  h += `<div class="order" aria-label="Order of the day: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
+  h += `<p class="ht p13 note">Suggested order: urgent and quick first (1A), then 1C, 2A, 1B, 2C and 2B. Desirable tasks (3) wait until the rest is done.</p>`;
   h += '</div>';
   const keep = $('#tTitle') ? $('#tTitle').value : '', keepG = $('#tGoal') ? $('#tGoal').value : '';
   $('#v-plan').innerHTML = h;
@@ -492,18 +502,7 @@ function renderMoon() {
   const sd = ui.sel, today = dn(sd) === dn(now), smp = mphase(sd), ssg = msign(sd), sp = today ? A.MoonPhase(now) / 360 : smp.p;
   const pct = Math.round((1 - Math.cos(2 * Math.PI * sp)) / 2 * 100), sky = moonSky(sd), sun = signOf(lonOf('Sun', today ? now : noon(sd)));
   const msg = MJ.MSG[smp.idx][mod(dn(sd), MJ.MSG[smp.idx].length)];
-  let h = pageHead('MOON · ' + (today ? 'TODAY' : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))), smp.name + ' in ' + ssg, null) + '<div class="cards">';
-  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab2">${pct}% LIT · ${up(ELEM[ssg])} · SUN IN ${up(sun)}</div><div class="ht ttl h3">${esc(MJ.PH[smp.idx][0])}</div></div></div>
-    <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
-    ${lab('THE MOON IN ' + up(ssg), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
-    ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">Moon ${esc(x.asp.w)} ${esc(x.pl)} in ${esc(x.sign)}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
-    ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>`, 'center0');
-  // for those who follow their cycle with the Moon
-  const c = cday(sd);
-  if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab('YOUR BODY · ' + up(s) + ' · DAY ' + c)}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
-    <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
-  h += '</div>';
-  h += `<div class="monthnav"><button class="navb" data-act="mprev" aria-label="Previous month">‹</button><div class="center"><h1 class="ht ttl h1m">${esc(mv.toLocaleDateString('en-GB', {month: 'long'}))}</h1><div class="ht lab">${mv.getFullYear()}</div></div><button class="navb" data-act="mnext" aria-label="Next month">›</button></div>`;
+  let h = `<div class="monthnav"><button class="navb" data-act="mprev" aria-label="Previous month">‹</button><div class="center"><h1 class="ht ttl h1m">${esc(mv.toLocaleDateString('en-GB', {month: 'long'}))}</h1><div class="ht lab">${mv.getFullYear()}</div></div><button class="navb" data-act="mnext" aria-label="Next month">›</button></div>`;
   h += `<div class="cal${ui.mark ? ' marking' : ''}">` + [1, 2, 3, 4, 5, 6, 0].map((i, j) => `<div class="dow"><span>${'MTWTFSS'[j]}</span><span class="pgl" title="${PLANETS[i].key}">${PLANETS[i].g}</span></div>`).join('');
   for (let i = 0; i < mod(mv.getDay() - 1, 7); i++) h += '<div></div>';
   for (let i = 1; i <= last.getDate(); i++) {
@@ -516,17 +515,28 @@ function renderMoon() {
   for (let i = 1; i <= last.getDate(); i++) { const d = new Date(mv.getFullYear(), mv.getMonth(), i), a = season(cday(add(d, -1))), b = season(cday(d)); if (b && a !== b) marks.push(b + ' ' + fmt(d)); }
   for (const e of (P && P.events) || []) { if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a; if (a <= last && b >= mv) marks.push(e.title + ' ' + fmt(a) + '–' + fmt(b)); }
   h += `<div class="legend">${cyc() ? ['Winter', 'Spring', 'Summer', 'Autumn'].map(s => `<span><i style="background:${SEA[s].col}"></i>${s}</span>`).join('') : ''}<span><i class="nd"></i>Moon note</span>${marks.length ? `<span class="ht full">This month: ${esc(marks.join(' · '))}</span>` : ''}</div>`;
-  const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
-  h += `<div class="cards">` + card(`<div class="row1">${miniMoon(mp.p, 40, {ring: true})}<div class="grow"><h2 class="ht lab">MOON NOTE · ${up(fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</h2><div class="ht ttl h3">${esc(mp.name)} in ${esc(sg)}</div></div></div>
-    <p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
-    <div class="ht ql">How did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${f}</button>`).join('')}</div>
-    <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>
-    <div class="ht small">Saved on this iPhone${c ? ' · Body: ' + season(c) + ', day ' + c : ''}. Notes feed Insight, so you can see what each Moon brings you.</div>`) + '</div>';
   if (cyc()) {
   const st = S.starts.filter(isDate).sort(), lastStart = st.filter(x => x <= ymd(now)).pop() || st[0];
   h += `<div class="markrow"><button class="markbtn${ui.mark ? ' on' : ''}" data-act="mark" aria-pressed="${ui.mark}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>${ui.mark ? 'Cancel' : 'Mark Winter start'}</button>
     <span class="ht p125">${ui.mark ? 'Now tap the day your Winter (bleeding) began, on the calendar above. The whole month re-aligns.' : lastStart ? `Winter began ${esc(fmt(pd(lastStart)))} · ${S.len}-day cycle.` : 'Tap here, then the day your bleeding began.'}</span></div>`;
   }
+  h += '<div class="cards">';
+  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab">${today ? 'TODAY' : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${pct}% LIT</div><div class="ht ttl h3">${esc(smp.name)} in ${esc(ssg)}</div><div class="ht lab2">${up(MJ.PH[smp.idx][0])} · ${up(ELEM[ssg])} · SUN IN ${up(sun)}</div></div></div>
+    <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
+    ${lab('THE MOON IN ' + up(ssg), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
+    ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">Moon ${esc(x.asp.w)} ${esc(x.pl)} in ${esc(x.sign)}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
+    ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>${wishOfDay(sd) ? `<div class="ht lab2">FOR MORE ${up(wishOfDay(sd))}</div><p class="ht p14">${esc(MJ.WANT_TIPS[wishOfDay(sd)][mod(dn(sd), 4)])}</p>` : ''}`);
+  // for those who follow their cycle with the Moon
+  const c = cday(sd);
+  if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab('YOUR BODY · ' + up(s) + ' · DAY ' + c)}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
+    <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
+  const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
+  // the Moon note: the question and the answers only
+  h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
+    <div class="ht ql">How did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${f}</button>`).join('')}</div>
+    <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>`);
+
+  h += '</div>';
   $('#v-moon').innerHTML = h;
 }
 
@@ -625,7 +635,8 @@ function renderInsight() {
     $('#v-insight').innerHTML = h; return;
   }
   const pick = (L, o) => L[mod(dn(now) * 3 + o, L.length)];
-  const items = [['MEDITATE · 1–3 MIN', '☽', pick(MJ.PLAY.meditate, 0)], ['NOTICE · SELF-AWARENESS', '✧', pick(MJ.PLAY.notice, 1)], ['JOY · APPRECIATION', '♀', pick(MJ.PLAY.joy, 2)]];
+  const way = (me().ways || []).filter(x => MJ.WAY_PLAY[x]), wy = way.length ? way[mod(dn(now), way.length)] : null;
+  const items = [wy ? [up(wy) + ' · YOUR WAY', '☽', pick(MJ.WAY_PLAY[wy], 0)] : ['MEDITATE · 1–3 MIN', '☽', pick(MJ.PLAY.meditate, 0)], ['NOTICE · SELF-AWARENESS', '✧', pick(MJ.PLAY.notice, 1)], ['JOY · APPRECIATION', '♀', pick(MJ.PLAY.joy, 2)]];
   const n = joyCount(now), rw = MJ.REWARDS[mod(dn(now) * 7 + 2, MJ.REWARDS.length)];
   h = pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', 'Small games of presence, joy and appreciation. Day ' + day + ' of 28.') + '<div class="cards">';
   h += card(`${lab('TODAY’S PLAY')}<p class="ht small">Three small invitations. Tap when you have played.</p>
@@ -642,6 +653,14 @@ function renderInsight() {
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function aboutForm(pre) {
+  const m = me(), chip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="meTog" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
+  return `<label for="${pre}Name" class="ht ql">What should MiRaj call you?</label><input id="${pre}Name" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="Your name">
+    <div class="ht ql">What fills most of your days?</div><div class="chips">${MJ.LIVES.map(([v, l]) => chip('life', v, l, m.life === v)).join('')}</div>
+    <div class="ht ql">What do you want more of now? Up to three.</div><div class="chips">${MJ.WANTS.map(v => chip('wants', v, v, (m.wants || []).includes(v))).join('')}</div>
+    <div class="ht ql">How do you like to reconnect?</div><div class="chips">${MJ.WAYS.map(v => chip('ways', v, v, (m.ways || []).includes(v))).join('')}</div>
+    <label for="${pre}Birth" class="ht ql">Your birth date (optional, for your Sun sign)</label><input id="${pre}Birth" type="date" class="field" data-me="birth" value="${esc(m.birth || '')}">`;
+}
 function renderSettings() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, o = -new Date().getTimezoneOffset();
   const tzs = 'UTC' + (o >= 0 ? '+' : '−') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
@@ -655,6 +674,7 @@ function renderSettings() {
   h += card(`${lab('YOUR DATA')}<p class="ht p14">On this iPhone: ${nT} task${nT === 1 ? '' : 's'}, ${nA} night${nA === 1 ? '' : 's'}, ${nW} week${nW === 1 ? '' : 's'}, ${nN} Moon note${nN === 1 ? '' : 's'}. ${meta.lastBackup ? 'Last backup: ' + esc(fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'})) + '.' : 'No backup saved yet.'}</p>
     <p class="ht p13">Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>`);
+  h += card(`${lab('ABOUT YOU')}<p class="ht p13">Your answers tune the daily advice, messages and play. They stay on this iPhone.</p>${aboutForm('s')}`);
   h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', 'Moon calendar')}${seg('mode', 'cycle', cyc() ? 'cycle' : '', 'Moon and my cycle')}</div>
     <p class="ht p13">${cyc() ? 'MiRaj follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.' : 'MiRaj follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.'}</p>`);
   const rd = +S.rday || 0;
@@ -728,7 +748,7 @@ function useBackup(j) {
   S.starts = [...new Set([...S.starts, ...(Array.isArray(s.starts) ? s.starts.filter(isDate) : [])])].sort();
   if (+s.len >= 21 && +s.len <= 40) S.len = +s.len; if (+s.bleed >= 2 && +s.bleed <= 9) S.bleed = +s.bleed;
   if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look; if (s.rem && typeof s.rem === 'object') S.rem = s.rem;
-  if (s.mode === 'moon' || s.mode === 'cycle') S.mode = s.mode; if (+s.rday >= 0 && +s.rday <= 6) S.rday = +s.rday;
+  if (s.mode === 'moon' || s.mode === 'cycle') S.mode = s.mode; if (s.me && typeof s.me === 'object') S.me = s.me; if (+s.rday >= 0 && +s.rday <= 6) S.rday = +s.rday;
   for (const [k, v] of Object.entries(obj(j.tasks))) if (v && typeof v.title === 'string') tasks[k] = v;
   for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
   for (const [k, v] of Object.entries(obj(j.weekly))) if (isDate(k) && v) weekly[k] = v;
@@ -894,6 +914,13 @@ const ACT = {
   feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },
   mode: b => { S.mode = b.dataset.v; if (S.mode === 'cycle' && !S.starts.length) { save(); location.hash = 'moon'; ui.mark = true; all(); toast('Tap the day your last period began.'); return; } save(); all(); },
   rday: b => { S.rday = +b.dataset.v; ui.agDay = null; save(); renderSettings(); },
+  meTog: b => {
+    const k = b.dataset.k, v = b.dataset.v; S.me = Object.assign({}, me());
+    if (k === 'life') S.me.life = S.me.life === v ? '' : v;
+    else { const L = (S.me[k] || []).slice(), i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else { if (k === 'wants' && L.length >= 3) { toast('Choose up to three.'); return; } L.push(v); } S.me[k] = L; }
+    save(); const box = b.closest('.chips');
+    box.querySelectorAll('[data-act=meTog]').forEach(x => { const on = k === 'life' ? S.me.life === x.dataset.v : S.me[k].includes(x.dataset.v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  },
   wmode: b => { ui.wmode = b.dataset.v; document.querySelectorAll('[data-act=wmode]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#wCycle').hidden = ui.wmode !== 'cycle'; },
   look: b => { S.look = b.dataset.v; save(); applyLook(); render(); },
   hemi: b => { S.hemi = b.dataset.v; save(); render(); },
@@ -922,6 +949,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('input', e => {
   const el = e.target; if (!el.dataset) return;
   if (el.dataset.in === 'ag' && ui.ag) { const r = ui.ag.rows[+el.dataset.i]; if (r) r[el.dataset.f] = el.value; }
+  else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); save(); }
   else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); save(); }
@@ -957,6 +985,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tick
 /* ---------- first run ---------- */
 function welcome() {
   const w = $('#welcome'); w.hidden = false;
+  $('#wAbout').innerHTML = aboutForm('w');
   $('#wMoon').innerHTML = heroSvg(A.MoonPhase(now) / 360, 0, 'wel');
   $('#wStart').value = ymd(now); $('#wStart').max = ymd(now);
 }

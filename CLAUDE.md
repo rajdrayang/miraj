@@ -1,6 +1,8 @@
 # MiRaj · notes for Claude
 
-This repository is **public**. Never commit personal data: no birth data, routine, names of people, places, client names, phrases written from the user's writings, profile files or backups. All of that lives in the private profile file the user loads on her iPhone (format in README.md). The project brief with personal details is kept outside this repository.
+This repository is **public**. Never commit personal data: no birth data, routine, names of people, places, client names, profile files or backups. All of that lives in the private profile file the user loads on her iPhone (format in README.md). The project brief with personal details is kept outside this repository.
+
+The daily phrases and questions written from the author's writings (`MJ.REFLECT` in `app/js/texts.js`) may be public: on 19 Dec 2026 she authorised the writings she shared for the daily messages to be used freely in the app. Before adding a new phrase, check that it holds no names, places, clients or other personal details.
 
 - App UI and texts are in English.
 - No build step. `app/` is served as plain files.
