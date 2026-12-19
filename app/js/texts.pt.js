@@ -693,7 +693,7 @@ MJ.UI = {
 "Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MiRaj in the Calendar app and choose it, so you can hide or delete all MiRaj reminders at once.": "Depois: toque em Salvar em Arquivos, abra o arquivo no app Arquivos e toque em Adicionar Todos. Dica: crie antes um calendário chamado MiRaj no app Calendário e escolha-o, assim você pode esconder ou apagar todos os lembretes do MiRaj de uma vez.",
 "This day is right": "Este dia está certo",
 "This month: {0}": "Neste mês: {0}",
-"Playing with reality is realizing we are here just for fun.": "Jogar com a realidade é perceber que estamos aqui só por diversão.",
+"Playing with reality is realizing we are here to have fun.": "Jogar com a realidade é perceber que estamos aqui para nos divertir.",
 "RANDOM · JUST FOR FUN": "ALEATÓRIO · SÓ POR DIVERSÃO",
 "Three things done today: a reward is waiting in Insight.": "Três coisas feitas hoje: uma recompensa espera por você no Insight.",
 "A new 28-day cycle begins today.": "Um novo ciclo de 28 dias começa hoje.",
