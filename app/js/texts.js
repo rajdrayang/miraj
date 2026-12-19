@@ -11,6 +11,7 @@ MJ.ETXT = {Fire:'initiative, pitching, visibility',Earth:'finance, contracts, st
 
 /* the 8 phases: name, word, sentence */
 MJ.PHN = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+MJ.MTITLE = ['New Moon','Waxing Crescent Moon','First Quarter Moon','Waxing Moon','Full Moon','Waning Moon','Last Quarter Moon','Waning Crescent Moon'];   // phase name for the Moon page title
 MJ.PH = [
   ['Seed','Plant one clear intention. Less doing, more choosing.'],
   ['First steps','Begin quietly. Small moves build momentum.'],

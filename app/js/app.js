@@ -291,8 +291,8 @@ function heroSvg(p, c, idp) {
 }
 
 /* ---------- small building blocks ---------- */
-const MERKABA = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" class="mj-tw"><g fill="none" stroke="url(#mjHolo)" stroke-width="1.1" stroke-linejoin="round"><path d="M17 2 L30 25 L4 25 Z" fill="rgba(205,186,247,.18)"/><path d="M17 32 L4 9 L30 9 Z" fill="rgba(168,240,224,.14)"/></g><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".7"><path d="M17 2 L17 18 M4 25 L17 18 L30 25 M17 32 L17 16 M4 9 L17 16 L30 9"/></g><circle cx="17" cy="17" r="1.6" fill="#FFFFFF"/></svg>`;
-const SHIP = `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ufoB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#E9DDFB"/><stop offset=".75" stop-color="#9FB6FF"/><stop offset="1" stop-color="#CDBAF7"/></linearGradient><radialGradient id="ufoD" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C8F3EA"/><stop offset="1" stop-color="#7FB8E8"/></radialGradient><linearGradient id="ufoL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3DC" stop-opacity=".85"/><stop offset="1" stop-color="#A8F0E0" stop-opacity="0"/></linearGradient></defs>
+const MERKABA = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" class="ico"><g fill="none" stroke="url(#mjHolo)" stroke-width="1.1" stroke-linejoin="round"><path d="M17 2 L30 25 L4 25 Z" fill="rgba(205,186,247,.18)"/><path d="M17 32 L4 9 L30 9 Z" fill="rgba(168,240,224,.14)"/></g><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".7"><path d="M17 2 L17 18 M4 25 L17 18 L30 25 M17 32 L17 16 M4 9 L17 16 L30 9"/></g><circle cx="17" cy="17" r="1.6" fill="#FFFFFF"/></svg>`;
+const SHIP = `<svg class="ico" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ufoB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#E9DDFB"/><stop offset=".75" stop-color="#9FB6FF"/><stop offset="1" stop-color="#CDBAF7"/></linearGradient><radialGradient id="ufoD" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C8F3EA"/><stop offset="1" stop-color="#7FB8E8"/></radialGradient><linearGradient id="ufoL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3DC" stop-opacity=".85"/><stop offset="1" stop-color="#A8F0E0" stop-opacity="0"/></linearGradient></defs>
   <circle cx="24" cy="22" r="21" fill="url(#mjGlow)" opacity=".9"/>
   <path class="ufo-beam" d="M18.5 27 L13 45 L35 45 L29.5 27Z" fill="url(#ufoL)"/>
   <g class="ufo"><path d="M15.5 20.5 C15.5 13.6 19.4 10.4 24 10.4 C28.6 10.4 32.5 13.6 32.5 20.5Z" fill="url(#ufoD)" stroke="#FFFFFF" stroke-width="1"/><path d="M19 14.6 C20.4 12.8 22 12.2 23.4 12.1" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" fill="none"/>
@@ -334,8 +334,8 @@ function renderToday() {
   const m = mphase(now), c = cday(now), s = season(c), sg = msign(now), pNow = A.MoonPhase(now) / 360;
   const pct = Math.round((1 - Math.cos(2 * Math.PI * pNow)) / 2 * 100), ph = PH[m.idx], pl = PLANETS[now.getDay()], rf = reflection(now, m);
   let h = `<div class="herobox">${heroSvg(pNow, c, 'hero')}</div>
-  <div class="heroText">${(me().name || (P && P.name)) ? `<div class="ht lab hello">${up(T(mins(now) < 720 ? 'Good morning' : mins(now) < 1080 ? 'Good afternoon' : 'Good evening'))}, ${esc(up(me().name || P.name))}</div>` : ''}<h1 class="ht ttl">${esc(MJ.HERO_TITLE)}</h1>
-  <div class="ht lab2">${up(m.name)} · ${T('{0}% LIT', pct)}<br>${esc(T('MOON IN {0}', up(sgn(sg))))} · ${up(eln(ELEM[sg]))}</div>
+  <div class="heroText">${(me().name || (P && P.name)) ? `<div class="ht lab hello">${up(T(mins(now) < 720 ? 'Good morning' : mins(now) < 1080 ? 'Good afternoon' : 'Good evening'))}, ${esc(up(me().name || P.name))}</div>` : ''}<h1 class="ht ttl dream">${esc(MJ.HERO_TITLE)}</h1>
+  <div class="ht lab2">${esc(up(T('{0} in {1}', MJ.MTITLE[m.idx], sgn(sg))))}<br>${T('{0}% LIT', pct)} · ${up(eln(ELEM[sg]))}</div>
   <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
   // 28-day review ready
   if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve. Tap to open.</div></div></a>`;
@@ -540,7 +540,7 @@ function renderMoon() {
     <span class="ht p125">${ui.mark ? 'Now tap the day your Winter (bleeding) began, on the calendar above. The whole month re-aligns.' : lastStart ? esc(T('Winter began {0} · {1}-day cycle.', fmt(pd(lastStart)), S.len)) : T('Tap here, then the day your bleeding began.')}</span></div>`;
   }
   h += '<div class="cards">';
-  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab">${today ? T('TODAY') : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${T('{0}% LIT', pct)}</div><div class="ht ttl h3">${esc(T('{0} in {1}', smp.name, sgn(ssg)))}</div><div class="ht lab2">${up(MJ.PH[smp.idx][0])} · ${up(eln(ELEM[ssg]))} · ${esc(T('SUN IN {0}', up(sgn(sun))))}</div></div></div>
+  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab">${today ? T('TODAY') : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</div><div class="ht ttl h3">${esc(T('{0} in {1}', MJ.MTITLE[smp.idx], sgn(ssg)))}</div><div class="ht lab2">${T('{0}% LIT', pct)} · ${up(eln(ELEM[ssg]))}</div></div></div>
     <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
     ${lab(T('THE MOON IN {0}', up(sgn(ssg))), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
     ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">${esc(T('Moon {0} {1} in {2}', x.asp.w, pln(x.pl), sgn(x.sign)))}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
@@ -1156,6 +1156,36 @@ function skyStart() {
   }
   skyRun = requestAnimationFrame(frame);
 }
+/* ---------- the quiet sky behind the main pages: twinkling stars, a comet now and then ---------- */
+function bgSky() {
+  const cv = $('#bgSky'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('livesky');
+  const g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), rnd = (a, b) => a + Math.random() * (b - a);
+  let W = 0, H = 0, comet = null, next = rnd(3, 6), t0 = performance.now(), last = t0, drawn = 0;
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const stars = Array.from({length: 75}, () => ({x: rnd(0, 1), y: rnd(0, 1), r: Math.random() < .1 ? rnd(1.2, 1.7) : rnd(.4, 1), ph: rnd(0, 6.3), sp: rnd(.4, 1.3)}));
+  const dot = (x, y, r, c, a, glow) => { g.globalAlpha = a; if (glow) { const gr = g.createRadialGradient(x, y, 0, x, y, r * glow); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * glow, 0, 7); g.fill(); } g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (now - drawn < 33) return; drawn = now;   // about 30 frames a second is enough
+    const t = (now - t0) / 1000, dt = Math.min(.1, (now - last) / 1000); last = now;
+    const night = document.documentElement.classList.contains('night'), col = night ? '255,255,255' : '120,100,210', top = night ? .75 : .32;
+    g.clearRect(0, 0, W, H);
+    for (const s of stars) dot(s.x * W, s.y * H, s.r, `rgb(${col})`, top * (.25 + .75 * (.5 + .5 * Math.sin(t * s.sp + s.ph))), s.r > 1.1 ? 3.5 : 0);
+    next -= dt;
+    if (!comet && next <= 0) { comet = {x: rnd(.35, 1.1) * W, y: rnd(-.05, .45) * H, l: 0, d: rnd(1.6, 2.4)}; next = rnd(7, 13); }
+    if (comet) {
+      comet.l += dt; const p = comet.l / comet.d, x = comet.x - p * W * .6, y = comet.y + p * W * .28, a = Math.sin(Math.PI * Math.min(1, p)) * (night ? .8 : .45);
+      const gr = g.createLinearGradient(x, y, x + 110, y - 52); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.strokeStyle = gr; g.lineWidth = 1.3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 110, y - 52); g.stroke();
+      dot(x, y, 1.4, `rgb(${col})`, a, 4);
+      if (p >= 1) comet = null;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+bgSky();
 function welcome() {
   const w = $('#welcome'); w.hidden = false;
   document.querySelectorAll('.wLang .seg').forEach(b => { const on = (b.dataset.v === 'pt') === PT; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
