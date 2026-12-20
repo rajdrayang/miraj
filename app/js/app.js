@@ -359,7 +359,7 @@ function renderToday() {
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
   // a sealed letter that opens today, the turning points of the year, and an echo of an earlier Moon
-  h += letterToday() + wheelToday(now) + echoCard(now);
+  h += backupCard() + letterToday() + wheelToday(now) + echoCard(now);
   // Day of the planet
   const life = MJ.PLANETS_LIFE[pl.key] && me().life && me().life !== 'business' ? MJ.PLANETS_LIFE[pl.key] : null, focus = life ? life.focus : pl.focus;
   const tr = (life || pl).try[pgroup(m.idx)];
@@ -995,7 +995,7 @@ async function pageSave(k) {
 const bGroup = i => i === 0 || i === 7 ? 'n' : i <= 3 ? 'w' : i === 4 ? 'f' : 'l';
 function breathCard() {
   const B = MJ.BREATH[bGroup(mphase(now).idx)], pat = B.steps.map(x => x[1]).join(' · ');
-  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 5 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
+  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 3 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
     <p class="ht p14">${esc(B.why)}</p><p class="ht small">${esc(T('Pace {0} seconds. With a soft tone if you like: turn the sound off or on while you breathe.', pat))}</p>
     <button class="btn" data-act="breathe">Begin</button>`);
 }
@@ -1008,7 +1008,7 @@ function breathStart() {
   veil(`<div class="ht lab">${T('BREATHE WITH THE MOON')}</div><h2 class="ht ttl h2">${esc(B.name)}</h2><div class="brStage"><div class="brOrb" id="brOrb"></div></div>
     <p class="ht it brTxt" id="brTxt" aria-live="polite"></p><p class="ht small" id="brLeft"></p>
     <div class="g2 brBtns"><button class="seg" data-act="breathSound" aria-pressed="${!!S.sound}">${S.sound ? T('Sound on') : T('Sound off')}</button><button class="seg" data-act="veilClose">${T('Close')}</button></div>`, 'breath');
-  br = {B, i: 0, end: Date.now() + 300000, t: null, iv: null, ac: null, g: null};
+  br = {B, i: 0, end: Date.now() + 180000, t: null, iv: null, ac: null, g: null};
   if (S.sound) breathSound(true);
   br.iv = setInterval(() => { if (!br) return; const s = Math.max(0, Math.ceil((br.end - Date.now()) / 1000)), el = $('#brLeft'); if (el) el.textContent = s ? T('{0} left', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : ''; }, 500);
   breathStep();
@@ -1272,6 +1272,19 @@ async function addReminders() {
   save(); renderSettings(); flash('#remMsg', T('{0} reminders ready for your Calendar.', E.length));
 }
 
+/* once a month, a gentle reminder to save a backup */
+function backupDue() {
+  const has = Object.keys(tasks).length + Object.keys(axis).length + Object.keys(notes).length + Object.keys(weekly).length + Object.keys(seeds).length + letters.length;
+  if (!has) return false;
+  if (isDate(meta.bkLater) && meta.bkLater > ymd(now)) return false;
+  const last = meta.lastBackup ? new Date(meta.lastBackup) : meta.ins && isDate(meta.ins.start) ? pd(meta.ins.start) : null;
+  return !last || dn(now) - dn(last) >= 30;
+}
+function backupCard() {
+  if (!backupDue()) return '';
+  return card(`${lab('YOUR MONTHLY BACKUP')}<p class="ht p14">${meta.lastBackup ? esc(T('Your last backup was on {0}. Save a new one to keep your notes, seeds and letters safe.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long'}))) : T('Your notes, seeds and letters live only on this iPhone. Save a backup to keep them safe.')}</p>
+    <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="bkLater">${T('In a week')}</button></div>`);
+}
 async function backup() {
   const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null};
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
@@ -1329,6 +1342,7 @@ const ACT = {
   wsPlant: b => { const el = $('#wsNew'), v = el ? el.value.trim() : ''; if (!v) { toast(T('Write your intention first.')); if (el) el.focus(); return; } const w = weekly[b.dataset.k] || (weekly[b.dataset.k] = {}); w.seed = v; ui.wsEdit = null; save(); renderPlan(); toast(T('Your seed of the week is planted.')); },
   wsEdit: b => { ui.wsEdit = b.dataset.k; renderPlan(); const f = $('#wsNew'); if (f) f.focus(); },
   yearSave: () => yearSave(),
+  bkLater: () => { meta.bkLater = ymd(add(now, 7)); save(); render(); },
   ntfOn: () => ntfToggle(),
   ntfAg: () => { S.ntfAg = !S.ntfAg; save(); renderSettings(); },
   del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast(T('Task deleted.'), T('Undo'), () => { tasks[id] = t; save(); renderPlan(); }); },
@@ -1466,6 +1480,7 @@ function ntfTick() {
   const t0 = Date.now(), sent = meta.ntf || (meta.ntf = {}), out = [];
   for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MiRaj plan.'), 'plan']); }
   if (S.ntfAg) { const d = new Date(), mm = mins(d); for (const x of agenda(d)) { const key = 'a' + ymd(d) + x.t + hash(x.x); if (x.t <= mm && mm - x.t <= 10 && !sent[key]) out.push([key, x.x, x.n || T('From your agenda today.'), 'day']); } }
+  if (backupDue() && !sent['bk' + ymd(new Date())] && new Date().getHours() >= 9) out.push(['bk' + ymd(new Date()), T('Time for your monthly backup'), T('Open MiRaj › Today to save it.'), 'today']);
   if (!out.length) return;
   for (const [key, title, body, v] of out) { sent[key] = t0; notify(title, body, v, key); }
   for (const k of Object.keys(sent)) if (t0 - sent[k] > 3 * 864e5) delete sent[k];

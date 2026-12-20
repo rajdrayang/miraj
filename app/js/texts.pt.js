@@ -1052,6 +1052,12 @@ Object.assign(MJ.UI, {
 "Notifications are on. Your task reminders will arrive here.": "Notificações ativadas. Seus lembretes de tarefas chegarão aqui.",
 "Notifications are blocked. Allow them in iPhone Settings › Notifications › MiRaj.": "As notificações estão bloqueadas. Permita em Ajustes do iPhone › Notificações › MiRaj.",
 "Reminder: {0}": "Lembrete: {0}",
-"From your agenda today.": "Da sua agenda de hoje."
+"From your agenda today.": "Da sua agenda de hoje.",
+"YOUR MONTHLY BACKUP": "SEU BACKUP DO MÊS",
+"Your last backup was on {0}. Save a new one to keep your notes, seeds and letters safe.": "Seu último backup foi em {0}. Salve um novo para guardar com segurança suas notas, sementes e cartas.",
+"Your notes, seeds and letters live only on this iPhone. Save a backup to keep them safe.": "Suas notas, sementes e cartas vivem só neste iPhone. Salve um backup para guardá-las com segurança.",
+"In a week": "Daqui a uma semana",
+"Time for your monthly backup": "Hora do seu backup do mês",
+"Open MiRaj › Today to save it.": "Abra o MiRaj › Hoje para salvá-lo."
 });
 }

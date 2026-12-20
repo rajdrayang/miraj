@@ -1,6 +1,6 @@
 # MiRaj · Going Beyond
 
-A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights. Plan holds a seed for each Moon and a seed of the week, the whole day as a small table, task reminders (with notifications and Calendar) and a UFO that brings stars when a task is done. Today opens a transmission the day before each solstice, equinox and new year. Axis has a 5-minute breath paced by the Moon. Your Journey gathers the wheel of the year, two circles (the Moon and your cycle), a Book of Moons with a year book after 13 Moons, and Quantum letters sealed until a chosen day.
+A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights. Plan holds a seed for each Moon and a seed of the week, the whole day as a small table, task reminders (with notifications and Calendar) and a UFO that brings stars when a task is done. Today opens a transmission the day before each solstice, equinox and new year. Axis has a 3-minute breath paced by the Moon. A monthly reminder on Today asks for a backup. Your Journey gathers the wheel of the year, two circles (the Moon and your cycle), a Book of Moons with a year book after 13 Moons, and Quantum letters sealed until a chosen day.
 
 It is an installable web app (PWA). No build step: `app/` is the whole app.
 
