@@ -349,6 +349,8 @@ function renderToday() {
   <div class="heroText">${(me().name || (P && P.name)) ? `<div class="ht lab hello">${up(T(mins(now) < 720 ? 'Good morning' : mins(now) < 1080 ? 'Good afternoon' : 'Good evening'))}, ${esc(up(me().name || P.name))}</div>` : ''}<h1 class="ht ttl dream">${esc(MJ.HERO_TITLE)}</h1>
   <div class="ht lab2">${esc(up(T('{0} in {1}', MJ.MTITLE[m.idx], sgn(sg))))}<br>${T('{0}% LIT', pct)} · ${up(eln(ELEM[sg]))}</div>
   <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
+  // the turning points of the year: the day before and on the day, always first
+  try { h += wheelToday(now); } catch (e) { console.error(e); }
   // 28-day review ready
   if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve. Tap to open.</div></div></a>`;
   // Sunday: the day of action and organisation
@@ -359,7 +361,7 @@ function renderToday() {
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
   // a sealed letter that opens today, the turning points of the year, and an echo of an earlier Moon
-  h += backupCard() + letterToday() + wheelToday(now) + echoCard(now);
+  h += backupCard() + letterToday() + echoCard(now);
   // Day of the planet
   const life = MJ.PLANETS_LIFE[pl.key] && me().life && me().life !== 'business' ? MJ.PLANETS_LIFE[pl.key] : null, focus = life ? life.focus : pl.focus;
   const tr = (life || pl).try[pgroup(m.idx)];
