@@ -1057,6 +1057,11 @@ Object.assign(MJ.UI, {
 "Your last backup was on {0}. Save a new one to keep your notes, seeds and letters safe.": "Seu último backup foi em {0}. Salve um novo para guardar com segurança suas notas, sementes e cartas.",
 "Your notes, seeds and letters live only on this iPhone. Save a backup to keep them safe.": "Suas notas, sementes e cartas vivem só neste iPhone. Salve um backup para guardá-las com segurança.",
 "In a week": "Daqui a uma semana",
+"Tap to expand your agenda": "Toque para abrir sua agenda",
+"Next: {0} · {1}": "A seguir: {0} · {1}",
+"{0} items today": "{0} itens hoje",
+"AGENDA · {0}": "AGENDA · {0}",
+"Edit or see more on the whole day ›": "Editar ou ver mais no dia inteiro ›",
 "Time for your monthly backup": "Hora do seu backup do mês",
 "Open MiRaj › Today to save it.": "Abra o MiRaj › Hoje para salvá-lo."
 });

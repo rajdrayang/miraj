@@ -507,11 +507,14 @@ function weekSeedCard() {
   return card(`<div class="rowsb">${lab('SEED OF THE WEEK')}<button class="linkbtn" data-act="wsEdit" data-k="${k}">${T('Rewrite')}</button></div><p class="ht it echoq">“${esc(w.seed)}”</p>
     <div class="ht lab2">${T('TODAY, TO HELP IT GROW')}</div><p class="ht p14">${esc(tip)}</p>`, 'wseed');
 }
-/* the whole day, as a small table: tap to open it */
+/* the whole day: a small window that opens into the full agenda */
 function dayTable() {
-  const L = agenda(now), mm = mins(now); let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
-  const rows = L.length ? `<table class="dtab"><tbody>${L.map((x, i) => `<tr class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><td><span class="ht tsm">${hm(x.t)}</span></td><td><span class="ht">${esc(x.x)}</span></td></tr>`).join('')}</tbody></table>` : `<p class="ht p14">${T('Nothing planned yet. Tap to plan your day.')}</p>`;
-  return `<a class="glass card dtc" href="#day"><div class="shine" aria-hidden="true"></div><div class="rowsb">${lab('TODAY · THE WHOLE DAY')}<span class="ht small">${esc(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</span></div>${rows}<div class="ht link">${T('Open the whole day ›')}</div></a>`;
+  const L = agenda(now), mm = mins(now), c = cday(now); let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
+  const nx = L[cur + 1], peek = nx ? T('Next: {0} · {1}', hm(nx.t), nx.x) : L.length ? T('{0} items today', L.length) : '';
+  const body = c ? (() => { const o = SEA[season(c)]; return `<div class="rowsb">${lab(T('BODY · {0} · DAY {1}', up(ssn(season(c))), c), 'h3')}<span class="dot" style="background:${o.col}"></span></div><p class="ht p14">${esc(o.focus)}</p>`; })() : '';
+  const rows = L.length ? `<table class="dtab"><tbody>${L.map((x, i) => `<tr class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><td><span class="ht tsm">${hm(x.t)}</span></td><td><span class="ht">${esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="ht p14">${T('Nothing planned yet.')}</p>`;
+  return `<details class="glass card dtc"${ui.dayOpen ? ' open' : ''} data-day="1"><div class="shine" aria-hidden="true"></div><summary><span class="grow"><span class="ht lab">${T('TODAY · THE WHOLE DAY')}</span><span class="ht it wtap">${T('Tap to expand your agenda')}</span>${peek ? `<span class="ht small">${esc(peek)}</span>` : ''}</span><span class="wchev" aria-hidden="true">›</span></summary>
+    <div class="wbody">${body}${lab(T('AGENDA · {0}', up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))), 'h3')}${rows}<a class="ht link" href="#day">${T('Edit or see more on the whole day ›')}</a></div></details>`;
 }
 const remTxt = r => { const d = new Date(r); return isNaN(d) ? '' : fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', '') + ' · ' + hm(mins(d)); };
 const CALI = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>`;
@@ -1447,7 +1450,7 @@ document.addEventListener('submit', e => {
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
 $('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClose(); });
-document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; }, true);
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; if (d && d.dataset && d.dataset.day) ui.dayOpen = d.open; }, true);
 
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }

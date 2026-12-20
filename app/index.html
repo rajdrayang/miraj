@@ -436,15 +436,15 @@ svg .sun{font-family:'Noto Sans Symbols',sans-serif;font-size:20px;fill:#6A4FC8}
 @keyframes gxSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.gx-arms{animation:none}}
 /* the wheel of the year: a small frame that opens */
-details.wheelc{padding:16px 18px}
-details.wheelc summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;z-index:1}
-details.wheelc summary::-webkit-details-marker{display:none}
+details.wheelc,details.dtc{padding:16px 18px}
+details.wheelc summary,details.dtc summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;z-index:1}
+details.wheelc summary::-webkit-details-marker,details.dtc summary::-webkit-details-marker{display:none}
 details.wheelc .wgl{font-size:26px;width:34px;text-align:center;flex:none}
-details.wheelc .grow{display:flex;flex-direction:column;gap:2px}
-details.wheelc .wtap{font-size:17px}
-details.wheelc .wchev{font-size:22px;color:var(--ink2,#6A4FC8);transition:transform .3s}
-details.wheelc[open] .wchev{transform:rotate(90deg)}
-details.wheelc .wbody{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-top:12px;animation:mjReveal .6s ease both}
+details.wheelc .grow,details.dtc .grow{display:flex;flex-direction:column;gap:2px}
+details.wheelc .wtap,details.dtc .wtap{font-size:17px}
+details.wheelc .wchev,details.dtc .wchev{font-size:22px;color:var(--ink2,#6A4FC8);transition:transform .3s}
+details.wheelc[open] .wchev,details.dtc[open] .wchev{transform:rotate(90deg)}
+details.wheelc .wbody,details.dtc .wbody{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-top:12px;animation:mjReveal .6s ease both}
 .wprac{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .wprac .pt{display:flex;flex-direction:column;gap:2px}
 .eqnote{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(253,242,250,.9),rgba(233,227,255,.9))}
@@ -457,8 +457,8 @@ details.wheelc .wbody{position:relative;z-index:1;display:flex;flex-direction:co
 .night .moment.on{background:linear-gradient(135deg,rgba(229,139,208,.25),rgba(143,127,224,.25))}
 .moment.on+.moment{border-top-color:transparent}
 /* Plan: the whole day as a table, and reminders */
-a.dtc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
 .dtab{width:100%;border-collapse:collapse;position:relative;z-index:1}
+.dtab td>span.n{display:block;font-size:12.5px}
 .dtab td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:baseline;font-size:14px}
 .dtab tr:first-child td{border-top:0}
 .dtab td:first-child{width:54px;white-space:nowrap}
@@ -466,7 +466,6 @@ a.dtc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inhe
 .dtab tr.now td:first-child{border-radius:12px 0 0 12px}.dtab tr.now td:last-child{border-radius:0 12px 12px 0}
 .night .dtab tr.now td{background:linear-gradient(135deg,rgba(229,139,208,.25),rgba(143,127,224,.25))}
 .dtab tr.past{opacity:.5}
-a.dtc .link{align-self:flex-end;position:relative;z-index:1}
 .trem{display:block}
 .del.cal{display:flex;align-items:center;justify-content:center}
 .wseed .field{text-align:left}
