@@ -536,13 +536,12 @@ function renderPlan() {
   const lead = s ? T('{0} and {1}: {2}.', ssn(s), wax, SEA[s].plan) : T('The order of your day, with {0}.', wax);
   const L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
-  // the seed of this Moon: the intention behind the tasks
-  h += seedCards(now);
+  // the seed of the week first, then the tasks, then a new task
+  h += weekSeedCard();
   h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span>${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
   if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
-  h += weekSeedCard();
   h += card(`${lab('NEW TASK')}<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
     <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
@@ -553,7 +552,7 @@ function renderPlan() {
   h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ord">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x]) => `<li><b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += dayTable();
   h += '</div>';
-  const keepV = ['tTitle', 'tGoal', 'tRem', 'seedNew', 'wsNew'].map(id => [id, $('#' + id) ? $('#' + id).value : '']);
+  const keepV = ['tTitle', 'tGoal', 'tRem', 'wsNew'].map(id => [id, $('#' + id) ? $('#' + id).value : '']);
   $('#v-plan').innerHTML = h;
   for (const [id, v] of keepV) { const el = $('#' + id); if (v && el && !el.value) el.value = v; }
 }
@@ -761,29 +760,6 @@ function seedLines(s, skip) {
   const L = [['tend', 'Growing'], ['light', 'In the light'], ['keep', 'I keep'], ['release', 'I release']].filter(([f]) => !(skip || []).includes(f) && (s[f] || '').trim());
   return L.map(([f, l]) => `<p class="ht p13"><b>${esc(T(l))}:</b> ${esc(s[f])}</p>`).join('');
 }
-function seedCards(d) {
-  const L = luna(d); if (!L) return '';
-  const s = seeds[L.k] || {}, st = seedStage(d), left = dn(L.next) - dn(d);
-  let h = '';
-  const P_ = luna(add(L.from, -1)), ps = P_ && seeds[P_.k];
-  if (ps && (ps.seed || '').trim() && !ps.closed && dn(d) - dn(L.from) <= 6)
-    h += card(`<div class="glow sgl" aria-hidden="true">✧</div>${lab('CLOSE THE LAST MOON’S SEED')}<p class="ht it seedtxt">“${esc(ps.seed)}”</p>${seedLines(ps)}
-      <p class="ht p13">${esc(MJ.SEED.close)}</p><button class="btn" data-act="seedClose" data-k="${P_.k}">Close with gratitude</button><a class="ht link" href="#journey">Read its page in your Book of Moons ›</a>`, 'center seedc');
-  const icon = `<div class="glow sgl" aria-hidden="true">☽</div>`, plantDay = dn(d) === dn(L.from);
-  if (!(s.seed || '').trim() || (ui.seedEdit === L.k && plantDay)) {
-    if (!plantDay) return h;
-    h += card(`${icon}${lab('SEED OF THIS MOON')}<p class="ht it conn">${esc(MJ.SEED.plantNew)}</p>
-      <label for="seedNew" class="ht ql">${T('My intention for this Moon')}</label><textarea id="seedNew" class="field" rows="2" placeholder="${T('One clear intention…')}">${esc(s.seed || '')}</textarea>
-      <button class="btn" data-act="seedPlant" data-k="${L.k}">Plant my seed</button>`, 'center seedc');
-    return h;
-  }
-  const field = (f, q) => `<label for="seed-${f}" class="ht ql">${esc(q)}</label><textarea id="seed-${f}" class="field" rows="2" data-in="seed" data-k="${L.k}" data-f="${f}">${esc(s[f] || '')}</textarea>`;
-  const ask = st === 'tend' ? field('tend', MJ.SEED.tend) : st === 'light' ? field('light', MJ.SEED.light) : st === 'release' ? field('keep', MJ.SEED.keep) + field('release', MJ.SEED.release) : `<p class="ht it conn">${esc(MJ.SEED.rest)}</p>`;
-  h += card(`${icon}${lab(T('YOUR SEED · {0}', T(STAGE[st])))}<p class="ht it seedtxt">“${esc(s.seed)}”</p>
-    <p class="ht small">${esc(T(left === 1 ? 'Planted {0} · the next New Moon is tomorrow' : 'Planted {0} · {1} days to the next New Moon', fmt(s.at ? new Date(s.at) : L.from, {day: 'numeric', month: 'long'}), left))}${plantDay ? ` · <button class="linkbtn" data-act="seedEdit" data-k="${L.k}">Rewrite</button>` : ''}</p>
-    ${seedLines(s, st === 'tend' ? ['tend'] : st === 'light' ? ['light'] : st === 'release' ? ['keep', 'release'] : [])}<div class="seedask">${ask}</div>`, 'center seedc');
-  return h;
-}
 
 /* Echoes: what you wrote at this phase of an earlier Moon, or a year ago */
 function echoOf(d) {
@@ -925,10 +901,11 @@ function moonPage(L) {
   const cl = Object.entries(axis).filter(([k, a]) => inR(k) && a && a.clarity).map(([, a]) => a.clarity);
   const play = Object.entries(joy).filter(([k]) => inR(k)).reduce((n, [, j]) => n + (j.p || []).filter(Boolean).length, 0);
   const lt = letters.filter(l => l.w && inR(ymd(new Date(l.w)))).length;
-  return {L, s, N, cl: cl.length ? avg(cl) : null, nights: cl.length, play, lt, empty: !(s.seed || '').trim() && !N.length && !cl.length && !play && !lt};
+  const ws = Object.keys(weekly).filter(k => inR(k) && weekly[k] && (weekly[k].seed || '').trim()).sort().map(k => [k, weekly[k].seed]);
+  return {L, s, N, ws, cl: cl.length ? avg(cl) : null, nights: cl.length, play, lt, empty: !(s.seed || '').trim() && !ws.length && !N.length && !cl.length && !play && !lt};
 }
 function moonPages() {
-  const out = [], first = [...Object.keys(notes), ...Object.keys(axis), ...Object.keys(joy), ...Object.keys(seeds)].filter(isDate).sort()[0];
+  const out = [], first = [...Object.keys(notes), ...Object.keys(axis), ...Object.keys(joy), ...Object.keys(seeds), ...Object.keys(weekly).filter(k => weekly[k] && weekly[k].seed)].filter(isDate).sort()[0];
   let L = luna(now);
   for (let i = 0; L && i < 13; i++) { const pg = moonPage(L); if (!pg.empty) out.push(pg); if (!first || ymd(L.from) <= first) break; L = luna(add(L.from, -1)); }
   return out;
@@ -938,6 +915,7 @@ function pageBody(pg) {
   const {s, N} = pg;
   let h = '';
   if ((s.seed || '').trim()) h += `<div class="ht lab2">${T('THE SEED')}</div><p class="ht it echoq">“${esc(s.seed)}”</p>${seedLines(s)}`;
+  if (pg.ws.length) h += `<div class="ht lab2">${T('SEEDS OF THE WEEK')}</div>` + pg.ws.map(([k, v]) => `<p class="ht p14"><span class="w4">${esc(T('Week of {0}', fmt(pd(k), {day: 'numeric', month: 'short'})))}</span> · <span class="it">“${esc(v)}”</span></p>`).join('');
   const stats = [pg.cl != null ? T(pg.nights === 1 ? 'Clarity {0} on {1} night' : 'Clarity {0} over {1} nights', pg.cl.toFixed(1), pg.nights) : '', pg.play ? T(pg.play === 1 ? '{0} moment of play' : '{0} moments of play', pg.play) : '', pg.lt ? T(pg.lt === 1 ? '{0} letter sealed' : '{0} letters sealed', pg.lt) : ''].filter(Boolean);
   if (stats.length) h += `<p class="ht p13">${esc(stats.join(' · '))}</p>`;
   if (N.length) h += `<div class="ht lab2">${T('MOON NOTES')}</div>` + N.map(k => { const n = notes[k], D = pd(k), m = mphase(D); return `<div class="pnote"><div class="row1">${miniMoon(m.p, 18)}<span class="ht b135">${esc(fmt(D, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${esc(m.name)}</span></div>${(n.f || []).length ? `<p class="ht small">${esc(lower((n.f || []).map(feelN)))}</p>` : ''}${(n.t || '').trim() ? `<p class="ht p14 lettertxt">${esc(n.t)}</p>` : ''}</div>`; }).join('');
@@ -959,7 +937,7 @@ function bookCard() {
     ${eq ? `<div class="eqnote"><span class="glow" aria-hidden="true">☉</span><p class="ht p14">${esc(T('The {0} is here: a moment to read back through your pages and see how far you have come.', MJ.WHEEL[eq.k].title))}</p></div>` : ''}
     ${dots}${Y.n >= 13 ? `<p class="ht p14">${T('Your year book is ready: thirteen Moons of your journey, with images.')}</p><button class="btn" data-act="yearSave">Open my year book</button>` : `<p class="ht small">${esc(T('Moon {0} of 13. After a full year of Moons, your book with images will be ready here.', Y.n || 1))}</p>`}
     ${P_.length ? P_.map((pg, i) => `<details class="remd mpage"${i === 0 && cur && pg.L.k !== cur.k ? ' open' : ''}><summary class="ht ql">${miniMoon(0.001, 18)}<span>${esc(range(pg.L))}${cur && pg.L.k === cur.k ? ` <span class="w4">· ${T('this Moon')}</span>` : ''}</span></summary>${pageBody(pg)}<button class="seg" data-act="pageSave" data-k="${pg.L.k}">Save this page</button></details>`).join('')
-      : `<p class="ht p14">${T('Your first page starts now: on the day of the New Moon, plant a seed on the Plan tab, and write Moon notes on the Moon tab.')}</p>`}`);
+      : `<p class="ht p14">${T('Your first page starts now: plant a seed of the week on the Plan tab, and write Moon notes on the Moon tab.')}</p>`}`);
 }
 const cleanBody = h => h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/ class="([^"]*)"/g, (_, c) => { const w = c.split(' '), k = ['pnote', 'lettertxt', 'it'].filter(x => w.includes(x)); return w.includes('lab2') ? ' class="lab"' : k.length ? ` class="${k.join(' ')}"` : ''; });
 async function shareFile(file, title) {
@@ -1391,12 +1369,6 @@ const ACT = {
     navigator.geolocation.getCurrentPosition(p => { S.loc = {name: T('this iPhone’s place'), lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); applyLook(); render(); flash('#geoMsg', 'Place updated.'); },
       () => flash('#geoMsg', 'Location was not shared. You can allow it in iPhone Settings.'), {timeout: 15000, maximumAge: 36e5});
   },
-  seedPlant: b => {
-    const el = $('#seedNew'), v = el ? el.value.trim() : ''; if (!v) { toast(T('Write your intention first.')); if (el) el.focus(); return; }
-    const k = b.dataset.k; seeds[k] = Object.assign({}, seeds[k] || {}, {seed: v, at: (seeds[k] && seeds[k].at) || new Date().toISOString()}); ui.seedEdit = null; save(); render(); toast(T('Your seed is planted.'));
-  },
-  seedEdit: b => { ui.seedEdit = b.dataset.k; render(); const f = $('#seedNew'); if (f) f.focus(); },
-  seedClose: b => { const s = seeds[b.dataset.k]; if (!s) return; s.closed = new Date().toISOString(); save(); render(); toast(T('Closed with gratitude. What it gave you stays.')); },
   letterWhen: b => { ui.lw = b.dataset.v; renderJourney(); },
   letterSeal: () => {
     const el = $('#letterT'), t = el ? el.value.trim() : ''; if (!t) { toast(T('Write your letter first.')); if (el) el.focus(); return; }
