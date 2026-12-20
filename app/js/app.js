@@ -797,14 +797,17 @@ function wheelYear(y) {
 const wheelNext = d => wheelYear(d.getFullYear()).concat(wheelYear(d.getFullYear() + 1)).filter(e => dn(e.d) >= dn(d));
 const wName = k => MJ.WHEEL[k].title;
 function wheelToday(d) {
-  return wheelNext(d).filter(e => dn(e.d) - dn(d) <= 1).map(e => {
+  return wheelNext(d).filter(e => dn(e.d) - dn(d) <= 2).map(e => {
     const gap = dn(e.d) - dn(d), W = MJ.WHEEL[e.k], sr = e.k === 'Solar return', ny = e.k === 'New year' || e.k === 'Lunar new year';
     const eq = /equinox/.test(e.k), aries = eq && e.t.getMonth() === 2, open = ui.wheelOpen === e.k + ymd(e.d);
-    const when = ny && e.k === 'New year' ? fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '') : T('{0} at {1}', fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''), hm(mins(e.t)));
+    const loc = T('{0} at {1}', fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''), hm(mins(e.t)));
+    const utc = fmt(new Date(e.t.getUTCFullYear(), e.t.getUTCMonth(), e.t.getUTCDate()), {day: 'numeric', month: 'long'}) + ', ' + p2(e.t.getUTCHours()) + ':' + p2(e.t.getUTCMinutes());
+    const when = e.k === 'New year' ? `<p class="ht small">${esc(fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''))}</p>`
+      : `<p class="ht p14"><b>${T('In your time zone:')}</b> ${esc(loc)}</p><p class="ht small">${esc(T('The exact moment is the same for the whole planet: {0} world time (UTC).', utc))}</p>`;
     const glyph = sr ? '✦' : ny ? '☽' : '☉';
     return `<details class="glass card wheelc"${open ? ' open' : ''} data-wk="${esc(e.k + ymd(e.d))}"><div class="shine" aria-hidden="true"></div><summary>
-      <span class="glow wgl" aria-hidden="true">${glyph}</span><span class="grow"><span class="ht lab">${esc(T(gap === 0 ? 'TODAY · {0}' : 'TOMORROW · {0}', up(W.title)))}</span><span class="ht it wtap">${T('Tap to receive the transmission')}</span></span><span class="wchev" aria-hidden="true">›</span></summary>
-      <div class="wbody"><p class="ht it conn">${esc(W.word)}</p><p class="ht small">${esc(when)}</p>${divider}
+      <span class="glow wgl" aria-hidden="true">${glyph}</span><span class="grow"><span class="ht lab">${esc(T(gap === 0 ? 'TODAY · {0}' : gap === 1 ? 'TOMORROW · {0}' : 'IN 2 DAYS · {0}', up(W.title)))}</span><span class="ht it wtap">${T('Tap to receive the transmission')}</span></span><span class="wchev" aria-hidden="true">›</span></summary>
+      <div class="wbody"><p class="ht it conn">${esc(W.word)}</p>${when}${divider}
       ${lab('THE TRANSMISSION', 'h3')}<p class="ht p14">${esc(W.why)}</p>${aries ? `<p class="ht p14">${esc(MJ.ASTRO_NY)}</p>` : ''}${divider}
       ${lab('INVITATION · THREE RECALIBRATIONS', 'h3')}${W.pr.map((x, i) => `<div class="wprac"><span class="glow pi" aria-hidden="true">${['✦', '☽', '✧'][i]}</span><span class="pt"><span class="ht lab">${esc(MJ.BSM[i])}</span><span class="ht p14">${esc(x)}</span></span></div>`).join('')}
       ${eq ? `${divider}<a class="ht link" href="#journey">${T('At every equinox your Book of Moons is ready to check ›')}</a>` : ''}</div></details>`;
