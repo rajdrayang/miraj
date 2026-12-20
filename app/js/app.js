@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.8 · 19 Dec 2026';
+const APP_VERSION = '1.9 · 20 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -301,20 +301,16 @@ const SHIP = `<svg class="ico" width="46" height="46" viewBox="0 0 48 48" aria-h
   <ellipse cx="24" cy="22.6" rx="18" ry="5.6" fill="url(#ufoB)" stroke="#FFFFFF" stroke-width="1"/><ellipse cx="24" cy="21.4" rx="12" ry="2" fill="#FFFFFF" opacity=".55"/>
   <circle class="ufo-l" cx="12.5" cy="23.6" r="1.4" fill="#F5D6E7"/><circle class="ufo-l" style="animation-delay:.3s" cx="18" cy="25.4" r="1.4" fill="#A8F0E0"/><circle class="ufo-l" style="animation-delay:.6s" cx="24" cy="26" r="1.4" fill="#FFF3DC"/><circle class="ufo-l" style="animation-delay:.9s" cx="30" cy="25.4" r="1.4" fill="#9FB6FF"/><circle class="ufo-l" style="animation-delay:1.2s" cx="35.5" cy="23.6" r="1.4" fill="#E58BD0"/></g>
   <path class="mj-tw" d="M7 8 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFFFFF"/><path class="mj-tw" style="animation-delay:.9s" d="M41 33 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#FFF3DC"/><path class="mj-tw" style="animation-delay:1.7s" d="M40 6 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8z" fill="#A8F0E0"/></svg>`;
-const COMPASS = `<svg class="ico compass" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs>
-  <linearGradient id="cmpN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9BD8"/><stop offset=".55" stop-color="#D9489F"/><stop offset="1" stop-color="#8A4FB5"/></linearGradient>
-  <linearGradient id="cmpS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9D2FF"/><stop offset=".55" stop-color="#4A6FE0"/><stop offset="1" stop-color="#2F3D7A"/></linearGradient>
-  <linearGradient id="cmpR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#F5D6E7"/><stop offset=".5" stop-color="#9FB6FF"/><stop offset=".75" stop-color="#A8F0E0"/><stop offset="1" stop-color="#CDBAF7"/></linearGradient>
-  <radialGradient id="cmpF" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F3ECFF"/><stop offset="1" stop-color="#DCD3FA"/></radialGradient></defs>
+const GALAXY = (() => {
+  const orb = (rx, ry, dur, r, col, beg) => `<ellipse cx="24" cy="24" rx="${rx}" ry="${ry}" fill="none" stroke="#9C86F0" stroke-width=".7" stroke-dasharray="1 1.6" opacity=".95"/><circle r="${r}" fill="${col}" stroke="#FFFFFF" stroke-width=".6"><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="M${24 - rx} 24a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0"/></circle>`;
+  return `<svg class="ico galaxy" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="gxC" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFF3DC"/><stop offset=".7" stop-color="#F5D6E7" stop-opacity=".7"/><stop offset="1" stop-color="#CDBAF7" stop-opacity="0"/></radialGradient></defs>
   <circle cx="24" cy="24" r="23" fill="url(#mjGlow)"/>
-  <circle cx="24" cy="24" r="18.2" fill="url(#cmpF)" stroke="url(#cmpR)" stroke-width="3"/>
-  <circle cx="24" cy="24" r="19.9" fill="none" stroke="#FFFFFF" stroke-width=".6" opacity=".9"/>
-  <circle cx="24" cy="24" r="13.6" fill="none" stroke="#B9A2F0" stroke-width=".8" stroke-dasharray="1 2.4" stroke-linecap="round"/>
-  <path d="M24 8.6v3.2M24 36.2v3.2M8.6 24h3.2M36.2 24h3.2" stroke="#6A4FC8" stroke-width="1.4" stroke-linecap="round"/>
-  <g class="cmp-n"><path d="M24 8.5L28.4 24H19.6Z" fill="url(#cmpN)" stroke="#FFFFFF" stroke-width="1" stroke-linejoin="round"/><path d="M24 39.5L19.6 24H28.4Z" fill="url(#cmpS)" stroke="#FFFFFF" stroke-width="1" stroke-linejoin="round"/><path d="M24 11L22.2 21.5" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity=".95"/></g>
-  <circle cx="24" cy="24" r="2.8" fill="#FFFFFF" stroke="#8F7FE0" stroke-width="1"/>
-  <path d="M12.6 15.5A13.5 13.5 0 0 1 20 10.6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".95"/>
-  <path class="mj-tw" d="M40 4.5l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/><path class="mj-tw" style="animation-delay:1.2s" d="M7.5 35l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#FFF3DC" stroke="#E5C98B" stroke-width=".4"/></svg>`;
+  <g class="gx-arms" fill="none" stroke-linecap="round"><path d="M24 24c3-5 10-6 14-2s3 11-3 14" stroke="#E58BD0" stroke-width="1.6"/><path d="M24 24c-3 5-10 6-14 2s-3-11 3-14" stroke="#7F9CF5" stroke-width="1.6"/><path d="M24 24c5 2 6 8 2 11" stroke="#6FD8C2" stroke-width="1.1"/><path d="M24 24c-5-2-6-8-2-11" stroke="#B49CF2" stroke-width="1.1"/>
+  <circle cx="36.5" cy="18" r=".7" fill="#FFFFFF"/><circle cx="11.5" cy="30" r=".7" fill="#FFFFFF"/><circle cx="31" cy="33" r=".5" fill="#F5D6E7"/><circle cx="17" cy="15" r=".5" fill="#A8F0E0"/></g>
+  <g transform="rotate(-18 24 24)">${orb(9, 4.5, 5, 1.8, '#6FD8C2', 0)}${orb(15, 7.5, 9, 2.2, '#E58BD0', -3)}${orb(20.5, 10, 14, 2.6, '#7F9CF5', -8)}</g>
+  <circle cx="24" cy="24" r="8" fill="url(#gxC)"/><circle cx="24" cy="24" r="2.6" fill="#FFFFFF" stroke="#F5D6E7" stroke-width=".6"/>
+  <path class="mj-tw" d="M40 5l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/><path class="mj-tw" style="animation-delay:1.3s" d="M7 37l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#FFF3DC"/></svg>`;
+})();
 const sunSignOf = d => signOf(lonOf('Sun', noon(d)));
 /* a birth chart from the birth date and time (noon when the time is not known), when no profile brings one */
 let natalKey = '', natalVal = null;
@@ -416,7 +412,7 @@ function upcoming() {
   const t0 = now.getTime();
   for (const k of [0, 2]) { const e = ev.find(e => e.k === k && e.t > t0); if (e) out.push([T('{0} in {1}', PHN[k * 2], sgn(e.s)), e.t]); }
   for (const e of wheelNext(now)) if (dn(e.d) - dn(now) <= 60) out.push([wName(e.k), e.d]);
-  for (const l of letters) if (!l.r && isDate(l.o) && l.o > ymd(now) && dn(pd(l.o)) - dn(now) <= 60) out.push([T('A Moon letter opens'), pd(l.o)]);
+  for (const l of letters) if (!l.r && isDate(l.o) && l.o > ymd(now) && dn(pd(l.o)) - dn(now) <= 60) out.push([T('A Quantum letter opens'), pd(l.o)]);
   for (const e of (P && P.events) || []) {
     if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a;
     if (dn(a) <= dn(now) && dn(b) >= dn(now)) out.push([e.title + T(' · now, until {0}', fmt(b)), now]);
@@ -460,7 +456,7 @@ function renderDay() {
 const axDay = () => mins(now) < 240 ? add(now, -1) : now;
 function renderAxis() {
   const d = axDay(), k = ymd(d), a = axis[k] || {}, m = mphase(d), pl = PLANETS[d.getDay()], c = cday(d), s = season(c), clar = a.clarity || 0;
-  let h = pageHead('AXIS · NIGHTLY CHECK-IN', 'Tonight’s Axis', 'Did today make me clearer, or more confused?') + '<div class="cards">';
+  let h = pageHead('AXIS · NIGHTLY CHECK-IN', 'Tonight’s Axis', 'Observing inside to expand outside') + '<div class="cards">';
   h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="${T('Clarity {0}, {1}', n, MJ.CLAR[n - 1])}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
     <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
   h += breathCard();
@@ -502,6 +498,33 @@ function renderWeekly() {
   $('#v-weekly').innerHTML = h;
 }
 
+/* the seed of the week: one intention, and every day a way to help it grow */
+function weekSeedCard() {
+  const k = ymd(sunday(now)), w = weekly[k] || {}, m = mphase(now), tip = MJ.WSEED[now.getDay()][m.idx <= 3 ? 0 : 1];
+  if (!(w.seed || '').trim() || ui.wsEdit === k) return card(`${lab('SEED OF THE WEEK')}<p class="ht p13">${T('Plant one intention for this week. Every day MiRaj gives you a small way to help it grow.')}</p>
+    <label for="wsNew" class="ht ql">${T('This week I grow…')}</label><input id="wsNew" class="field" autocomplete="off" placeholder="${T('More calm in my mornings')}" value="${esc(w.seed || '')}">
+    <button class="btn" data-act="wsPlant" data-k="${k}">${T('Plant it for the week')}</button>`, 'wseed');
+  return card(`<div class="rowsb">${lab('SEED OF THE WEEK')}<button class="linkbtn" data-act="wsEdit" data-k="${k}">${T('Rewrite')}</button></div><p class="ht it echoq">“${esc(w.seed)}”</p>
+    <div class="ht lab2">${T('TODAY, TO HELP IT GROW')}</div><p class="ht p14">${esc(tip)}</p>`, 'wseed');
+}
+/* the whole day, as a small table: tap to open it */
+function dayTable() {
+  const L = agenda(now), mm = mins(now); let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
+  const rows = L.length ? `<table class="dtab"><tbody>${L.map((x, i) => `<tr class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><td><span class="ht tsm">${hm(x.t)}</span></td><td><span class="ht">${esc(x.x)}</span></td></tr>`).join('')}</tbody></table>` : `<p class="ht p14">${T('Nothing planned yet. Tap to plan your day.')}</p>`;
+  return `<a class="glass card dtc" href="#day"><div class="shine" aria-hidden="true"></div><div class="rowsb">${lab('TODAY · THE WHOLE DAY')}<span class="ht small">${esc(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</span></div>${rows}<div class="ht link">${T('Open the whole day ›')}</div></a>`;
+}
+const remTxt = r => { const d = new Date(r); return isNaN(d) ? '' : fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', '') + ' · ' + hm(mins(d)); };
+const CALI = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>`;
+/* a UFO brings shiny stars when a task is done */
+function ufo() {
+  const msg = MJ.CHEERS[Math.floor(Math.random() * MJ.CHEERS.length)];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast(msg); return 0; }
+  const old = $('#ufoFx'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'ufoFx'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `<div class="ufoShip">${SHIP}</div><div class="ufoStars" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<i style="--x:${Math.round((Math.random() * 2 - 1) * 130)}px;--y:${Math.round(70 + Math.random() * 110)}px;--d:${(i * .06).toFixed(2)}s;--s:${Math.round(12 + Math.random() * 12)}px"></i>`).join('')}</div><p class="ufoMsg">${esc(msg)}</p>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 4700); return 4700;
+}
+
 const best = e => e === 'C' ? ['Summer', 'Spring'] : e === 'B' ? ['Autumn'] : ['Winter', 'Spring', 'Summer', 'Autumn'];
 function renderPlan() {
   const c = cday(now), s = season(c), m = mphase(now), wax = T(m.idx <= 3 ? 'a waxing Moon' : m.idx === 4 ? 'the Full Moon' : 'a waning Moon');
@@ -510,21 +533,38 @@ function renderPlan() {
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
   // the seed of this Moon: the intention behind the tasks
   h += seedCards(now);
-  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span></span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button><button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
+  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span>${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
   if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
+  h += weekSeedCard();
   h += card(`${lab('NEW TASK')}<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
     <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
+    <label for="tRem" class="ht ql">Remind me · optional</label><input id="tRem" class="field" type="datetime-local">
     <button class="btn" type="submit">Add task</button></form>`);
   h += `<div class="order" aria-label="${T('Order of the day')}: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
   h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ord">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x]) => `<li><b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
+  h += dayTable();
   h += '</div>';
-  const keep = $('#tTitle') ? $('#tTitle').value : '', keepG = $('#tGoal') ? $('#tGoal').value : '', keepS = $('#seedNew') ? $('#seedNew').value : '';
+  const keepV = ['tTitle', 'tGoal', 'tRem', 'seedNew', 'wsNew'].map(id => [id, $('#' + id) ? $('#' + id).value : '']);
   $('#v-plan').innerHTML = h;
-  if (keep) $('#tTitle').value = keep; if (keepG) $('#tGoal').value = keepG; if (keepS && $('#seedNew') && !$('#seedNew').value) $('#seedNew').value = keepS;
+  for (const [id, v] of keepV) { const el = $('#' + id); if (v && el && !el.value) el.value = v; }
+}
+
+/* your body with the Moon, for those who follow the Moon alone: the phase, and your own sky on that day */
+function moonBodyCard(sd, smp, ssg, sp, today) {
+  const gi = smp.idx === 0 ? 0 : smp.idx <= 3 ? 1 : smp.idx === 4 ? 2 : 3, o = MJ.MBODY[gi], nm_ = [PHN[0], T('Waxing Moon'), PHN[4], T('Waning Moon')][gi];
+  const nt = natal(), bs = nt && typeof nt.Sun === 'number' ? signOf(nt.Sun) : isDate(me().birth) ? sunSignOf(pd(me().birth)) : null;
+  const SL = skyLinks(today ? now : noon(sd)), fl = SL && SL.find(x => !x.hard), hd = SL && SL.find(x => x.hard);
+  let sky = '';
+  if (bs) sky += `<p class="ht p14">${esc(MJ.SUN_MOON[elemLink(ELEM[bs], ELEM[ssg])])}</p>`;
+  if (fl) sky += `<p class="ht p14"><b>${T('Lean on:')}</b> ${esc(fl.title)}. ${esc(MJ.NP[fl.np].flow)}</p>`;
+  if (hd) sky += `<p class="ht p14"><b>Watch:</b> ${esc(hd.title)}. ${esc(MJ.NP[hd.np].hard)}</p>`;
+  return card(`<div class="rowsb">${lab(T('YOUR BODY · {0}', up(nm_)))}${miniMoon(sp, 22)}</div><p class="ht it conn">${esc(o.word)}.</p>
+    <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    ${sky ? `${divider}${lab(bs ? T('IN YOUR SKY · {0} SUN', up(sgn(bs))) : 'IN YOUR SKY', 'h3')}${sky}` : `${divider}<p class="ht small">${T('Add your birth date in Settings › About you to align this with your own sky.')}</p>`}`);
 }
 
 /* the Moon's links to the sky on one day: Moon × Sun … Saturn */
@@ -570,6 +610,7 @@ function renderMoon() {
     ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>${wishOfDay(sd) ? `<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(wishOfDay(sd)))))}</div><p class="ht p14">${esc(MJ.WANT_TIPS[wishOfDay(sd)][mod(dn(sd), 4)])}</p>` : ''}`);
   // for those who follow their cycle with the Moon
   const c = cday(sd);
+  if (!c && !cyc()) h += moonBodyCard(sd, smp, ssg, sp, today);
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab(T('YOUR BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
     <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
@@ -577,7 +618,7 @@ function renderMoon() {
   // the Moon note: the question and the answers only
   h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
     <div class="ht ql">What else did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
-    <label for="noteT" class="ht ql">Insights and feelings</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did this Moon show me today?">${esc(nt.t || '')}</textarea>`);
+    <label for="noteT" class="ht ql">Insights</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did my feelings show me today?">${esc(nt.t || '')}</textarea>`);
 
   h += '</div>';
   $('#v-moon').innerHTML = h;
@@ -766,18 +807,27 @@ function wheelYear(y) {
   if (wheelCache[key]) return wheelCache[key];
   const s = A.Seasons(y), L = [[s.mar_equinox.date, sh ? 'Autumn equinox' : 'Spring equinox'], [s.jun_solstice.date, sh ? 'Winter solstice' : 'Summer solstice'], [s.sep_equinox.date, sh ? 'Spring equinox' : 'Autumn equinox'], [s.dec_solstice.date, sh ? 'Summer solstice' : 'Winter solstice']];
   if (sun != null) { try { const r = A.SearchSunLongitude(sun, A.MakeTime(new Date(y, 0, 1)), 367); if (r && r.date.getFullYear() === y) L.push([r.date, 'Solar return']); } catch (e) {} }
+  L.push([new Date(y, 0, 1), 'New year']);
+  // the lunar new year: the first New Moon from 21 January (the second after the December solstice)
+  ensureEv(new Date(y, 0, 10), new Date(y, 2, 1));
+  const ln = ev.find(e => e.k === 0 && e.t >= new Date(y, 0, 21)); if (ln) L.push([ln.t, 'Lunar new year']);
   return wheelCache[key] = L.map(([t, k]) => ({t, k, d: new Date(t.getFullYear(), t.getMonth(), t.getDate())})).sort((a, b) => a.t - b.t);
 }
 const wheelNext = d => wheelYear(d.getFullYear()).concat(wheelYear(d.getFullYear() + 1)).filter(e => dn(e.d) >= dn(d));
 const wName = k => MJ.WHEEL[k].title;
 function wheelToday(d) {
-  const e = wheelNext(d)[0]; if (!e) return '';
-  const gap = dn(e.d) - dn(d); if (gap > 1) return '';
-  const W = MJ.WHEEL[e.k], sr = e.k === 'Solar return';
-  return card(`<div class="glow sgl" aria-hidden="true">${sr ? '✦' : '☉'}</div>${lab(gap === 0 ? (sr ? 'TODAY · YOUR NEW YEAR' : 'TODAY · THE WHEEL OF THE YEAR') : T(gap === 1 ? 'TOMORROW · THE WHEEL OF THE YEAR' : 'IN {0} DAYS · THE WHEEL OF THE YEAR', gap))}
-    <h2 class="ht ttl h2">${esc(W.title)}</h2><p class="ht it conn">${esc(W.word)}</p><p class="ht p14">${esc(W.text)}</p>
-    <p class="ht small">${esc(T('{0} at {1}', fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''), hm(mins(e.t))))}</p>${divider}
-    ${lab('INVITATION', 'h3')}<p class="ht it msg">${esc(W.invite)}</p>`, 'center wheelc');
+  return wheelNext(d).filter(e => dn(e.d) - dn(d) <= 1).map(e => {
+    const gap = dn(e.d) - dn(d), W = MJ.WHEEL[e.k], sr = e.k === 'Solar return', ny = e.k === 'New year' || e.k === 'Lunar new year';
+    const eq = /equinox/.test(e.k), aries = eq && e.t.getMonth() === 2, open = ui.wheelOpen === e.k + ymd(e.d);
+    const when = ny && e.k === 'New year' ? fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '') : T('{0} at {1}', fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''), hm(mins(e.t)));
+    const glyph = sr ? '✦' : ny ? '☽' : '☉';
+    return `<details class="glass card wheelc"${open ? ' open' : ''} data-wk="${esc(e.k + ymd(e.d))}"><div class="shine" aria-hidden="true"></div><summary>
+      <span class="glow wgl" aria-hidden="true">${glyph}</span><span class="grow"><span class="ht lab">${esc(T(gap === 0 ? 'TODAY · {0}' : 'TOMORROW · {0}', up(W.title)))}</span><span class="ht it wtap">${T('Tap to receive the transmission')}</span></span><span class="wchev" aria-hidden="true">›</span></summary>
+      <div class="wbody"><p class="ht it conn">${esc(W.word)}</p><p class="ht small">${esc(when)}</p>${divider}
+      ${lab('THE TRANSMISSION', 'h3')}<p class="ht p14">${esc(W.why)}</p>${aries ? `<p class="ht p14">${esc(MJ.ASTRO_NY)}</p>` : ''}${divider}
+      ${lab('INVITATION · THREE RECALIBRATIONS', 'h3')}${W.pr.map((x, i) => `<div class="wprac"><span class="glow pi" aria-hidden="true">${['✦', '☽', '✧'][i]}</span><span class="pt"><span class="ht lab">${esc(MJ.BSM[i])}</span><span class="ht p14">${esc(x)}</span></span></div>`).join('')}
+      ${eq ? `${divider}<a class="ht link" href="#journey">${T('At every equinox your Book of Moons is ready to check ›')}</a>` : ''}</div></details>`;
+  }).join('');
 }
 function wheelCard() {
   const y = now.getFullYear(), L = wheelNext(now).slice(0, 5), all_ = wheelYear(y), cx = 150, cy = 140, R = 96;
@@ -786,6 +836,7 @@ function wheelCard() {
   let pts = '';
   for (const e of all_) {
     const l = lonA(e.t), [x, yy] = pos(l, R), [lx, ly] = pos(l, R + 16), sr = e.k === 'Solar return', dx = lx - cx, anc = dx > 20 ? 'start' : dx < -20 ? 'end' : 'middle';
+    if (e.k === 'New year' || e.k === 'Lunar new year') { pts += `<circle cx="${f1(x)}" cy="${f1(yy)}" r="3.4" fill="#A8F0E0" stroke="#FFFFFF" stroke-width="1"/>`; continue; }
     pts += sr ? `<path d="M${f1(x)} ${f1(yy - 8)}l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#FFF3DC" stroke="#8F7FE0" stroke-width="1"/>`
       : `<circle cx="${f1(x)}" cy="${f1(yy)}" r="7" fill="#FFFFFF" stroke="#8F7FE0" stroke-width="1.2"/><text x="${f1(lx)}" y="${f1(ly + (ly > cy + 20 ? 9 : ly < cy - 20 ? -2 : 3.5))}" text-anchor="${anc}" class="svgt">${esc(up(T(e.k.split(' ')[0])))}</text>`;
   }
@@ -793,12 +844,12 @@ function wheelCard() {
   const svg = `<svg class="wheel" viewBox="-30 0 360 280" role="img" aria-label="${esc(T('The wheel of the year, with today’s place on it'))}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="url(#mjHolo)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R - 14}" fill="none" stroke="url(#mjHolo)" stroke-width=".7" stroke-dasharray="1 5" stroke-linecap="round"/>
     <circle cx="${cx}" cy="${cy}" r="34" fill="url(#mjGlow)"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" class="sun">☉</text>${pts}
     <circle cx="${f1(tx)}" cy="${f1(ty)}" r="13" fill="url(#mjGlow)"/><circle cx="${f1(tx)}" cy="${f1(ty)}" r="4.5" fill="#E58BD0" stroke="#FFFFFF" stroke-width="1.2"/></svg>`;
-  return card(`${lab('THE WHEEL OF THE YEAR')}<p class="ht p13">${T('The Sun’s turning points: solstices, equinoxes and, as a star, your solar return. The pink dot is today.')}</p>${svg}
+  return card(`${lab('THE WHEEL OF THE YEAR')}<p class="ht p13">${T('The Sun’s turning points: solstices, equinoxes, the new years (in green) and, as a star, your solar return. The pink dot is today.')}</p>${svg}
     <ul class="uplist">${L.map(e => { const n = dn(e.d) - dn(now); return `<li><span class="ht">${esc(wName(e.k))}</span><b class="ht">${fmt(e.d)} · ${n <= 0 ? T('today') : T('in {0}d', n)}</b></li>`; }).join('')}</ul>
     ${natal() ? '' : `<p class="ht small">${T('Add your birth date in Settings › About you to see your solar return.')}</p>`}`);
 }
 
-/* Moon letters: sealed until the day you choose */
+/* Quantum letters: sealed until the day you choose */
 const birthDay = () => { const b = me().birth || (P && P.birth && P.birth.date); return isDate(b) ? pd(b) : null; };
 function letterWhen() {
   const t0 = dn(now), out = [];
@@ -821,7 +872,7 @@ function letterToday() {
 function lettersCard() {
   const W = letterWhen(); if (!W.some(x => x[0] === ui.lw)) ui.lw = W[0][0];
   const sealed = letters.filter(l => !l.r).sort((a, b) => a.o < b.o ? -1 : 1), read = letters.filter(l => l.r).sort((a, b) => a.r < b.r ? 1 : -1);
-  return card(`${lab('MOON LETTERS')}<p class="ht p13">${T('Write to your future self. The letter stays sealed until the day you choose, then opens on Today.')}</p>
+  return card(`${lab('QUANTUM LETTERS')}<p class="ht p13">${T('Write to your future self. The letter stays sealed until the day you choose, then opens on Today.')}</p>
     <label for="letterT" class="ht ql">${T('Dear me…')}</label><textarea id="letterT" class="field" rows="5" data-in="letter" placeholder="${T('What do you want to tell yourself?')}">${esc(ui.letter || '')}</textarea>
     <div class="ht ql">${T('Open it on')}</div><div class="chips opts when">${W.map(([k, l, d]) => `<button class="chip${ui.lw === k ? ' on' : ''}" data-act="letterWhen" data-v="${k}" aria-pressed="${ui.lw === k}"><span>${esc(l)}</span><small>${esc(fmt(d, {day: 'numeric', month: 'short', year: 'numeric'}))}</small></button>`).join('')}</div>
     <button class="btn" data-act="letterSeal">Seal the letter</button>
@@ -856,6 +907,9 @@ function twoCirclesCard() {
       <div class="ht ql">${T('Your Winters and their Moons')}</div><div class="wints">${st.slice(-6).reverse().map(x => { const D = pd(x); return `<span class="wint">${miniMoon(A.MoonPhase(noon(D)) / 360, 22)}<span class="ht small">${esc(fmt(D, {day: 'numeric', month: 'short'}))}</span></span>`; }).join('')}</div>
       <p class="ht small">${T('Every rhythm is natural. It can change from cycle to cycle, and it often moves with the seasons of your life.')}</p>`;
   } else body = `<p class="ht p13">${cyc() ? T('Mark the day your Winter began on the Moon tab to see your inner circle.') : T('Choose Moon and my cycle in Settings to see your own cycle as an inner circle.')}</p>`;
+  const ri = rhythmOf(now);
+  body += `${divider}${lab('THE FOUR MOMENTS', 'h3')}<p class="ht p13">${T('The Moon’s month and a menstrual cycle move through the same four moments, like four seasons. When your season meets the Moon’s, the energy doubles; when they differ, you hold both, and that is natural too.')}</p>
+    ${MJ.MOMENTS.map(([t, x], i) => `<div class="moment${i === ri ? ' on' : ''}">${miniMoon([.001, .25, .5, .75][i], 24)}<div class="grow"><div class="ht b14">${esc(t)}${i === ri ? ` <span class="w4">· ${T('the Moon now')}</span>` : ''}</div><p class="ht p13">${esc(x)}</p></div></div>`).join('')}`;
   return card(`${lab('TWO CIRCLES')}<p class="ht p13">${c ? T('Outside, the Moon’s month. Inside, your cycle. The pink dot is the Moon today; the diamond is where the Moon stood when your Winter began.') : T('The Moon’s month, from New Moon to New Moon. The pink dot is the Moon today.')}</p>${svg}${body}`);
 }
 
@@ -884,16 +938,50 @@ function pageBody(pg) {
   if (N.length) h += `<div class="ht lab2">${T('MOON NOTES')}</div>` + N.map(k => { const n = notes[k], D = pd(k), m = mphase(D); return `<div class="pnote"><div class="row1">${miniMoon(m.p, 18)}<span class="ht b135">${esc(fmt(D, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))} · ${esc(m.name)}</span></div>${(n.f || []).length ? `<p class="ht small">${esc(lower((n.f || []).map(feelN)))}</p>` : ''}${(n.t || '').trim() ? `<p class="ht p14 lettertxt">${esc(n.t)}</p>` : ''}</div>`; }).join('');
   return h;
 }
+/* the year book: after 13 Moons, every page with its own images */
+function yearInfo() {
+  const first = [...Object.keys(notes), ...Object.keys(axis), ...Object.keys(joy), ...Object.keys(seeds)].filter(isDate).sort()[0];
+  if (!first) return {n: 0};
+  let L = luna(pd(first)), n = 0; const cur = luna(now);
+  while (L && n < 14) { n++; if (cur && L.k === cur.k) break; L = luna(add(L.to, 1)); }
+  return {n, first};
+}
+const eqNear = d => wheelNext(add(d, -3)).find(e => /equinox/.test(e.k) && Math.abs(dn(e.d) - dn(d)) <= 3);
 function bookCard() {
-  const P_ = moonPages(), cur = luna(now);
+  const P_ = moonPages(), cur = luna(now), Y = yearInfo(), eq = eqNear(now);
+  const dots = `<div class="ydots" aria-hidden="true">${Array.from({length: 13}, (_, i) => `<span class="${i < Y.n ? 'on' : ''}">${miniMoon(i < Y.n ? .5 : .001, 16)}</span>`).join('')}</div>`;
   return card(`${lab('BOOK OF MOONS')}<p class="ht p13">${T('Every Moon becomes a page: your seed, your Moon notes and how you felt. Save a page to keep it, print it or share it.')}</p>
+    ${eq ? `<div class="eqnote"><span class="glow" aria-hidden="true">☉</span><p class="ht p14">${esc(T('The {0} is here: a moment to read back through your pages and see how far you have come.', MJ.WHEEL[eq.k].title))}</p></div>` : ''}
+    ${dots}${Y.n >= 13 ? `<p class="ht p14">${T('Your year book is ready: thirteen Moons of your journey, with images.')}</p><button class="btn" data-act="yearSave">Open my year book</button>` : `<p class="ht small">${esc(T('Moon {0} of 13. After a full year of Moons, your book with images will be ready here.', Y.n || 1))}</p>`}
     ${P_.length ? P_.map((pg, i) => `<details class="remd mpage"${i === 0 && cur && pg.L.k !== cur.k ? ' open' : ''}><summary class="ht ql">${miniMoon(0.001, 18)}<span>${esc(range(pg.L))}${cur && pg.L.k === cur.k ? ` <span class="w4">· ${T('this Moon')}</span>` : ''}</span></summary>${pageBody(pg)}<button class="seg" data-act="pageSave" data-k="${pg.L.k}">Save this page</button></details>`).join('')
       : `<p class="ht p14">${T('Your first page starts now: on the day of the New Moon, plant a seed on the Plan tab, and write Moon notes on the Moon tab.')}</p>`}`);
+}
+const cleanBody = h => h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/ class="([^"]*)"/g, (_, c) => { const w = c.split(' '), k = ['pnote', 'lettertxt', 'it'].filter(x => w.includes(x)); return w.includes('lab2') ? ' class="lab"' : k.length ? ` class="${k.join(' ')}"` : ''; });
+async function shareFile(file, title) {
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title}); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); return true;
+}
+/* a self-made picture for each page: the phases of that Moon over a starry sky */
+function pageArt(L, i) {
+  const W = 480, H = 150, f1 = v => v.toFixed(1), hue = ['#F5D6E7', '#CDBAF7', '#9FB6FF', '#A8F0E0'][i % 4];
+  let st = ''; for (let j = 0; j < 26; j++) { const x = (j * 97 + i * 53) % W, y = (j * 61 + i * 29) % H, r = (j % 3) * .5 + .6; st += `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" opacity="${.35 + (j % 4) * .15}"/>`; }
+  let m = ''; for (let j = 0; j < 7; j++) { const p = (j + 1) / 8, x = 60 + j * 60, r = j === 3 ? 22 : 14; m += `<circle cx="${x}" cy="75" r="${r}" fill="#1E2E5F" stroke="${hue}" stroke-width=".8"/><path d="${litPath(p, r, x, 75)}" fill="#FFF8EE"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(range(L))}" style="border-radius:18px;display:block;margin:14px 0"><defs><linearGradient id="yb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F3D7A"/><stop offset=".6" stop-color="#1E2E5F"/><stop offset="1" stop-color="${hue}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#yb${i})"/>${st}<path d="M20 120 Q240 ${f1(60 + i * 3)} 460 120" fill="none" stroke="${hue}" stroke-width=".8" stroke-dasharray="2 5" opacity=".8"/>${m}</svg>`;
+}
+async function yearSave() {
+  const pages = moonPages().slice().reverse(); if (!pages.length) return;
+  const a = pages[0].L, b = pages[pages.length - 1].L, name = 'miraj-year-book-' + a.k + '.html';
+  const cover = `<svg viewBox="0 0 480 220" width="100%" style="border-radius:22px;display:block"><defs><radialGradient id="ybc" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#4A3F8F"/><stop offset="1" stop-color="#0D1533"/></radialGradient></defs><rect width="480" height="220" fill="url(#ybc)"/>${Array.from({length: 13}, (_, i) => { const ang = i / 13 * 2 * Math.PI - Math.PI / 2, x = 240 + 160 * Math.cos(ang), y = 110 + 80 * Math.sin(ang); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="#1E2E5F" stroke="#CDBAF7" stroke-width=".7"/><path d="${litPath((i + 1) / 14, 10, x, y)}" fill="#FFF8EE"/>`; }).join('')}<circle cx="240" cy="110" r="26" fill="#FFF3DC" opacity=".9"/><circle cx="240" cy="110" r="40" fill="#F5D6E7" opacity=".15"/></svg>`;
+  const body = pages.map((pg, i) => `<section><div class="k">${esc(T('MOON {0}', i + 1))}</div><h2>${esc(range(pg.L))}</h2>${pageArt(pg.L, i)}${cleanBody(pageBody(pg)) || `<p class="it">${esc(T('A quiet Moon.'))}</p>`}</section>`).join('');
+  const doc = `<!DOCTYPE html><html lang="${PT ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(T('Your year book'))}</title>
+<style>body{margin:0;padding:32px 18px;font:16px/1.6 Georgia,serif;color:#24306E;background:linear-gradient(180deg,#F3EEF9,#D3D7F2) fixed}main{max-width:560px;margin:0 auto}section,header{padding:28px 24px;margin:0 0 22px;border-radius:24px;background:rgba(255,255,255,.82);box-shadow:0 18px 40px rgba(69,78,147,.2)}h1,h2{font-weight:300;letter-spacing:.08em;text-transform:uppercase;margin:6px 0}h1{font-size:30px}h2{font-size:22px}.lab,.k{font:11px/1.4 sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6A4FC8;margin-top:18px}.it{font-style:italic;font-size:19px}p{margin:6px 0}.pnote{border-top:1px solid #CDBAF7;padding:10px 0}.lettertxt{white-space:pre-wrap}footer{margin:10px 0 30px;font:12px sans-serif;color:#5A5B9F;text-align:center}@media print{section,header{break-inside:avoid;box-shadow:none}}</style></head>
+<body><main><header><div class="k">MiRaj · ${esc(up(T('Book of Moons')))}</div><h1>${esc(T('Your year book'))}</h1><p class="it">${esc(fmt(a.from, {day: 'numeric', month: 'long', year: 'numeric'}) + ' – ' + fmt(b.to, {day: 'numeric', month: 'long', year: 'numeric'}))}</p>${cover}</header>${body}<footer>${esc(T('Written with MiRaj, thirteen Moons of your journey.'))}</footer></main></body></html>`;
+  await shareFile(new File([doc], name, {type: 'text/html'}), T('Your year book'));
 }
 async function pageSave(k) {
   const L = luna(pd(k)); if (!L) return;
   const pg = moonPage(L), name = 'miraj-moon-' + k + '.html';
-  const body = pageBody(pg).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/ class="([^"]*)"/g, (_, c) => { const w = c.split(' '), k = ['pnote', 'lettertxt', 'it'].filter(x => w.includes(x)); return w.includes('lab2') ? ' class="lab"' : k.length ? ` class="${k.join(' ')}"` : ''; });
+  const body = cleanBody(pageBody(pg));
   const doc = `<!DOCTYPE html><html lang="${PT ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(T('Book of Moons'))} · ${esc(range(L))}</title>
 <style>body{margin:0;padding:40px 24px;font:16px/1.6 Georgia,serif;color:#24306E;background:linear-gradient(180deg,#F3EEF9,#D3D7F2) fixed}main{max-width:560px;margin:0 auto;padding:32px 28px;border-radius:24px;background:rgba(255,255,255,.8);box-shadow:0 18px 40px rgba(69,78,147,.2)}h1{font-weight:300;letter-spacing:.08em;text-transform:uppercase;font-size:28px;margin:0 0 4px}.lab,.k{font:11px/1.4 sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6A4FC8;margin-top:22px}.it{font-style:italic;font-size:20px}p{margin:6px 0}.pnote{border-top:1px solid #CDBAF7;padding:10px 0}.lettertxt{white-space:pre-wrap}footer{margin-top:28px;font:12px sans-serif;color:#5A5B9F;text-align:center}</style></head>
 <body><main><div class="k">MiRaj · ${esc(up(T('Book of Moons')))}</div><h1>${esc(range(L))}</h1>${body}<footer>${esc(T('Written with MiRaj, from one New Moon to the next.'))}</footer></main></body></html>`;
@@ -907,7 +995,7 @@ async function pageSave(k) {
 const bGroup = i => i === 0 || i === 7 ? 'n' : i <= 3 ? 'w' : i === 4 ? 'f' : 'l';
 function breathCard() {
   const B = MJ.BREATH[bGroup(mphase(now).idx)], pat = B.steps.map(x => x[1]).join(' · ');
-  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 3 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
+  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 5 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
     <p class="ht p14">${esc(B.why)}</p><p class="ht small">${esc(T('Pace {0} seconds. With a soft tone if you like: turn the sound off or on while you breathe.', pat))}</p>
     <button class="btn" data-act="breathe">Begin</button>`);
 }
@@ -920,7 +1008,7 @@ function breathStart() {
   veil(`<div class="ht lab">${T('BREATHE WITH THE MOON')}</div><h2 class="ht ttl h2">${esc(B.name)}</h2><div class="brStage"><div class="brOrb" id="brOrb"></div></div>
     <p class="ht it brTxt" id="brTxt" aria-live="polite"></p><p class="ht small" id="brLeft"></p>
     <div class="g2 brBtns"><button class="seg" data-act="breathSound" aria-pressed="${!!S.sound}">${S.sound ? T('Sound on') : T('Sound off')}</button><button class="seg" data-act="veilClose">${T('Close')}</button></div>`, 'breath');
-  br = {B, i: 0, end: Date.now() + 180000, t: null, iv: null, ac: null, g: null};
+  br = {B, i: 0, end: Date.now() + 300000, t: null, iv: null, ac: null, g: null};
   if (S.sound) breathSound(true);
   br.iv = setInterval(() => { if (!br) return; const s = Math.max(0, Math.ceil((br.end - Date.now()) / 1000)), el = $('#brLeft'); if (el) el.textContent = s ? T('{0} left', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : ''; }, 500);
   breathStep();
@@ -940,30 +1028,38 @@ function breathStep() {
   if (kind !== 'hold') o.style.transform = kind === 'in' ? 'scale(1)' : 'scale(.5)';
   o.classList.toggle('hold', kind === 'hold');
   $('#brTxt').textContent = T(kind === 'in' ? 'Breathe in' : kind === 'out' ? 'Breathe out' : 'Hold');
-  if (br.g) { const t = br.ac.currentTime, gg = br.g.gain; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); if (kind !== 'hold') gg.linearRampToValueAtTime(kind === 'in' ? .22 : .05, t + sec); }
+  if (br.g) { const t = br.ac.currentTime, gg = br.g.gain; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); if (kind !== 'hold') gg.linearRampToValueAtTime(kind === 'in' ? .14 : .04, t + sec); breathChime(); }
   br.t = setTimeout(breathStep, sec * 1000);
 }
+/* the tone: pure, high and soft sines (a note and its fifth), a slow shimmer, a little space, and a small chime when the breath turns */
 function breathSound(on) {
   if (!br) return;
   if (on && !br.ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const ac = new AC(), g = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = 0; g.connect(lp).connect(ac.destination);
-    br.B.hz.forEach((hz, i) => { const o = ac.createOscillator(), og = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = hz; og.gain.value = .5 / br.B.hz.length; lfo.frequency.value = .13 + i * .07; lg.gain.value = 1.2; lfo.connect(lg).connect(o.detune); o.connect(og).connect(g); o.start(); lfo.start(); });
-    g.gain.linearRampToValueAtTime(.08, ac.currentTime + 1.5);
-    br.ac = ac; br.g = g;
-  } else if (!on && br.ac) { br.ac.close().catch(() => {}); br.ac = null; br.g = null; }
+    const ac = new AC(), g = ac.createGain(), lp = ac.createBiquadFilter(), dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(), out = ac.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 3200; g.gain.value = 0; out.gain.value = .9;
+    dl.delayTime.value = .42; fb.gain.value = .32; wet.gain.value = .35;
+    g.connect(lp); lp.connect(out); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(out); out.connect(ac.destination);
+    br.B.hz.forEach((hz, i) => { const o = ac.createOscillator(), og = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.value = hz; og.gain.value = (i ? .28 : .5) / br.B.hz.length; lfo.frequency.value = .09 + i * .05; lg.gain.value = 2.5; lfo.connect(lg).connect(o.detune); o.connect(og).connect(g); o.start(); lfo.start(); });
+    g.gain.linearRampToValueAtTime(.06, ac.currentTime + 2);
+    br.ac = ac; br.g = g; br.out = lp;
+  } else if (!on && br.ac) { br.ac.close().catch(() => {}); br.ac = null; br.g = null; br.out = null; }
+}
+function breathChime() {
+  if (!br || !br.ac || !br.out) return;
+  const ac = br.ac, t = ac.currentTime, hz = br.B.hz[0] * 2;
+  [1, 2.76].forEach((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? .012 : .035, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + (i ? 1.2 : 2.6)); o.connect(g).connect(br.out); o.start(t); o.stop(t + 2.7); });
 }
 function breathStop() { if (!br) return; clearTimeout(br.t); clearInterval(br.iv); if (br.ac) br.ac.close().catch(() => {}); br = null; }
 
 /* the Journey link, on Today and Insight */
 function journeyLink() {
   const L = luna(now), P_ = L && luna(add(L.from, -1)), fresh = L && dn(now) - dn(L.from) <= 3 && P_ && !moonPage(P_).empty;
-  return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="ship">${COMPASS}</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('Breathe with the Moon, your two circles, the wheel of the year, Moon letters and your Book of Moons.')}</div></div></a>`;
+  return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="ship">${GALAXY}</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('The wheel of the year, your two circles, your Book of Moons and Quantum letters.')}</div></div></a>`;
 }
 function renderJourney() {
   let h = pageHead('INSIGHT · YOUR JOURNEY', 'Your Journey', 'Your Moons, your seasons and your words, gathered over time.') + '<div class="cards">';
-  h += breathCard() + twoCirclesCard() + wheelCard() + lettersCard() + bookCard();
+  h += wheelCard() + twoCirclesCard() + bookCard() + lettersCard();
   h += '</div>';
   const keep = $('#letterT') ? $('#letterT').value : null; if (keep != null) ui.letter = keep;
   $('#v-journey').innerHTML = h;
@@ -1006,13 +1102,16 @@ function renderSettings() {
   const ro = remOpts(), rr = remRange(), nRem = buildReminders(rr.from, REM_DAYS).length, titles = routineTitles();
   const tog = (k, l) => `<button class="chip${ro[k] ? ' on' : ''}" data-act="remopt" data-k="${k}" aria-pressed="${!!ro[k]}">${l}</button>`;
   h += card(`${lab('NOTIFICATIONS')}<p class="ht p14">MiRaj puts your reminders into the iPhone Calendar, so they ring on time, even offline. Nothing leaves your phone.</p>
-    <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('moon', 'Moon phases')}${cyc() ? tog('seasons', 'Body seasons') : ''}${tog('dates', 'Fixed dates')}</div>
+    <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('tasks', 'Task reminders')}${tog('moon', 'Moon phases')}${cyc() ? tog('seasons', 'Body seasons') : ''}${tog('dates', 'Fixed dates')}</div>
     ${ro.routine && titles.length ? `<details class="remd"><summary class="ht ql">${T('Choose routine items ({0} of {1})', titles.length - titles.filter(t => ro.skip.includes(t)).length, titles.length)}</summary><div class="chips">${titles.map(t => `<button class="chip${ro.skip.includes(t) ? '' : ' on'}" data-act="remskip" data-t="${esc(t)}" aria-pressed="${!ro.skip.includes(t)}">${esc(t)}</button>`).join('')}</div></details>` : ''}
     <p class="ht p13">${T(cyc() ? 'Routine items ring at their time. Moon phases, body seasons and fixed dates ring at 08:00 on the day; fixed dates also one week before.' : 'Routine items ring at their time. Moon phases and fixed dates ring at 08:00 on the day; fixed dates also one week before.')}</p>
     <button class="btn" data-act="rem">${esc(T('Add {0} to {1} to Calendar', fmt(rr.from), fmt(rr.to)))}</button>
     <span class="ht small saved" id="remMsg" role="status">${T('About {0} reminders.', nRem)}</span>
     <p class="ht p13">Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MiRaj in the Calendar app and choose it, so you can hide or delete all MiRaj reminders at once.</p>
-    ${meta.remUntil ? `<p class="ht p13">${esc(T('Added until {0}. That evening a reminder asks you to add the next 4 weeks.', fmt(pd(meta.remUntil), {day: 'numeric', month: 'long'})))} <button class="linkbtn" data-act="remreset">Start again from today</button></p>` : ''}`);
+    ${meta.remUntil ? `<p class="ht p13">${esc(T('Added until {0}. That evening a reminder asks you to add the next 4 weeks.', fmt(pd(meta.remUntil), {day: 'numeric', month: 'long'})))} <button class="linkbtn" data-act="remreset">Start again from today</button></p>` : ''}
+    ${divider}${lab('MIRAJ NOTIFICATIONS', 'h3')}<p class="ht p13">${T('MiRaj can also send its own notifications for your task reminders and your agenda. On iPhone they work when MiRaj is on the Home Screen (iOS 16.4 or later), and they arrive while MiRaj is open or was used a moment ago. For reminders that always ring, also add them to your Calendar.')}</p>
+    ${ntfOk() ? `<div class="chips"><button class="chip${S.ntf ? ' on' : ''}" data-act="ntfOn" aria-pressed="${!!S.ntf}">${T('Task reminders')}</button>${S.ntf ? `<button class="chip${S.ntfAg ? ' on' : ''}" data-act="ntfAg" aria-pressed="${!!S.ntfAg}">${T('My agenda')}</button>` : ''}</div>` : ''}
+    <button class="seg" data-act="ntfOn">${!ntfOk() ? T('Turn on notifications') : S.ntf ? T('Turn off notifications') : T('Turn on notifications')}</button><span class="ht small saved" id="ntfMsg" role="status"></span>`);
   h += card(`${lab('LOOK')}<div class="g3">${seg('look', 'auto', S.look, 'Auto')}${seg('look', 'day', S.look, 'Day')}${seg('look', 'night', S.look, 'Night')}</div>
     <p class="ht p13">${esc(place() && st ? T('Auto turns MiRaj dark after sunset (today {0} to {1} in {2}).', hm(mins(st.rise)), hm(mins(st.set)), loc.name || T('your place')) : loc ? T('Auto turns MiRaj dark after sunset. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place.') : T('Auto turns MiRaj dark after sunset, using 06:00 to 18:30 until you set your place.'))}</p>
     <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>`);
@@ -1087,7 +1186,12 @@ function useBackup(j) {
    A web app on iPhone cannot ring on its own without a server, so MiRaj writes the
    reminders into a calendar file. The Calendar rings them on time, even offline. */
 const REM_DAYS = 28;
-const remOpts = () => Object.assign({routine: true, moon: true, seasons: true, dates: true, skip: []}, S.rem || {});
+const remOpts = () => Object.assign({routine: true, tasks: true, moon: true, seasons: true, dates: true, skip: []}, S.rem || {});
+function taskEvent(id, t) {
+  const d = new Date(t.rem), m = d.getHours() * 60 + d.getMinutes();
+  return {uid: 't-' + id + '-' + hash(t.rem), start: 'DTSTART:' + icsLocal(d, m), end: 'DTEND:' + icsLocal(d, m + 15), title: t.title, desc: t.goal || T('A task from your MiRaj plan.'), alarms: ['-PT0M']};
+}
+async function icsShare(E, name) { await shareFile(new File([toIcs(E)], name, {type: 'text/calendar'}), 'MiRaj'); }
 const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const enc = new TextEncoder();
 function icsFold(line) {
@@ -1136,6 +1240,7 @@ function buildReminders(from, days) {
       E.push({uid: 'm-' + icsUTC(e.t), start: 'DTSTART;VALUE=DATE:' + icsDate(d), end: 'DTEND;VALUE=DATE:' + icsDate(add(d, 1)), title: T('{0} in {1}', PHN[idx], sgn(e.s)) + ' · ' + hm(mins(e.t)), desc: PH[idx][0] + '. ' + PH[idx][1], alarms: ['PT8H']});
     }
   }
+  if (o.tasks) for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem && !isNaN(new Date(t.rem)) && new Date(t.rem) > now) E.push(taskEvent(id, t));
   if (o.dates) for (const e of (P && P.events) || []) {
     if (!isDate(e.from)) continue;
     const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a, uid = 'e-' + e.from + '-' + hash(e.title);
@@ -1219,7 +1324,13 @@ const ACT = {
   rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
   wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },
   np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); },
-  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done && joyCount(new Date()) === 3) toast('Three things done today: a reward is waiting in Insight.'); } },
+  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done) { const w = ufo(); if (joyCount(new Date()) === 3) setTimeout(() => toast('Three things done today: a reward is waiting in Insight.'), w); } } },
+  taskCal: b => { const t = tasks[b.dataset.id]; if (t && t.rem) icsShare([taskEvent(b.dataset.id, t)], 'miraj-task.ics'); },
+  wsPlant: b => { const el = $('#wsNew'), v = el ? el.value.trim() : ''; if (!v) { toast(T('Write your intention first.')); if (el) el.focus(); return; } const w = weekly[b.dataset.k] || (weekly[b.dataset.k] = {}); w.seed = v; ui.wsEdit = null; save(); renderPlan(); toast(T('Your seed of the week is planted.')); },
+  wsEdit: b => { ui.wsEdit = b.dataset.k; renderPlan(); const f = $('#wsNew'); if (f) f.focus(); },
+  yearSave: () => yearSave(),
+  ntfOn: () => ntfToggle(),
+  ntfAg: () => { S.ntfAg = !S.ntfAg; save(); renderSettings(); },
   del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast(T('Task deleted.'), T('Undo'), () => { tasks[id] = t; save(); renderPlan(); }); },
   clearDone: () => { const gone = Object.entries(tasks).filter(([, t]) => t.done); for (const [id] of gone) delete tasks[id]; save(); renderPlan(); toast(T(gone.length === 1 ? '{0} done task cleared.' : '{0} done tasks cleared.', gone.length), T('Undo'), () => { for (const [id, t] of gone) tasks[id] = t; save(); renderPlan(); }); },
   mprev: () => { ui.mv = new Date(ui.mv.getFullYear(), ui.mv.getMonth() - 1, 1); renderMoon(); },
@@ -1315,12 +1426,14 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   if (e.target.id !== 'tForm') return; e.preventDefault();
   const title = $('#tTitle').value.trim(); if (!title) { $('#tTitle').focus(); return; }
-  tasks['t' + Date.now().toString(36)] = {title, p: ui.np, e: ui.ne, goal: $('#tGoal').value.trim(), done: false, created: new Date().toISOString()};
-  save(); $('#tTitle').value = ''; $('#tGoal').value = ''; renderPlan(); toast('Task added.');
+  const rem = $('#tRem') ? $('#tRem').value : '';
+  tasks['t' + Date.now().toString(36)] = Object.assign({title, p: ui.np, e: ui.ne, goal: $('#tGoal').value.trim(), done: false, created: new Date().toISOString()}, rem ? {rem} : {});
+  save(); $('#tTitle').value = ''; $('#tGoal').value = ''; if ($('#tRem')) $('#tRem').value = ''; renderPlan(); toast(rem ? T('Task added. Reminder {0}.', remTxt(rem)) : 'Task added.');
 });
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
 $('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClose(); });
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; }, true);
 
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
@@ -1333,8 +1446,33 @@ function updReload() {
   try { sessionStorage.setItem('mjUpdated', '1'); } catch (e) {}
   updReady = false; location.reload();
 }
+/* MiRaj's own notifications: task reminders and, if chosen, the agenda */
+const ntfOk = () => 'Notification' in window && Notification.permission === 'granted';
+async function notify(title, body, view, tag) {
+  const opt = {body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: {view}};
+  try { const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) { await reg.showNotification(title, opt); return; } } catch (e) {}
+  try { new Notification(title, opt); } catch (e) { toast(title); }
+}
+async function ntfToggle() {
+  if (!('Notification' in window)) { flash('#ntfMsg', T('This browser cannot show notifications. On iPhone, open MiRaj from the Home Screen (iOS 16.4 or later).')); return; }
+  if (S.ntf && ntfOk()) { S.ntf = false; save(); renderSettings(); return; }
+  let p = Notification.permission;
+  if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
+  if (p === 'granted') { S.ntf = true; save(); renderSettings(); notify('MiRaj', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }
+  else flash('#ntfMsg', T('Notifications are blocked. Allow them in iPhone Settings › Notifications › MiRaj.'));
+}
+function ntfTick() {
+  if (!S.ntf || !ntfOk()) return;
+  const t0 = Date.now(), sent = meta.ntf || (meta.ntf = {}), out = [];
+  for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MiRaj plan.'), 'plan']); }
+  if (S.ntfAg) { const d = new Date(), mm = mins(d); for (const x of agenda(d)) { const key = 'a' + ymd(d) + x.t + hash(x.x); if (x.t <= mm && mm - x.t <= 10 && !sent[key]) out.push([key, x.x, x.n || T('From your agenda today.'), 'day']); } }
+  if (!out.length) return;
+  for (const [key, title, body, v] of out) { sent[key] = t0; notify(title, body, v, key); }
+  for (const k of Object.keys(sent)) if (t0 - sent[k] > 3 * 864e5) delete sent[k];
+  save();
+}
 function tick() {
-  updReload();
+  updReload(); ntfTick();
   const d = new Date();
   if (d.getMinutes() === now.getMinutes() && ymd(d) === ymd(now)) return;
   const newDay = ymd(d) !== ymd(now); now = d;
@@ -1550,6 +1688,7 @@ try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUp
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { updReady = true; updReload(); } });
+  navigator.serviceWorker.addEventListener('message', e => { const v = e.data && e.data.go; if (v && R[v]) location.hash = v; });
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });

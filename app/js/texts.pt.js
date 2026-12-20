@@ -527,6 +527,7 @@ MJ.UI = {
 "Day": "Dia",
 "Delete {0}": "Apagar {0}",
 "Did today make me clearer, or more confused?": "Hoje me deixou mais clara ou mais confusa?",
+"Observing inside to expand outside": "Observar por dentro para expandir por fora",
 "EDIT · {0}": "EDITAR · {0}",
 "Edit": "Editar",
 "Energy": "Energia",
@@ -565,6 +566,7 @@ MJ.UI = {
 "INSTALL ON IPHONE": "INSTALAR NO IPHONE",
 "If you have your MiRaj profile file, load it: it sets up everything at once. A backup file works too.": "Se você tem o arquivo do seu perfil MiRaj, carregue-o: ele configura tudo de uma vez. Um arquivo de backup também funciona.",
 "Insights and feelings": "Insights e sentimentos",
+"Insights": "Insights",
 "Item {0}": "Item {0}",
 "JOY · APPRECIATION": "ALEGRIA · APRECIAÇÃO",
 "LANGUAGE · IDIOMA": "IDIOMA · LANGUAGE",
@@ -725,6 +727,7 @@ MJ.UI = {
 "Welcome to MiRaj": "Bem Vindos ao MiRaj",
 "What did the week teach me about myself and my cycle?": "O que a semana me ensinou sobre mim e meu ciclo?",
 "What did this Moon show me today?": "O que esta Lua me mostrou hoje?",
+"What did my feelings show me today?": "O que meus sentimentos me mostraram hoje?",
 "What do you want more of now? Up to three.": "Do que você quer mais agora? Até três.",
 "What fills most of your days?": "O que ocupa a maior parte dos seus dias?",
 "What is it for?": "Para que serve?",
@@ -881,7 +884,9 @@ Object.assign(MJ.UI, {
 "Add your birth date in Settings › About you to see your solar return.": "Adicione sua data de nascimento em Ajustes › Sobre você para ver seu retorno solar.",
 "Winter": "Inverno", "Spring": "Primavera", "Summer": "Verão", "Autumn": "Outono",
 "A Moon letter opens": "Uma carta da Lua se abre",
+"A Quantum letter opens": "Uma carta quântica se abre",
 "MOON LETTERS": "CARTAS DA LUA",
+"QUANTUM LETTERS": "CARTAS QUÂNTICAS",
 "Write to your future self. The letter stays sealed until the day you choose, then opens on Today.": "Escreva para você no futuro. A carta fica selada até o dia que você escolher e então se abre em Hoje.",
 "Dear me…": "Querida eu…",
 "What do you want to tell yourself?": "O que você quer dizer a si mesma?",
@@ -932,6 +937,7 @@ Object.assign(MJ.UI, {
 "{0} letters sealed": "{0} cartas seladas",
 "Written with MiRaj, from one New Moon to the next.": "Escrito com MiRaj, de uma Lua Nova até a próxima.",
 "BREATHE WITH THE MOON · 3 MIN": "RESPIRE COM A LUA · 3 MIN",
+"BREATHE WITH THE MOON · 5 MIN": "RESPIRE COM A LUA · 5 MIN",
 "BREATHE WITH THE MOON": "RESPIRE COM A LUA",
 "Pace {0} seconds. With a soft tone if you like: turn the sound off or on while you breathe.": "Ritmo de {0} segundos. Com um som suave se quiser: ligue ou desligue o som enquanto respira.",
 "Begin": "Começar",
@@ -941,5 +947,111 @@ Object.assign(MJ.UI, {
 "{0} left": "faltam {0}",
 "Well done. Take this calm with you.": "Muito bem. Leve essa calma com você.",
 "MiRaj is up to date: version {0}.": "MiRaj está atualizado: versão {0}."
+});
+}
+
+/* Wheel transmissions, seed of the week, UFO, body with the Moon, two circles */
+if (window.MJ_LANG === 'pt') {
+MJ.WHEEL['New year'] = {title: 'Ano Novo', word: 'Uma nova página do tempo', text: 'O ano do calendário vira esta noite.'};
+MJ.WHEEL['Lunar new year'] = {title: 'Ano Novo Lunar', word: 'A Lua abre o ano', text: 'A Lua Nova que abre o ano lunar.'};
+const WHY_PT = {
+  'Winter solstice': ['No solstício o Sol parece parar antes de voltar. É o ponto mais profundo do escuro: há milhares de anos as pessoas faziam vigília, acendiam fogueiras e esperavam a luz renascer. Um portal para descansar, sonhar e escolher o que você quer fazer crescer quando a luz voltar.',
+    ['Descanse de propósito: vá dormir cedo hoje, no escuro, sem telas uma hora antes.', 'Diga em voz alta uma coisa que você está pronta para deixar no escuro e uma que você convida para a luz.', 'Acenda uma vela e fique com ela por cinco minutos. Observe seus pensamentos desacelerarem, como o Sol.']],
+  'Summer solstice': ['No solstício o Sol atinge seu ponto mais alto e parece pausar. É o auge da luz, da vida e da expressão: uma celebração de tudo o que cresceu, e o momento em que os dias começam a encurtar de novo.',
+    ['Mova-se no sol: dance, caminhe ou alongue por dez minutos e deixe seu corpo beber a luz.', 'Agradeça em voz alta a alguém pelo que trouxe para o seu ano.', 'Escreva as três coisas de que você mais se orgulha neste ano. Leia devagar e receba.']],
+  'Spring equinox': ['No equinócio dia e noite ficam iguais em toda a Terra. Luz e escuro em equilíbrio, e daqui a luz cresce. Um portal de começos: sementes, projetos e novos hábitos enraízam com facilidade agora.',
+    ['Limpe ou reorganize um espaço da casa para abrir lugar para o novo.', 'Conte a alguém uma coisa que você está começando. Falar dá vida a ela.', 'Escreva uma intenção para os próximos três meses em uma única frase clara.']],
+  'Autumn equinox': ['No equinócio dia e noite ficam iguais em toda a Terra, e daqui o escuro cresce. O tempo da colheita: recolha o que o ano te deu, agradeça e prepare-se para se voltar para dentro.',
+    ['Partilhe uma refeição com alimentos da estação, devagar e com gratidão.', 'Agradeça a três pessoas, pessoalmente ou por mensagem, pelo que te deram neste ano.', 'Liste o que você colheu e o que escolhe não levar para a próxima estação.']],
+  'Solar return': ['Seu retorno solar é o momento em que o Sol volta ao grau exato em que estava quando você nasceu. A astrologia lê o céu desse momento como o tema do seu próximo ano: é o seu ano novo pessoal.',
+    ['Celebre seu corpo: faça hoje uma coisa que o faça se sentir amado.', 'Diga em voz alta o desejo que você guarda para o seu novo ano.', 'Escreva uma Carta Quântica para você para o seu próximo aniversário, em Sua Jornada.']],
+  'New year': ['O ano do calendário vira. Um portal coletivo: milhões de pessoas param juntas para fechar um capítulo e abrir outro. Deixe essa energia coletiva levar a sua direção.',
+    ['Tome um banho de limpeza e imagine o ano velho escorrendo embora.', 'Deseje um bom ano às pessoas que você ama, com palavras que vêm do coração.', 'Escolha uma palavra para o novo ano e escreva onde você a veja todos os dias.']],
+  'Lunar new year': ['Muitas culturas da Ásia começam o ano com a segunda Lua Nova depois do solstício de dezembro. Uma celebração da família, da renovação e da boa sorte, guiada pelo ritmo da Lua e não do Sol.',
+    ['Limpe sua casa antes da Lua Nova, para varrer o velho e receber a boa sorte.', 'Ligue ou visite a família e partilhem um desejo para o ano.', 'Escreva a intenção que você quer que as Luas deste ano ajudem a crescer.']]
+};
+for (const [k, [why, pr]] of Object.entries(WHY_PT)) Object.assign(MJ.WHEEL[k], {why, pr});
+MJ.ASTRO_NY = 'Este equinócio é também o ano novo astrológico: o Sol entra em Áries, o primeiro signo do zodíaco, e o ciclo dos doze signos recomeça. Um momento poderoso para começar.';
+MJ.BSM = ['CORPO · AÇÃO', 'FALA · SENTIMENTOS', 'MENTE · PENSAMENTOS'];
+MJ.WSEED = [
+  ['Dê luz à sua semente: conte a uma pessoa sobre ela hoje.', 'Olhe para trás: o que sua semente já te deu? Escreva uma linha.'],
+  ['Sinta sua semente: feche os olhos por dois minutos e imagine-a já real.', 'Escute: o que seu corpo diz sobre esta semente hoje?'],
+  ['Dê um passo corajoso pela sua semente: aquele que você vem adiando.', 'Tire um obstáculo do caminho da sua semente.'],
+  ['Escreva, ligue ou pergunte: uma conversa que leve sua semente adiante.', 'Organize: escreva os próximos três passos da sua semente.'],
+  ['Pense maior: como seria sua semente se fosse duas vezes mais generosa?', 'Peça conselho a alguém que já percorreu esse caminho.'],
+  ['Deixe bonito: acrescente um toque de prazer ao trabalho da sua semente.', 'Agradeça à sua semente, e a você, pelo cuidado desta semana.'],
+  ['Dê estrutura à sua semente: reserve uma hora nesta semana só para ela.', 'Termine uma pequena coisa pela sua semente e marque como feita.']
+];
+MJ.CHEERS = ['Lindamente feito. O universo notou.', 'Mais uma estrela no seu céu. Muito bem!', 'Você conseguiu. Obrigada por se fazer presente.', 'Seu eu do futuro está sorrindo agora.',
+  'Feito com amor: é assim que mundos são construídos.', 'Um pequeno passo para você, uma grande luz no seu caminho.', 'Olha só você, tornando real!', 'Gratidão pelo seu foco. Continue brilhando.',
+  'Missão cumprida. As estrelas aplaudem você.', 'Você cumpriu a palavra dada a si mesma. Isso é poder.', 'Mais leve agora. Aproveite esta pequena vitória.', 'Obrigada por confiar no processo. Ele funciona.'];
+MJ.MBODY = [
+  {word: 'Descanso e intenção', best: ['Descansar e dormir um pouco mais', 'Definir uma intenção clara', 'Movimento suave: yoga, caminhadas', 'Escrever e escutar para dentro'], avoid: ['Grandes lançamentos ou decisões sob pressão', 'Lotar os seus dias', 'Forçar o corpo']},
+  {word: 'Crescimento e impulso', best: ['Começar projetos e novos hábitos', 'Ganhar força no treino', 'Aprender, reuniões e networking', 'Dar os primeiros passos concretos'], avoid: ['Desistir no primeiro obstáculo', 'Espalhar sua energia em muitas direções']},
+  {word: 'Plenitude e visibilidade', best: ['Celebrar e mostrar seu trabalho', 'Momentos sociais e conexão', 'Expressar sentimentos com cuidado', 'Concluir o que está pronto'], avoid: ['Decisões reativas em emoções fortes', 'Estímulo demais antes de dormir', 'Começar conflitos']},
+  {word: 'Soltar e revisar', best: ['Finalizar e organizar', 'Revisar e ajustar planos', 'Comida mais leve e menos telas', 'Perdoar e deixar ir'], avoid: ['Começar grandes projetos novos', 'Segurar o que já terminou']}
+];
+MJ.MOMENTS = [
+  ['Lua Nova · Inverno', 'A Lua escura espelha os dias de sangramento: a energia se volta para dentro, a intuição está mais forte. Descanse, escute, sonhe.'],
+  ['Lua Crescente · Primavera', 'Enquanto a luz cresce, cresce também sua energia depois do sangramento: curiosidade, ideias novas, vontade de começar.'],
+  ['Lua Cheia · Verão', 'A luz cheia espelha a ovulação: magnetismo, expressão e conexão no auge.'],
+  ['Lua Minguante · Outono', 'Enquanto a luz diminui, chegam os dias pré-menstruais: discernimento, honestidade e a vontade de terminar e limpar.']
+];
+}
+
+/* v1.9: the transmission, the seed of the week, the UFO, your body with the Moon, notifications */
+if (window.MJ_LANG === 'pt') {
+Object.assign(MJ.UI, {
+"TODAY · {0}": "HOJE · {0}",
+"TOMORROW · {0}": "AMANHÃ · {0}",
+"Tap to receive the transmission": "Toque para receber a transmissão",
+"THE TRANSMISSION": "A TRANSMISSÃO",
+"INVITATION · THREE RECALIBRATIONS": "CONVITE · TRÊS RECALIBRAÇÕES",
+"At every equinox your Book of Moons is ready to check ›": "A cada equinócio, seu Livro das Luas está pronto para você rever ›",
+"The Sun’s turning points: solstices, equinoxes, the new years (in green) and, as a star, your solar return. The pink dot is today.": "Os pontos de virada do Sol: solstícios, equinócios, os anos novos (em verde) e, como uma estrela, seu retorno solar. O ponto rosa é hoje.",
+"The wheel of the year, your two circles, your Book of Moons and Quantum letters.": "A roda do ano, seus dois círculos, seu Livro das Luas e as cartas quânticas.",
+"THE FOUR MOMENTS": "OS QUATRO MOMENTOS",
+"The Moon’s month and a menstrual cycle move through the same four moments, like four seasons. When your season meets the Moon’s, the energy doubles; when they differ, you hold both, and that is natural too.": "O mês da Lua e o ciclo menstrual passam pelos mesmos quatro momentos, como quatro estações. Quando a sua estação encontra a da Lua, a energia se dobra; quando são diferentes, você sustenta as duas, e isso também é natural.",
+"the Moon now": "a Lua agora",
+"The {0} is here: a moment to read back through your pages and see how far you have come.": "{0}: um momento para reler suas páginas e ver o quanto você já caminhou.",
+"Your year book is ready: thirteen Moons of your journey, with images.": "Seu livro do ano está pronto: treze Luas da sua jornada, com imagens.",
+"Open my year book": "Abrir meu livro do ano",
+"Moon {0} of 13. After a full year of Moons, your book with images will be ready here.": "Lua {0} de 13. Depois de um ano inteiro de Luas, seu livro com imagens fica pronto aqui.",
+"MOON {0}": "LUA {0}",
+"A quiet Moon.": "Uma Lua silenciosa.",
+"Your year book": "Seu livro do ano",
+"Written with MiRaj, thirteen Moons of your journey.": "Escrito com o MiRaj, treze Luas da sua jornada.",
+"Reminder {0}": "Lembrete {0}",
+"Add {0} to Calendar": "Adicionar {0} ao Calendário",
+"Remind me · optional": "Lembrar-me · opcional",
+"SEED OF THE WEEK": "SEMENTE DA SEMANA",
+"Plant one intention for this week. Every day MiRaj gives you a small way to help it grow.": "Plante uma intenção para esta semana. Todo dia o MiRaj sugere um jeito simples de ajudá-la a crescer.",
+"This week I grow…": "Nesta semana eu cultivo…",
+"More calm in my mornings": "Mais calma nas minhas manhãs",
+"Plant it for the week": "Plantar para a semana",
+"TODAY, TO HELP IT GROW": "HOJE, PARA AJUDAR A CRESCER",
+"Nothing planned yet. Tap to plan your day.": "Nada planejado ainda. Toque para planejar seu dia.",
+"Open the whole day ›": "Abrir o dia inteiro ›",
+"Your seed of the week is planted.": "Sua semente da semana está plantada.",
+"Task added. Reminder {0}.": "Tarefa adicionada. Lembrete {0}.",
+"Waxing Moon": "Lua Crescente",
+"Waning Moon": "Lua Minguante",
+"Lean on:": "Apoie-se em:",
+"YOUR BODY · {0}": "SEU CORPO · {0}",
+"IN YOUR SKY · {0} SUN": "NO SEU CÉU · SOL EM {0}",
+"IN YOUR SKY": "NO SEU CÉU",
+"Add your birth date in Settings › About you to align this with your own sky.": "Adicione sua data de nascimento em Ajustes › Sobre você para alinhar isto ao seu próprio céu.",
+"A task from your MiRaj plan.": "Uma tarefa do seu plano no MiRaj.",
+"Task reminders": "Lembretes de tarefas",
+"MIRAJ NOTIFICATIONS": "NOTIFICAÇÕES DO MIRAJ",
+"MiRaj can also send its own notifications for your task reminders and your agenda. On iPhone they work when MiRaj is on the Home Screen (iOS 16.4 or later), and they arrive while MiRaj is open or was used a moment ago. For reminders that always ring, also add them to your Calendar.": "O MiRaj também pode enviar notificações próprias para os lembretes das tarefas e para a sua agenda. No iPhone, funcionam com o MiRaj na Tela de Início (iOS 16.4 ou mais recente) e chegam enquanto o MiRaj está aberto ou foi usado há pouco. Para lembretes que sempre tocam, adicione-os também ao Calendário.",
+"My agenda": "Minha agenda",
+"Turn on notifications": "Ativar notificações",
+"Turn off notifications": "Desativar notificações",
+"This browser cannot show notifications. On iPhone, open MiRaj from the Home Screen (iOS 16.4 or later).": "Este navegador não mostra notificações. No iPhone, abra o MiRaj pela Tela de Início (iOS 16.4 ou mais recente).",
+"Notifications are on. Your task reminders will arrive here.": "Notificações ativadas. Seus lembretes de tarefas chegarão aqui.",
+"Notifications are blocked. Allow them in iPhone Settings › Notifications › MiRaj.": "As notificações estão bloqueadas. Permita em Ajustes do iPhone › Notificações › MiRaj.",
+"Reminder: {0}": "Lembrete: {0}",
+"From your agenda today.": "Da sua agenda de hoje."
 });
 }

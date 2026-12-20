@@ -522,8 +522,65 @@ MJ.RHYTHM = [
 
 /* Breathe with the Moon: a breath and a soft tone for each part of the lunar month */
 MJ.BREATH = {
-  n: {name: 'Resting breath', why: 'For the dark Moon: a long, slow breath that settles you.', steps: [['in', 4], ['hold', 7], ['out', 8]], hz: [110, 164.8]},
-  w: {name: 'Rising breath', why: 'For the waxing Moon: an even breath that lifts your energy.', steps: [['in', 4], ['hold', 2], ['out', 4]], hz: [146.8, 220]},
-  f: {name: 'Full breath', why: 'For the Full Moon: four even sides, to hold the fullness with calm.', steps: [['in', 4], ['hold', 4], ['out', 4], ['hold', 4]], hz: [130.8, 196, 261.6]},
-  l: {name: 'Releasing breath', why: 'For the waning Moon: a long breath out, to let go.', steps: [['in', 4], ['out', 8]], hz: [123.5, 185]}
+  n: {name: 'Resting breath', why: 'For the dark Moon: a long, slow breath that settles you.', steps: [['in', 4], ['hold', 7], ['out', 8]], hz: [432, 648]},
+  w: {name: 'Rising breath', why: 'For the waxing Moon: an even breath that lifts your energy.', steps: [['in', 4], ['hold', 2], ['out', 4]], hz: [528, 792]},
+  f: {name: 'Full breath', why: 'For the Full Moon: four even sides, to hold the fullness with calm.', steps: [['in', 4], ['hold', 4], ['out', 4], ['hold', 4]], hz: [639, 852, 958.5]},
+  l: {name: 'Releasing breath', why: 'For the waning Moon: a long breath out, to let go.', steps: [['in', 4], ['out', 8]], hz: [417, 625.5]}
 };
+
+/* The wheel of the year: the transmission and three recalibrations (body · speech · mind) */
+Object.assign(MJ.WHEEL, {
+  'New year': {title: 'New Year', word: 'A new page of time', text: 'The calendar year turns tonight.'},
+  'Lunar new year': {title: 'Lunar New Year', word: 'The Moon opens the year', text: 'The New Moon that opens the lunar year.'}
+});
+const WHY = {
+  'Winter solstice': ['At the solstice the Sun seems to stand still before it turns back. It is the deepest point of the dark: for thousands of years people kept vigil, lit fires and waited for the light to be reborn. A threshold to rest, dream and choose what you want to grow when the light returns.',
+    ['Rest on purpose: go to bed early tonight, in the dark, with no screens for an hour before.', 'Say out loud one thing you are ready to leave in the dark, and one thing you invite into the light.', 'Light a candle and sit with it for five minutes. Watch your thoughts slow down, as the Sun does.']],
+  'Summer solstice': ['At the solstice the Sun reaches its highest point and seems to pause. It is the peak of light, life and expression: a celebration of everything that has grown, and the moment the days begin to shorten again.',
+    ['Move in the sun: dance, walk or stretch for ten minutes and let your body drink the light.', 'Thank someone out loud for what they brought into your year.', 'Write the three things you are proudest of this year. Read them slowly and let them in.']],
+  'Spring equinox': ['At the equinox day and night are equal all over the Earth. Light and dark stand in balance, and from here the light grows. A doorway for beginnings: seeds, projects and new habits root easily now.',
+    ['Clean or rearrange one space at home to make room for the new.', 'Tell someone about one thing you are starting. Speaking it gives it life.', 'Write one intention for the next three months in a single clear sentence.']],
+  'Autumn equinox': ['At the equinox day and night are equal all over the Earth, and from here the dark grows. The time of harvest: gather what the year gave you, give thanks, and prepare to turn inward.',
+    ['Share a meal made with food of the season, slowly and with gratitude.', 'Thank three people, in person or in a message, for what they gave you this year.', 'List what you harvested, and what you choose not to carry into the next season.']],
+  'Solar return': ['Your solar return is the moment the Sun comes back to the exact degree it held when you were born. Astrologers read the sky of this moment as the theme of your coming year: it is your personal new year.',
+    ['Celebrate your body: do one thing today that makes it feel loved.', 'Say out loud the wish you hold for your new year.', 'Write a Quantum letter to yourself for your next birthday, in Your Journey.']],
+  'New year': ['The calendar year turns. A shared threshold: millions of people pause together to close one chapter and open another. Let this collective energy carry your direction.',
+    ['Take a cleansing shower or bath, and imagine the old year flowing away.', 'Wish a good year to the people you love, with words that come from the heart.', 'Choose one word for the new year and write it where you will see it every day.']],
+  'Lunar new year': ['Many cultures of Asia begin the year with the second New Moon after the December solstice. A celebration of family, renewal and good fortune, guided by the rhythm of the Moon rather than the Sun.',
+    ['Clean your home before the New Moon, to sweep away the old and welcome good fortune.', 'Call or visit family and share a wish for the year together.', 'Write the intention you want the Moons of this year to help you grow.']]
+};
+for (const [k, [why, pr]] of Object.entries(WHY)) Object.assign(MJ.WHEEL[k], {why, pr});
+MJ.ASTRO_NY = 'This equinox is also the astrological new year: the Sun enters Aries, the first sign of the zodiac, and the cycle of the twelve signs begins again. A powerful moment to start.';
+MJ.BSM = ['BODY · ACTION', 'SPEECH · FEELINGS', 'MIND · THOUGHTS'];
+
+/* Seed of the week: one suggestion a day to help it grow, by the planet of the day (waxing, waning) */
+MJ.WSEED = [
+  ['Give your seed light: tell one person about it today.', 'Look back: what has your seed already given you? Write one line.'],
+  ['Feel your seed: close your eyes for two minutes and imagine it already real.', 'Listen: what does your body say about this seed today?'],
+  ['Take one brave step for your seed: the one you have been postponing.', 'Remove one obstacle from the path of your seed.'],
+  ['Write, call or ask: one conversation that moves your seed forward.', 'Organise: write down the next three steps of your seed.'],
+  ['Think bigger: how would your seed look if it were twice as generous?', 'Ask for advice from someone who already walked this way.'],
+  ['Make it beautiful: add one touch of pleasure to the work of your seed.', 'Thank your seed, and yourself, for the care you gave it this week.'],
+  ['Give your seed structure: book one hour this week that belongs only to it.', 'Finish one small thing for your seed and mark it as done.']
+];
+
+/* A UFO of appreciation when a task is done */
+MJ.CHEERS = ['Beautifully done. The universe noticed.', 'One more star in your sky. Well done!', 'You did it. Thank you for showing up.', 'Your future self is smiling right now.',
+  'Done with love: that is how worlds are built.', 'A small step for you, a big light on your path.', 'Look at you, making it real!', 'Gratitude for your focus. Keep shining.',
+  'Mission complete. The stars applaud you.', 'You kept your word to yourself. That is power.', 'Lighter now. Enjoy this little victory.', 'Thank you for trusting the process. It works.'];
+
+/* Your body with the Moon, for those who follow the Moon only */
+MJ.MBODY = [
+  {word: 'Rest and intention', best: ['Rest and sleep a little more', 'Set one clear intention', 'Gentle movement: yoga, walks', 'Journaling and listening inward'], avoid: ['Big launches or decisions under pressure', 'Overbooking your days', 'Pushing your body hard']},
+  {word: 'Growth and momentum', best: ['Starting projects and new habits', 'Building strength in your training', 'Learning, meetings and networking', 'Taking the first concrete steps'], avoid: ['Giving up at the first obstacle', 'Scattering your energy in many directions']},
+  {word: 'Fullness and visibility', best: ['Celebrating and sharing your work', 'Social moments and connection', 'Expressing your feelings with care', 'Completing what is ready'], avoid: ['Reactive decisions in strong emotions', 'Too much stimulation before sleep', 'Starting conflicts']},
+  {word: 'Release and review', best: ['Finishing and tidying up', 'Reviewing and adjusting plans', 'Lighter food and fewer screens', 'Forgiving and letting go'], avoid: ['Starting big new projects', 'Holding on to what is already over']}
+];
+
+/* Two circles: the four moments of the Moon and the four seasons of the cycle */
+MJ.MOMENTS = [
+  ['New Moon · Winter', 'The dark Moon mirrors the days of bleeding: energy turns inward, intuition is strongest. Rest, listen, dream.'],
+  ['Waxing Moon · Spring', 'As the light grows, so does your energy after bleeding: curiosity, fresh ideas, the wish to begin.'],
+  ['Full Moon · Summer', 'The full light mirrors ovulation: magnetism, expression and connection are at their peak.'],
+  ['Waning Moon · Autumn', 'As the light wanes, the premenstrual days arrive: discernment, honesty and the urge to finish and clear.']
+];

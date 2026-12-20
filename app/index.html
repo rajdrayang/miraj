@@ -432,9 +432,57 @@ svg .sun{font-family:'Noto Sans Symbols',sans-serif;font-size:20px;fill:#6A4FC8}
 .brOrb{width:200px;height:200px;border-radius:50%;transform:scale(.5);background:radial-gradient(circle at 35% 30%,#FFFFFF,#F5D6E7 35%,#CDBAF7 60%,#9FB6FF 85%,#A8F0E0);box-shadow:0 0 40px rgba(205,186,247,.9),0 0 90px rgba(159,182,255,.55),inset 0 -8px 20px rgba(106,79,200,.25)}
 .brOrb.hold{box-shadow:0 0 50px rgba(245,214,231,1),0 0 110px rgba(168,240,224,.6),inset 0 -8px 20px rgba(106,79,200,.25)}
 .brTxt{font-size:28px;min-height:1.3em}
-.compass{overflow:visible}.cmp-n{transform-box:view-box;transform-origin:24px 24px;animation:cmpSway 6s ease-in-out infinite}
-@keyframes cmpSway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
-@media (prefers-reduced-motion:reduce){.cmp-n{animation:none}}
+.galaxy{overflow:visible}.gx-arms{transform-box:view-box;transform-origin:24px 24px;animation:gxSpin 40s linear infinite}
+@keyframes gxSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gx-arms{animation:none}}
+/* the wheel of the year: a small frame that opens */
+details.wheelc{padding:16px 18px}
+details.wheelc summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;z-index:1}
+details.wheelc summary::-webkit-details-marker{display:none}
+details.wheelc .wgl{font-size:26px;width:34px;text-align:center;flex:none}
+details.wheelc .grow{display:flex;flex-direction:column;gap:2px}
+details.wheelc .wtap{font-size:17px}
+details.wheelc .wchev{font-size:22px;color:var(--ink2,#6A4FC8);transition:transform .3s}
+details.wheelc[open] .wchev{transform:rotate(90deg)}
+details.wheelc .wbody{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-top:12px;animation:mjReveal .6s ease both}
+.wprac{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.wprac .pt{display:flex;flex-direction:column;gap:2px}
+.eqnote{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(253,242,250,.9),rgba(233,227,255,.9))}
+.night .eqnote{background:linear-gradient(135deg,rgba(229,139,208,.2),rgba(143,127,224,.2))}
+.ydots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}
+.ydots span{opacity:.45}.ydots span.on{opacity:1;filter:drop-shadow(0 0 4px rgba(229,139,208,.6))}
+.moment{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-top:1px solid var(--line)}
+.moment svg{flex:none;margin-top:2px}
+.moment.on{border-radius:14px;border-top-color:transparent;background:linear-gradient(135deg,rgba(253,242,250,.9),rgba(233,227,255,.9));box-shadow:0 0 12px rgba(143,127,224,.3)}
+.night .moment.on{background:linear-gradient(135deg,rgba(229,139,208,.25),rgba(143,127,224,.25))}
+.moment.on+.moment{border-top-color:transparent}
+/* Plan: the whole day as a table, and reminders */
+a.dtc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+.dtab{width:100%;border-collapse:collapse;position:relative;z-index:1}
+.dtab td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:baseline;font-size:14px}
+.dtab tr:first-child td{border-top:0}
+.dtab td:first-child{width:54px;white-space:nowrap}
+.dtab tr.now td{background:linear-gradient(135deg,rgba(253,242,250,.9),rgba(233,227,255,.9))}
+.dtab tr.now td:first-child{border-radius:12px 0 0 12px}.dtab tr.now td:last-child{border-radius:0 12px 12px 0}
+.night .dtab tr.now td{background:linear-gradient(135deg,rgba(229,139,208,.25),rgba(143,127,224,.25))}
+.dtab tr.past{opacity:.5}
+a.dtc .link{align-self:flex-end;position:relative;z-index:1}
+.trem{display:block}
+.del.cal{display:flex;align-items:center;justify-content:center}
+.wseed .field{text-align:left}
+/* the UFO that brings stars */
+#ufoFx{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.55),rgba(205,186,247,.25) 35%,rgba(205,186,247,0) 65%);animation:ufoBg 4.6s ease forwards}
+.night #ufoFx{background:radial-gradient(circle at 50% 42%,rgba(143,127,224,.35),rgba(30,40,95,0) 65%)}
+@keyframes ufoBg{0%,100%{opacity:0}15%,80%{opacity:1}}
+#ufoFx .ufoShip{animation:ufoFly 4.6s cubic-bezier(.45,.05,.35,1) forwards}
+#ufoFx .ufoShip svg{width:150px;height:150px;filter:drop-shadow(0 0 16px rgba(205,186,247,.9))}
+@keyframes ufoFly{0%{transform:translate(-70vw,-35vh) rotate(-14deg) scale(.5);opacity:0}18%{transform:translate(0,0) rotate(0) scale(1);opacity:1}30%{transform:translate(0,-6px) rotate(2deg)}45%{transform:translate(0,4px) rotate(-2deg)}62%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(75vw,-45vh) rotate(12deg) scale(.4);opacity:0}}
+#ufoFx .ufoStars{position:relative;width:0;height:0}
+#ufoFx .ufoStars i{position:absolute;left:calc(var(--s) / -2);top:-20px;width:var(--s);height:var(--s);background:linear-gradient(135deg,#FFFFFF,#FFE7A8 35%,#F3A6D8 65%,#9C86F0);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #E58BD0) drop-shadow(0 0 8px #FFF3DC);opacity:0;animation:ufoStar 2.2s ease-out calc(.9s + var(--d)) forwards}
+@keyframes ufoStar{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(200deg);opacity:0}}
+#ufoFx .ufoMsg{margin:90px 24px 0;max-width:300px;padding:14px 20px;border-radius:22px;text-align:center;font:italic 300 22px/1.3 'Cormorant Garamond',serif;color:#3A2F7A;background:rgba(255,255,255,.95);box-shadow:0 0 30px rgba(205,186,247,.8);opacity:0;animation:ufoMsg 3.4s ease 1s forwards}
+.night #ufoFx .ufoMsg{color:#F9F6FF;background:rgba(30,40,95,.9)}
+@keyframes ufoMsg{0%{opacity:0;transform:translateY(8px) scale(.95)}15%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
 .brBtns{margin-top:6px}
 @media (prefers-reduced-motion:reduce){.brMini,#veil .vcard{animation:none!important}}
 </style>
