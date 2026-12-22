@@ -246,19 +246,17 @@ nav a:nth-child(2) svg{animation-delay:.7s}nav a:nth-child(3) svg{animation-dela
 .night .cell{background:linear-gradient(160deg,rgba(60,70,140,.55),rgba(14,20,54,.6));border-color:rgba(205,186,247,.25);box-shadow:none}
 .cell .cn{font-size:14px;font-weight:500;color:var(--ink)}
 .cell.ev{border-color:#B9A4F2}
-.cell.today{border:1.5px solid #E58BD0}
 .cell.sel{background:linear-gradient(160deg,#FFFFFF,rgba(255,255,255,.75));border:1.5px solid #5A5B9F;box-shadow:0 6px 16px rgba(69,78,147,.22),inset 0 1px 0 #fff}
 .night .cell.sel{background:linear-gradient(160deg,rgba(143,127,224,.6),rgba(60,70,140,.7));border-color:#F5D6E7}
 /* today shines on the calendar */
-.cell.today{overflow:visible;z-index:1;border:2px solid #E58BD0;background:linear-gradient(160deg,#FFF6FC,#F3E6FF 60%,#E2F6F1);box-shadow:0 0 0 2px #FFFFFF,0 0 14px 4px rgba(229,139,208,.7),0 0 30px 8px rgba(159,182,255,.45);animation:mjToday 2.4s ease-in-out infinite}
-.night .cell.today{background:linear-gradient(160deg,rgba(229,139,208,.55),rgba(143,127,224,.6));border-color:#F5D6E7;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 16px 5px rgba(229,139,208,.75),0 0 34px 10px rgba(168,240,224,.35)}
+.cell.today{z-index:1;background:linear-gradient(160deg,#FFF6FC,#F3E6FF 60%,#E2F6F1);box-shadow:inset 0 0 12px 2px rgba(229,139,208,.55),inset 0 1px 0 #fff;animation:mjToday 2.4s ease-in-out infinite}
+.night .cell.today{background:linear-gradient(160deg,rgba(229,139,208,.55),rgba(143,127,224,.6));box-shadow:inset 0 0 14px 3px rgba(245,214,231,.6)}
+.cell.today.sel{border-color:rgba(255,255,255,.9);box-shadow:inset 0 0 12px 2px rgba(229,139,208,.55),inset 0 1px 0 #fff}.night .cell.today.sel{border-color:rgba(205,186,247,.25)}
 .cell.today .cn{font-weight:700;color:#B8318E}.night .cell.today .cn{color:#FFFFFF}
 .cell.today::before{content:'';position:absolute;inset:0;border-radius:12px;background:linear-gradient(110deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 65%) no-repeat;background-size:250% 100%;animation:mjSweep 3.2s ease-in-out infinite;pointer-events:none}
-.cell.today::after{content:'✦';position:absolute;top:-9px;right:-6px;font-size:13px;color:#E58BD0;text-shadow:0 0 6px #FFFFFF;animation:mjTw 2s ease-in-out infinite}
-@keyframes mjToday{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes mjToday{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
 @keyframes mjSweep{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
-@keyframes mjTw{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.cell.today,.cell.today::before,.cell.today::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.cell.today,.cell.today::before{animation:none}}
 .cal.marking .cell{border:1px dashed #687CC8;animation:mjPulse 1.8s ease-in-out infinite}
 .cell .bar{position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px}
 .ndot{position:absolute;top:5px;left:6px;width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#E58BD0,#6A4FC8)}

@@ -614,16 +614,16 @@ function renderMoon() {
     <span class="ht p125">${ui.mark ? 'Now tap the day your Winter (bleeding) began, on the calendar above. The whole month re-aligns.' : lastStart ? esc(T('Winter began {0} · {1}-day cycle.', fmt(pd(lastStart)), S.len)) : T('Tap here, then the day your bleeding began.')}</span></div>`;
   }
   h += '<div class="cards">';
-  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab">${today ? T('TODAY') : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</div><div class="ht ttl h3">${esc(T('{0} in {1}', MJ.MTITLE[smp.idx], sgn(ssg)))}</div><div class="ht lab2">${T('{0}% LIT', pct)} · ${up(eln(ELEM[ssg]))}</div></div></div>
-    <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
-    ${lab(T('THE MOON IN {0}', up(sgn(ssg))), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
-    ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">${esc(T('Moon {0} {1} in {2}', x.asp.w, pln(x.pl), sgn(x.sign)))}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
-    ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>${wishOfDay(sd) ? `<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(wishOfDay(sd)))))}</div><p class="ht p14">${esc(MJ.WANT_TIPS[wishOfDay(sd)][mod(dn(sd), 4)])}</p>` : ''}`);
   // for those who follow their cycle with the Moon
   const c = cday(sd);
   if (!c && !cyc()) h += moonBodyCard(sd, smp, ssg, sp, today);
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab(T('YOUR BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
     <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
+  h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab">${today ? T('TODAY') : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</div><div class="ht ttl h3">${esc(T('{0} in {1}', MJ.MTITLE[smp.idx], sgn(ssg)))}</div><div class="ht lab2">${T('{0}% LIT', pct)} · ${up(eln(ELEM[ssg]))}</div></div></div>
+    <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
+    ${lab(T('THE MOON IN {0}', up(sgn(ssg))), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
+    ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">${esc(T('Moon {0} {1} in {2}', x.asp.w, pln(x.pl), sgn(x.sign)))}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
+    ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>${wishOfDay(sd) ? `<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(wishOfDay(sd)))))}</div><p class="ht p14">${esc(MJ.WANT_TIPS[wishOfDay(sd)][mod(dn(sd), 4)])}</p>` : ''}`);
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
   if (dn(d) <= dn(now)) h += echoCard(d);
   // the Moon note: the question and the answers only
@@ -1061,16 +1061,9 @@ function journeyLink() {
   const L = luna(now), P_ = L && luna(add(L.from, -1)), fresh = L && dn(now) - dn(L.from) <= 3 && P_ && !moonPage(P_).empty;
   return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="ship">${GALAXY}</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('The wheel of the year, your two circles, your Book of Moons and Quantum letters.')}</div></div></a>`;
 }
-/* a card that opens when tapped: its label becomes the title of the frame */
-function fold(key, html) {
-  const m = html.match(/^<section class="glass card ([^"]*)"><div class="shine" aria-hidden="true"><\/div>([\s\S]*)<\/section>$/); if (!m) return html;
-  let body = m[2], title = '';
-  body = body.replace(/<h2 class="ht lab">([\s\S]*?)<\/h2>/, (_, t) => { title = t; return ''; });
-  return `<details class="glass card fold ${m[1]}"${ui.fold[key] ? ' open' : ''} data-fold="${key}"><div class="shine" aria-hidden="true"></div><summary><span class="grow"><span class="ht lab">${title}</span><span class="ht it wtap">${T('Tap to expand')}</span></span><span class="wchev" aria-hidden="true">›</span></summary><div class="wbody">${body}</div></details>`;
-}
 function renderJourney() {
   let h = pageHead('INSIGHT · YOUR JOURNEY', 'Your Journey', 'Your Moons, your seasons and your words, gathered over time.') + '<div class="cards">';
-  h += fold('wheel', wheelCard()) + fold('circles', twoCirclesCard()) + fold('book', bookCard()) + fold('letters', lettersCard());
+  h += wheelCard() + twoCirclesCard() + bookCard() + lettersCard();
   h += '</div>';
   const keep = $('#letterT') ? $('#letterT').value : null; if (keep != null) ui.letter = keep;
   $('#v-journey').innerHTML = h;
@@ -1492,7 +1485,7 @@ document.addEventListener('submit', e => {
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#tour')) tourEnd(); else if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
 $('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClose(); });
-document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; if (d && d.dataset && d.dataset.fold) ui.fold[d.dataset.fold] = d.open; }, true);
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; }, true);
 
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
