@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.9 · 20 Dec 2026';
+const APP_VERSION = '1.10 · 22 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -336,7 +336,7 @@ function statusRow() {
 
 /* ---------- views ---------- */
 let now = new Date(), view = '';
-const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null, lw: 'full', letter: '', seedEdit: null};
+const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null, lw: 'full', letter: '', seedEdit: null, fold: {}};
 
 function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
@@ -462,10 +462,13 @@ function renderAxis() {
   h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="${T('Clarity {0}, {1}', n, MJ.CLAR[n - 1])}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
     <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
   h += breathCard();
-  const pr = practices(d, m), done = a.prac || [];
-  h += card(`${lab('5-MINUTE PRACTICES · TODAY')}<p class="ht small">${esc(s ? T('Chosen for a {0} day, the Moon in {1} and your {2}.', pln(pl.key), sgn(msign(d)), ssn(s)) : T('Chosen for a {0} day and the Moon in {1}.', pln(pl.key), sgn(msign(d))))}</p>
-    ${pr.map((x, i) => `<button class="prac" data-act="prac" data-i="${i}" aria-pressed="${!!done[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2])}</span><span class="ht p13">${esc(x[3])}</span></span><span class="chk${done[i] ? ' on' : ''}" aria-hidden="true">${done[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
-  h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
+  // three practices to slow down: body, speech, mind
+  const RL = MJ.RELAX, ri = mod(dn(d), 7);
+  h += card(`${lab('SLOW DOWN · THREE PRACTICES')}${[['BODY', '✦', RL.body], ['SPEECH', '☽', RL.speech], ['MIND', '✧', RL.mind]].map(([l, g, L]) => `<div class="wprac"><span class="glow pi" aria-hidden="true">${g}</span><span class="pt"><span class="ht lab">${T(l)}</span><span class="ht p14">${esc(L[mod(ri + l.length, L.length)])}</span></span></div>`).join('')}`, 'relax');
+  // tonight's questions: once saved, the box folds to a short summary
+  if (a.qsaved && !ui.axEdit) h += card(`<div class="rowsb">${lab('TONIGHT’S QUESTIONS')}<span class="ht savedok">${esc(T('Saved ✓ {0}', hm(mins(new Date(a.qsaved)))))}</span></div>
+    ${MJ.AXQ.filter(([f]) => (a[f] || '').trim()).map(([f, q]) => `<p class="ht small">${esc(q)}</p><p class="ht p14 clip2">${esc(a[f])}</p>`).join('')}<button class="linkbtn" data-act="axEdit">${T('Edit')}</button>`, 'axdone');
+  else h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
   const sun = isReview(d);
   h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? T('Today is your review day: look back at the week and set the next one. Tap to open.') : T('{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week. Tap to open.', WD[+S.rday || 0])}</div></div></a>`;
@@ -509,14 +512,18 @@ function weekSeedCard() {
   return card(`<div class="rowsb">${lab('SEED OF THE WEEK')}<button class="linkbtn" data-act="wsEdit" data-k="${k}">${T('Rewrite')}</button></div><p class="ht it echoq">“${esc(w.seed)}”</p>
     <div class="ht lab2">${T('TODAY, TO HELP IT GROW')}</div><p class="ht p14">${esc(tip)}</p>`, 'wseed');
 }
-/* the whole day: a small window that opens into the full agenda */
+/* the whole day: a small window that opens the full page */
 function dayTable() {
-  const L = agenda(now), mm = mins(now), c = cday(now); let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
+  const L = agenda(now), mm = mins(now); let cur = -1; L.forEach((x, i) => { if (x.t <= mm) cur = i; });
   const nx = L[cur + 1], peek = nx ? T('Next: {0} · {1}', hm(nx.t), nx.x) : L.length ? T('{0} items today', L.length) : '';
-  const body = c ? (() => { const o = SEA[season(c)]; return `<div class="rowsb">${lab(T('BODY · {0} · DAY {1}', up(ssn(season(c))), c), 'h3')}<span class="dot" style="background:${o.col}"></span></div><p class="ht p14">${esc(o.focus)}</p>`; })() : '';
-  const rows = L.length ? `<table class="dtab"><tbody>${L.map((x, i) => `<tr class="${i === cur ? 'now' : i < cur ? 'past' : ''}"><td><span class="ht tsm">${hm(x.t)}</span></td><td><span class="ht">${esc(x.x)}</span>${x.n ? `<span class="ht n">${esc(x.n)}</span>` : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="ht p14">${T('Nothing planned yet.')}</p>`;
-  return `<details class="glass card dtc"${ui.dayOpen ? ' open' : ''} data-day="1"><div class="shine" aria-hidden="true"></div><summary><span class="grow"><span class="ht lab">${T('TODAY · THE WHOLE DAY')}</span><span class="ht it wtap">${T('Tap to expand your agenda')}</span>${peek ? `<span class="ht small">${esc(peek)}</span>` : ''}</span><span class="wchev" aria-hidden="true">›</span></summary>
-    <div class="wbody">${body}${lab(T('AGENDA · {0}', up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))), 'h3')}${rows}<a class="ht link" href="#day">${T('Edit or see more on the whole day ›')}</a></div></details>`;
+  return `<a class="glass card dtl" href="#day"><div class="shine" aria-hidden="true"></div><span class="grow"><span class="ht lab">${T('TODAY · THE WHOLE DAY')}</span><span class="ht it wtap">${T('Tap to open your agenda')}</span>${peek ? `<span class="ht small">${esc(peek)}</span>` : ''}</span><span class="wchev" aria-hidden="true">›</span></a>`;
+}
+/* five-minute practices: new every day, and each one leaves the list when done */
+function pracCard() {
+  const d = now, m = mphase(d), pl = PLANETS[d.getDay()], s = season(cday(d)), a = axis[ymd(d)] || {}, done = a.prac || [];
+  const pr = practices(d, m).map((x, i) => [x, i]).filter(([, i]) => !done[i]);
+  return card(`${lab('5-MINUTE PRACTICES · TODAY')}<p class="ht small">${esc(s ? T('Chosen for a {0} day, the Moon in {1} and your {2}.', pln(pl.key), sgn(msign(d)), ssn(s)) : T('Chosen for a {0} day and the Moon in {1}.', pln(pl.key), sgn(msign(d))))} ${pr.length ? T('Tap a practice when you have done it.') : ''}</p>
+    ${pr.length ? pr.map(([x, i]) => `<button class="prac" data-act="prac" data-i="${i}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2])}</span><span class="ht p13">${esc(x[3])}</span></span><span class="chk" aria-hidden="true"></span></button>`).join('') : `<p class="ht it msg">${T('All three done today. New practices tomorrow.')}</p>`}`, 'g4 pracp');
 }
 const remTxt = r => { const d = new Date(r); return isNaN(d) ? '' : fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', '') + ' · ' + hm(mins(d)); };
 const CALI = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>`;
@@ -534,10 +541,11 @@ const best = e => e === 'C' ? ['Summer', 'Spring'] : e === 'B' ? ['Autumn'] : ['
 function renderPlan() {
   const c = cday(now), s = season(c), m = mphase(now), wax = T(m.idx <= 3 ? 'a waxing Moon' : m.idx === 4 ? 'the Full Moon' : 'a waning Moon');
   const lead = s ? T('{0} and {1}: {2}.', ssn(s), wax, SEA[s].plan) : T('The order of your day, with {0}.', wax);
-  const L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
+  const today0 = ymd(now), L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).filter(t => !t.done || !t.doneAt || ymd(new Date(t.doneAt)) >= today0).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
   // the seed of the week first, then the tasks, then a new task
   h += weekSeedCard();
+  h += pracCard();
   h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span>${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
   if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
@@ -548,8 +556,7 @@ function renderPlan() {
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <label for="tRem" class="ht ql">Remind me · optional</label><input id="tRem" class="field" type="datetime-local">
     <button class="btn" type="submit">Add task</button></form>`);
-  h += `<div class="order" aria-label="${T('Order of the day')}: 1A, 1C, 2A, 1B, 2C, 2B">${['1A', '1C', '2A', '1B', '2C', '2B'].map((x, i) => `<span class="ochip">${i ? '› ' : ''}${x}</span>`).join('')}</div>`;
-  h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ord">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x]) => `<li><b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
+  h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ordline">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x], i) => `<li>${i ? '<i aria-hidden="true">→</i>' : ''}<b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += dayTable();
   h += '</div>';
   const keepV = ['tTitle', 'tGoal', 'tRem', 'wsNew'].map(id => [id, $('#' + id) ? $('#' + id).value : '']);
@@ -622,7 +629,8 @@ function renderMoon() {
   // the Moon note: the question and the answers only
   h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
     <div class="ht ql">What else did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
-    <label for="noteT" class="ht ql">Insights</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did my feelings show me today?">${esc(nt.t || '')}</textarea>`);
+    <label for="noteT" class="ht ql">Insights</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did my feelings show me today?">${esc(nt.t || '')}</textarea>
+    <div class="saverow"><button class="seg" data-act="noteSave">${T('Save')}</button><span class="ht savedok" id="noteMsg" role="status">${nt.ok && (nt.t || '').trim() ? esc(T('Saved ✓ {0}', hm(mins(new Date(nt.ok))))) : ''}</span></div>`);
 
   h += '</div>';
   $('#v-moon').innerHTML = h;
@@ -981,8 +989,8 @@ async function pageSave(k) {
 const bGroup = i => i === 0 || i === 7 ? 'n' : i <= 3 ? 'w' : i === 4 ? 'f' : 'l';
 function breathCard() {
   const B = MJ.BREATH[bGroup(mphase(now).idx)], pat = B.steps.map(x => x[1]).join(' · ');
-  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 3 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
-    <p class="ht p14">${esc(B.why)}</p><p class="ht small">${esc(T('Pace {0} seconds. With a soft tone if you like: turn the sound off or on while you breathe.', pat))}</p>
+  return card(`<div class="row1"><span class="brMini" aria-hidden="true"></span><div class="grow">${lab('BREATHE WITH THE MOON · 1 MIN')}<div class="ht ttl h3">${esc(B.name)}</div></div></div>
+    <p class="ht p14">${esc(B.why)}</p><p class="ht small">${esc(T('Pace {0} seconds, with the sound of Tibetan bowls if you like: turn it off or on while you breathe.', pat))}</p>
     <button class="btn" data-act="breathe">Begin</button>`);
 }
 function veil(html, cls) { $('#veilIn').innerHTML = html; const v = $('#veil'); v.className = cls || ''; v.hidden = false; const b = v.querySelector('button'); if (b) b.focus({preventScroll: true}); }
@@ -994,7 +1002,7 @@ function breathStart() {
   veil(`<div class="ht lab">${T('BREATHE WITH THE MOON')}</div><h2 class="ht ttl h2">${esc(B.name)}</h2><div class="brStage"><div class="brOrb" id="brOrb"></div></div>
     <p class="ht it brTxt" id="brTxt" aria-live="polite"></p><p class="ht small" id="brLeft"></p>
     <div class="g2 brBtns"><button class="seg" data-act="breathSound" aria-pressed="${!!S.sound}">${S.sound ? T('Sound on') : T('Sound off')}</button><button class="seg" data-act="veilClose">${T('Close')}</button></div>`, 'breath');
-  br = {B, i: 0, end: Date.now() + 180000, t: null, iv: null, ac: null, g: null};
+  br = {B, i: 0, end: Date.now() + 60000, t: null, iv: null, ac: null, out: null};
   if (S.sound) breathSound(true);
   br.iv = setInterval(() => { if (!br) return; const s = Math.max(0, Math.ceil((br.end - Date.now()) / 1000)), el = $('#brLeft'); if (el) el.textContent = s ? T('{0} left', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : ''; }, 500);
   breathStep();
@@ -1005,7 +1013,7 @@ function breathStep() {
   if (Date.now() >= br.end && br.i % n === 0) {
     const o = $('#brOrb'); if (o) { o.style.transition = 'transform 3s ease-in-out'; o.style.transform = 'scale(.8)'; }
     $('#brTxt').textContent = T('Well done. Take this calm with you.'); $('#brLeft').textContent = '';
-    if (br.g) { const t = br.ac.currentTime; br.g.gain.cancelScheduledValues(t); br.g.gain.setValueAtTime(br.g.gain.value, t); br.g.gain.linearRampToValueAtTime(0, t + 3); }
+    if (br.ac) { bowl(br.ac.currentTime + .05, br.f * .75, .55); bowl(br.ac.currentTime + 1.6, br.f, .35); }
     clearInterval(br.iv); return;
   }
   const [kind, sec] = br.B.steps[br.i % n]; br.i++;
@@ -1014,28 +1022,38 @@ function breathStep() {
   if (kind !== 'hold') o.style.transform = kind === 'in' ? 'scale(1)' : 'scale(.5)';
   o.classList.toggle('hold', kind === 'hold');
   $('#brTxt').textContent = T(kind === 'in' ? 'Breathe in' : kind === 'out' ? 'Breathe out' : 'Hold');
-  if (br.g) { const t = br.ac.currentTime, gg = br.g.gain; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); if (kind !== 'hold') gg.linearRampToValueAtTime(kind === 'in' ? .14 : .04, t + sec); breathChime(); }
+  if (br.i > 1) breathChime(kind);
   br.t = setTimeout(breathStep, sec * 1000);
 }
-/* the tone: pure, high and soft sines (a note and its fifth), a slow shimmer, a little space, and a small chime when the breath turns */
+/* the sound: Tibetan singing bowls, struck as each breath begins */
+function bowl(at, f, vol) {
+  if (!br || !br.ac) return;
+  const ac = br.ac, t = Math.max(at, ac.currentTime);
+  // a bowl rings with partials that are not whole multiples, each one beating slowly against its twin
+  [[1, 1, 11], [2.71, .42, 7], [5.12, .18, 4.5], [8.33, .07, 2.6]].forEach(([r, g, dec]) => {
+    for (const det of [-.6, .6]) {
+      const o = ac.createOscillator(), gg = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * r + det * r;
+      gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol * g / 2, t + .012); gg.gain.exponentialRampToValueAtTime(.0001, t + dec);
+      o.connect(gg).connect(br.out); o.start(t); o.stop(t + dec + .1);
+    }
+  });
+}
 function breathSound(on) {
   if (!br) return;
   if (on && !br.ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const ac = new AC(), g = ac.createGain(), lp = ac.createBiquadFilter(), dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(), out = ac.createGain();
-    lp.type = 'lowpass'; lp.frequency.value = 3200; g.gain.value = 0; out.gain.value = .9;
-    dl.delayTime.value = .42; fb.gain.value = .32; wet.gain.value = .35;
-    g.connect(lp); lp.connect(out); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(out); out.connect(ac.destination);
-    br.B.hz.forEach((hz, i) => { const o = ac.createOscillator(), og = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.value = hz; og.gain.value = (i ? .28 : .5) / br.B.hz.length; lfo.frequency.value = .09 + i * .05; lg.gain.value = 2.5; lfo.connect(lg).connect(o.detune); o.connect(og).connect(g); o.start(); lfo.start(); });
-    g.gain.linearRampToValueAtTime(.06, ac.currentTime + 2);
-    br.ac = ac; br.g = g; br.out = lp;
-  } else if (!on && br.ac) { br.ac.close().catch(() => {}); br.ac = null; br.g = null; br.out = null; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    const ac = new AC(), out = ac.createGain(), dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+    out.gain.value = .9; dl.delayTime.value = .37; fb.gain.value = .28; wet.gain.value = .25;
+    out.connect(ac.destination); out.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(ac.destination);
+    br.ac = ac; br.out = out; br.f = br.B.hz[0] * .6;
+    // iPhone starts sound only once the context runs: wake it here, inside the tap, then ring the first bowl
+    const go = () => bowl(ac.currentTime + .05, br.f, .5);
+    if (ac.state !== 'running' && ac.resume) ac.resume().then(go, go); else go();
+  } else if (!on && br.ac) { br.ac.close().catch(() => {}); br.ac = null; br.out = null; }
 }
-function breathChime() {
-  if (!br || !br.ac || !br.out) return;
-  const ac = br.ac, t = ac.currentTime, hz = br.B.hz[0] * 2;
-  [1, 2.76].forEach((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? .012 : .035, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + (i ? 1.2 : 2.6)); o.connect(g).connect(br.out); o.start(t); o.stop(t + 2.7); });
-}
+function breathChime(kind) { if (br && br.ac && kind === 'in') bowl(br.ac.currentTime + .02, br.f, .32); }
 function breathStop() { if (!br) return; clearTimeout(br.t); clearInterval(br.iv); if (br.ac) br.ac.close().catch(() => {}); br = null; }
 
 /* the Journey link, on Today and Insight */
@@ -1043,12 +1061,50 @@ function journeyLink() {
   const L = luna(now), P_ = L && luna(add(L.from, -1)), fresh = L && dn(now) - dn(L.from) <= 3 && P_ && !moonPage(P_).empty;
   return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="ship">${GALAXY}</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('The wheel of the year, your two circles, your Book of Moons and Quantum letters.')}</div></div></a>`;
 }
+/* a card that opens when tapped: its label becomes the title of the frame */
+function fold(key, html) {
+  const m = html.match(/^<section class="glass card ([^"]*)"><div class="shine" aria-hidden="true"><\/div>([\s\S]*)<\/section>$/); if (!m) return html;
+  let body = m[2], title = '';
+  body = body.replace(/<h2 class="ht lab">([\s\S]*?)<\/h2>/, (_, t) => { title = t; return ''; });
+  return `<details class="glass card fold ${m[1]}"${ui.fold[key] ? ' open' : ''} data-fold="${key}"><div class="shine" aria-hidden="true"></div><summary><span class="grow"><span class="ht lab">${title}</span><span class="ht it wtap">${T('Tap to expand')}</span></span><span class="wchev" aria-hidden="true">›</span></summary><div class="wbody">${body}</div></details>`;
+}
 function renderJourney() {
   let h = pageHead('INSIGHT · YOUR JOURNEY', 'Your Journey', 'Your Moons, your seasons and your words, gathered over time.') + '<div class="cards">';
-  h += wheelCard() + twoCirclesCard() + bookCard() + lettersCard();
+  h += fold('wheel', wheelCard()) + fold('circles', twoCirclesCard()) + fold('book', bookCard()) + fold('letters', lettersCard());
   h += '</div>';
   const keep = $('#letterT') ? $('#letterT').value : null; if (keep != null) ui.letter = keep;
   $('#v-journey').innerHTML = h;
+}
+
+/* the tour: a short walk through each part, with a light on what it explains */
+let tourI = -1;
+function tourOffer() {
+  if (meta.tour || !$('#welcome').hidden || !$('#veil').hidden) return;
+  veil(`<div class="glow sgl" aria-hidden="true">✧</div><h2 class="ht ttl h2">${T('Welcome to MiRaj')}</h2><p class="ht p14">${T('Would you like a short tour? It shows each part of the app and how to use it.')}</p>
+    <div class="g2"><button class="btn" data-act="tour">${T('Take the tour')}</button><button class="seg" data-act="tourLater">${T('Later')}</button></div>`, 'letter');
+}
+function tourStart() { veilClose(); meta.tour = 'seen'; save(); tourI = -1; tourGo(1); }
+function tourEnd() { tourI = -1; const t = $('#tour'); if (t) t.remove(); location.hash = 'today'; }
+function tourGo(dir) {
+  const L = MJ.TOUR, n = tourI + dir; if (n < 0) return; if (n >= L.length) { tourEnd(); return; }
+  tourI = n; const [v, sel, title, text] = L[n];
+  if (location.hash.slice(1) !== v) location.hash = v;
+  let t = $('#tour'); if (!t) { t = document.createElement('div'); t.id = 'tour'; t.innerHTML = '<div class="tspot" aria-hidden="true"></div><div class="tcard glass" role="dialog" aria-modal="true"></div>'; document.body.appendChild(t); }
+  const c = t.querySelector('.tcard'), sp = t.querySelector('.tspot');
+  c.innerHTML = `<div class="shine" aria-hidden="true"></div><div class="ht lab">${esc(T('{0} of {1}', n + 1, L.length))}</div><h2 class="ht ttl h3">${esc(title)}</h2><p class="ht p14">${esc(text)}</p>
+    <div class="tbtns"><button class="linkbtn" data-act="tourEnd">${T('Skip')}</button><span class="grow"></span>${n ? `<button class="seg" data-act="tourBack">${T('Back')}</button>` : ''}<button class="btn" data-act="tourNext">${T(n === L.length - 1 ? 'Done' : 'Next')}</button></div>`;
+  sp.style.opacity = '0';
+  setTimeout(() => {
+    const el = document.querySelector(sel);
+    if (!el || el.hidden) { sp.style.opacity = '0'; c.classList.remove('top'); return; }
+    if (sel !== 'nav') el.scrollIntoView({block: 'center'});
+    setTimeout(() => {
+      const r = el.getBoundingClientRect(), pad = 6;
+      Object.assign(sp.style, {left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: Math.min(r.height, innerHeight * .55) + pad * 2 + 'px', opacity: '1'});
+      c.classList.toggle('top', r.top + r.height / 2 > innerHeight / 2);
+      const b = c.querySelector('[data-act=tourNext]'); if (b) b.focus({preventScroll: true});
+    }, 260);
+  }, 140);
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1075,7 +1131,9 @@ function renderSettings() {
     <button class="btn" data-act="pick">${P ? 'Load a new profile' : 'Load my profile'}</button>`);
   h += card(`${lab('YOUR DATA')}<p class="ht p14">${esc(T('On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.', nT, nA, nW, nN))} ${meta.lastBackup ? esc(T('Last backup: {0}.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'}))) : T('No backup saved yet.')}</p>
     <p class="ht p13">Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
-    <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>`);
+    <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
+    <p class="ht p13">${T('To use MiRaj on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.')}</p>`);
+  h += card(`${lab('TAKE THE TOUR')}<p class="ht p13">${T('A short walk through each part of MiRaj and how to use it.')}</p><button class="seg" data-act="tour">${T('Take the tour')}</button>`);
   h += card(`${lab('ABOUT YOU')}<p class="ht p13">Your answers tune the daily advice, messages and play. They stay on this iPhone.</p>${aboutForm('s')}`);
   h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', 'Moon calendar')}${seg('mode', 'cycle', cyc() ? 'cycle' : '', 'Moon and my cycle')}</div>
     <p class="ht p13">${cyc() ? 'MiRaj follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.' : 'MiRaj follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.'}</p>`);
@@ -1297,8 +1355,15 @@ const wkRec = () => { const k = ymd(sunday(now)); return weekly[k] || (weekly[k]
 const ACT = {
   sky: b => { const i = +b.dataset.i; ui.sky = ui.sky === i ? -1 : i; renderToday(); const el = document.querySelector(`[data-act=sky][data-i="${i}"]`); if (el) el.focus({preventScroll: true}); },
   clar: b => { const a = axRec(); a.clarity = +b.dataset.n; a.saved = new Date().toISOString(); save(); renderAxis(); },
-  prac: b => { const a = axRec(), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = !a.prac[i]; save(); renderAxis(); },
-  axSave: () => { const a = axRec(); for (const [f] of MJ.AXQ) { const el = $('#ax-' + f); if (el) a[f] = el.value; } a.saved = new Date().toISOString(); if (save()) { renderAxis(); flash('#axMsg', 'Saved'); } },
+  prac: b => { const k = ymd(now), a = axis[k] || (axis[k] = {}), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = true; save(); renderPlan(); toast(T('Practice done.'), T('Undo'), () => { a.prac[i] = false; save(); renderPlan(); }); },
+  axSave: () => { const a = axRec(); for (const [f] of MJ.AXQ) { const el = $('#ax-' + f); if (el) a[f] = el.value; } a.saved = a.qsaved = new Date().toISOString(); ui.axEdit = false; if (save()) { renderAxis(); toast(T('Saved ✓')); } },
+  noteSave: () => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), el = $('#noteT'); if (el) n.t = el.value; n.saved = n.ok = new Date().toISOString(); save(); const m = $('#noteMsg'); if (m) m.textContent = T('Saved ✓ {0}', hm(mins(new Date(n.ok)))); },
+  tour: () => tourStart(),
+  tourNext: () => tourGo(1),
+  tourBack: () => tourGo(-1),
+  tourEnd: () => tourEnd(),
+  tourLater: () => { meta.tour = 'later'; save(); veilClose(); },
+  axEdit: () => { ui.axEdit = true; renderAxis(); const f = $('#ax-' + MJ.AXQ[0][0]); if (f) f.focus(); },
   habn: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i], n = +b.dataset.n; w.habits = w.habits || {}; w.habits[x] = w.habits[x] === n ? n - 1 : n; save(); renderWeekly(); },
   agEdit: b => { agOpen(pd(b.dataset.d)); render(); const f = document.querySelector('.agx'); if (f && !f.value) f.focus(); },
   agAdd: () => { ui.ag.rows.push({t: '', x: '', n: ''}); render(); const L = document.querySelectorAll('.agt'); if (L.length) L[L.length - 1].focus(); },
@@ -1397,7 +1462,7 @@ const ACT = {
     if (!wOk()) return;
     S.mode = W.mode;
     if (W.mode === 'cycle') { const l = +W.len, bl = +W.bleed; S.starts = [...new Set([...S.starts, W.start])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = bl >= 2 && bl <= 9 ? bl : 5; }
-    save(); $('#welcome').hidden = true; location.hash = 'today'; all();
+    save(); $('#welcome').hidden = true; location.hash = 'today'; all(); setTimeout(tourOffer, 900);
   }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b, e); } });
@@ -1410,7 +1475,7 @@ document.addEventListener('input', e => {
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'seed') { const k = el.dataset.k, r = seeds[k] || (seeds[k] = {}); r[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'letter') ui.letter = el.value;
-  else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); save(); }
+  else if (el.dataset.in === 'note') { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}); n.t = el.value; n.saved = new Date().toISOString(); delete n.ok; save(); const m = $('#noteMsg'); if (m) m.textContent = ''; }
 });
 document.addEventListener('change', e => {
   const el = e.target, v = +el.value;
@@ -1425,9 +1490,9 @@ document.addEventListener('submit', e => {
   save(); $('#tTitle').value = ''; $('#tGoal').value = ''; if ($('#tRem')) $('#tRem').value = ''; renderPlan(); toast(rem ? T('Task added. Reminder {0}.', remTxt(rem)) : 'Task added.');
 });
 window.addEventListener('hashchange', route);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#tour')) tourEnd(); else if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
 $('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClose(); });
-document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; if (d && d.dataset && d.dataset.day) ui.dayOpen = d.open; }, true);
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; if (d && d.dataset && d.dataset.fold) ui.fold[d.dataset.fold] = d.open; }, true);
 
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
@@ -1677,6 +1742,7 @@ if (PT) {
 }
 now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
 if (!S.starts.length && !P && S.mode !== 'moon') welcome();
+else setTimeout(tourOffer, 1800);
 try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUpdated'); setTimeout(() => toast(T('MiRaj is up to date: version {0}.', APP_VERSION)), 600); } } catch (e) {}
 
 /* ---------- offline and updates ---------- */

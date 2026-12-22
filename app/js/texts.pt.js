@@ -1072,3 +1072,55 @@ Object.assign(MJ.UI, {
 "Open MiRaj › Today to save it.": "Abra o MiRaj › Hoje para salvá-lo."
 });
 }
+
+/* v1.10: slow down, and the tour */
+if (window.MJ_LANG === 'pt') {
+MJ.RELAX = {
+  body: ['Deite-se e deixe as costas inteiras serem sustentadas pelo chão por três respirações.', 'Gire os ombros devagar, cinco vezes para trás, e depois deixe-os cair.', 'Aqueça as mãos esfregando uma na outra e apoie-as sobre os olhos por um minuto.', 'Solte a mandíbula, a testa e a barriga, uma depois da outra.', 'Espreguice como um gato: braços longos, depois se encolha, devagar, três vezes.', 'Coloque os pés em água morna ou sob uma manta e sinta-os relaxar.', 'Caminhe devagar pelo quarto, sentindo cada passo tocar o chão.'],
+  speech: ['Cantarole uma nota grave de lábios fechados até o fim do ar. Três vezes.', 'Diga em voz alta, com suavidade: o dia terminou, eu fiz o suficiente.', 'Fale mais devagar pelo resto da noite, como se cada palavra fosse um passo.', 'Agradeça a si mesma em voz alta por algo que você fez hoje.', 'Leia um parágrafo de um livro em voz alta, baixinho, só pelo som.', 'Suspire em voz alta três vezes, deixando o dia ir embora com o som.', 'Dê boa noite a cada parte do seu corpo, dos pés até a cabeça.'],
+  mind: ['Nomeie três coisas que você vê, duas que você ouve e uma que você sente.', 'Escreva no papel a primeira tarefa de amanhã e deixe a mente soltá-la.', 'Conte dez respirações de trás para frente, de dez a um. Recomece se perder a conta.', 'Imagine o céu da Lua Nova: escuro, amplo e silencioso. Descanse os pensamentos ali.', 'Perceba um pensamento, chame-o de “pensando” e deixe-o passar como uma nuvem.', 'Lembre um momento de hoje que fez você sorrir e fique com ele.', 'Deixe o celular em outro cômodo e dê à mente dez minutos de silêncio.']
+};
+MJ.TOUR = [
+  ['today', '#v-today .hero', 'HOJE', 'Seu dia num olhar: a Lua do momento, sua energia e uma mensagem. Abaixo vêm a reflexão, o planeta do dia, o seu céu e o que acontece agora.'],
+  ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem no alto abre os Ajustes.'],
+  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Plante uma intenção para a semana. Todo dia o MiRaj sugere um jeito simples de ajudá-la a crescer.'],
+  ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas, novas todo dia. Toque numa quando fizer e ela sai da lista.'],
+  ['plan', '#v-plan #tForm', 'SUAS TAREFAS', 'Adicione uma tarefa com prioridade e energia. O MiRaj a coloca na melhor ordem. Ela fica até você marcá-la, e um pequeno OVNI agradece.'],
+  ['plan', '#v-plan .dtl', 'O DIA INTEIRO', 'Toque aqui para abrir sua agenda de hoje.'],
+  ['moon', '#v-moon .cal', 'O CALENDÁRIO DA LUA', 'Cada dia com sua Lua. O dia de hoje brilha. Toque num dia para ler sua Lua, seu céu e sua mensagem.'],
+  ['moon', '#noteT', 'INSIGHTS', 'Escreva o que você percebe e toque em Salvar. Suas notas viram páginas do seu Livro das Luas.'],
+  ['axis', '#v-axis .orbs', 'EIXO · TODA NOITE', 'Avalie a clareza do seu dia, respire um minuto com a Lua, desacelere com três práticas e responda três perguntas.'],
+  ['insight', '#v-insight a[href="#journey"]', 'INSIGHT E SUA JORNADA', 'O que seus dias mostram ao longo do tempo. Sua Jornada guarda a roda do ano, os dois círculos, seu Livro das Luas e as cartas quânticas.'],
+  ['settings', '#v-settings [data-act=backup]', 'AJUSTES', 'Seu perfil, notificações, aparência e idioma. Salve um backup uma vez por mês: seus dados vivem só neste aparelho.']
+];
+Object.assign(MJ.UI, {
+"BREATHE WITH THE MOON · 1 MIN": "RESPIRE COM A LUA · 1 MIN",
+"Pace {0} seconds, with the sound of Tibetan bowls if you like: turn it off or on while you breathe.": "Ritmo de {0} segundos, com o som de taças tibetanas se quiser: ligue ou desligue enquanto respira.",
+"SLOW DOWN · THREE PRACTICES": "DESACELERE · TRÊS PRÁTICAS",
+"BODY": "CORPO", "SPEECH": "FALA", "MIND": "MENTE",
+"5-MINUTE PRACTICES · TODAY": "PRÁTICAS DE 5 MINUTOS · HOJE",
+"Tap a practice when you have done it.": "Toque numa prática quando tiver feito.",
+"All three done today. New practices tomorrow.": "As três feitas hoje. Novas práticas amanhã.",
+"Practice done.": "Prática feita.",
+"Undo": "Desfazer",
+"Tap to open your agenda": "Toque para abrir sua agenda",
+"TONIGHT’S QUESTIONS": "AS PERGUNTAS DE HOJE À NOITE",
+"Saved ✓": "Salvo ✓",
+"Saved ✓ {0}": "Salvo ✓ {0}",
+"Edit": "Editar",
+"Save": "Salvar",
+"Tap to expand": "Toque para abrir",
+"TAKE THE TOUR": "FAÇA O TOUR",
+"Take the tour": "Fazer o tour",
+"A short walk through each part of MiRaj and how to use it.": "Um passeio curto por cada parte do MiRaj e como usá-la.",
+"Welcome to MiRaj": "Boas-vindas ao MiRaj",
+"Would you like a short tour? It shows each part of the app and how to use it.": "Quer fazer um tour curto? Ele mostra cada parte do app e como usá-la.",
+"Later": "Depois",
+"Next": "Próximo",
+"Back": "Voltar",
+"Done": "Concluir",
+"Skip": "Pular",
+"{0} of {1}": "{0} de {1}",
+"To use MiRaj on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.": "Para usar o MiRaj também no computador: salve um backup aqui e restaure lá (ou o contrário). Cada aparelho guarda a sua cópia até você mover um backup de novo."
+});
+}

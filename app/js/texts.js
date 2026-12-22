@@ -584,3 +584,25 @@ MJ.MOMENTS = [
   ['Full Moon · Summer', 'The full light mirrors ovulation: magnetism, expression and connection are at their peak.'],
   ['Waning Moon · Autumn', 'As the light wanes, the premenstrual days arrive: discernment, honesty and the urge to finish and clear.']
 ];
+
+/* Axis: three practices to slow down and relax (body · speech · mind), one of each per night */
+MJ.RELAX = {
+  body: ['Lie down and let your whole back be held by the floor for three breaths.', 'Roll your shoulders slowly, five times back, then let them drop.', 'Warm your hands, rub them together and rest them on your eyes for a minute.', 'Soften your jaw, your forehead and your belly, one after the other.', 'Stretch like a cat: arms long, then curl in, slowly, three times.', 'Put your feet in warm water or under a blanket and feel them relax.', 'Walk slowly around the room, feeling each step land.'],
+  speech: ['Hum a low note with your lips closed until the breath ends. Three times.', 'Say out loud, gently: today is done, I did enough.', 'Speak more slowly for the rest of the evening, as if each word were a step.', 'Thank yourself out loud for one thing you did today.', 'Read one paragraph of a book aloud, softly, just for the sound.', 'Sigh out loud three times, letting the day leave with the sound.', 'Say goodnight to each part of your body, from your feet to your head.'],
+  mind: ['Name three things you can see, two you can hear and one you can feel.', 'Write tomorrow’s first task on paper, then let your mind put it down.', 'Count ten breaths backwards, from ten to one. Start again if you lose count.', 'Picture the New Moon sky: dark, wide and quiet. Rest your thoughts there.', 'Notice one thought, call it “thinking”, and let it pass like a cloud.', 'Remember one moment of today that made you smile, and stay with it.', 'Put your phone in another room and give your mind ten quiet minutes.']
+};
+
+/* The tour: a first walk through MiRaj */
+MJ.TOUR = [
+  ['today', '#v-today .hero', 'TODAY', 'Your day at a glance: the Moon of the moment, its energy and a message. Below come the reflection, the planet of the day, your sky and what is happening now.'],
+  ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear at the top opens Settings.'],
+  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Every day MiRaj gives you a small way to help it grow.'],
+  ['plan', '#v-plan .pracp', 'FIVE-MINUTE PRACTICES', 'Three short practices, new every day. Tap one when you have done it and it leaves the list.'],
+  ['plan', '#v-plan #tForm', 'YOUR TASKS', 'Add a task with its priority and energy. MiRaj puts it in the best order. It stays until you tick it off, and a little UFO thanks you.'],
+  ['plan', '#v-plan .dtl', 'THE WHOLE DAY', 'Tap here to open your agenda for today.'],
+  ['moon', '#v-moon .cal', 'THE MOON CALENDAR', 'Every day with its Moon. Today shines. Tap a day to read its Moon, its sky and its message.'],
+  ['moon', '#noteT', 'INSIGHTS', 'Write what you notice, then tap Save. Your notes become pages of your Book of Moons.'],
+  ['axis', '#v-axis .orbs', 'AXIS · EVERY EVENING', 'Rate the clarity of your day, breathe for one minute with the Moon, slow down with three practices and answer three questions.'],
+  ['insight', '#v-insight a[href="#journey"]', 'INSIGHT AND YOUR JOURNEY', 'What your days show over time. Your Journey holds the wheel of the year, two circles, your Book of Moons and Quantum letters.'],
+  ['settings', '#v-settings [data-act=backup]', 'SETTINGS', 'Your profile, notifications, look and language. Save a backup once a month: your data lives only on this device.']
+];
