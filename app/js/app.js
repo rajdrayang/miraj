@@ -1126,7 +1126,6 @@ function renderSettings() {
     <p class="ht p13">Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
     <p class="ht p13">${T('To use MiRaj on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.')}</p>`);
-  h += card(`${lab('TAKE THE TOUR')}<p class="ht p13">${T('A short walk through each part of MiRaj and how to use it.')}</p><button class="seg" data-act="tour">${T('Take the tour')}</button>`);
   h += card(`${lab('ABOUT YOU')}<p class="ht p13">Your answers tune the daily advice, messages and play. They stay on this iPhone.</p>${aboutForm('s')}`);
   h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', 'Moon calendar')}${seg('mode', 'cycle', cyc() ? 'cycle' : '', 'Moon and my cycle')}</div>
     <p class="ht p13">${cyc() ? 'MiRaj follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.' : 'MiRaj follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.'}</p>`);
@@ -1455,7 +1454,7 @@ const ACT = {
     if (!wOk()) return;
     S.mode = W.mode;
     if (W.mode === 'cycle') { const l = +W.len, bl = +W.bleed; S.starts = [...new Set([...S.starts, W.start])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = bl >= 2 && bl <= 9 ? bl : 5; }
-    save(); $('#welcome').hidden = true; location.hash = 'today'; all(); setTimeout(tourOffer, 900);
+    save(); $('#welcome').hidden = true; location.hash = 'today'; all();
   }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b, e); } });
@@ -1735,7 +1734,6 @@ if (PT) {
 }
 now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
 if (!S.starts.length && !P && S.mode !== 'moon') welcome();
-else setTimeout(tourOffer, 1800);
 try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUpdated'); setTimeout(() => toast(T('MiRaj is up to date: version {0}.', APP_VERSION)), 600); } } catch (e) {}
 
 /* ---------- offline and updates ---------- */
