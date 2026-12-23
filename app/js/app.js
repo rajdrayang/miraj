@@ -1765,7 +1765,7 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'ag' && ui.ag) { const r = ui.ag.rows[+el.dataset.i]; if (r) r[el.dataset.f] = el.value; }
   else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); if (el.dataset.me === 'place') { delete S.me.placeGeo; placeSearch(el); } ui.meDirty = true; const mm = $('#meMsg'); if (mm) mm.textContent = ''; save(); const c = el.dataset.me.endsWith('Note') && document.querySelector(`#${el.closest('#welcome') ? 'welcome' : 'v-settings'} [data-cnt="${el.dataset.me.slice(0, -4)}"]`); if (c) c.textContent = el.value.length + '/50'; }
   else if (el.dataset.w) W[el.dataset.w] = el.value;
-  else if (el.dataset.in === 'cloud') { const c = $('#cloudChk'); if (c) c.innerHTML = chkHtml($('#cloudP1').value, $('#cloudP2').value); }
+  else if (el.dataset.in === 'cloud') { const c = $('#cloudChk'); if (c) c.innerHTML = chkHtml($('#cloudP1').value, $('#cloudP2').value); if (ui.cloudMsg) say('#cloudMsg', ''); }
   else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'seed') { const k = el.dataset.k, r = seeds[k] || (seeds[k] = {}); r[el.dataset.f] = el.value; save(); }
