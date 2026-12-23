@@ -1081,19 +1081,7 @@ MJ.RELAX = {
   speech: ['Cantarole uma nota grave de lábios fechados até o fim do ar. Três vezes.', 'Diga em voz alta, com suavidade: o dia terminou, eu fiz o suficiente.', 'Fale mais devagar pelo resto da noite, como se cada palavra fosse um passo.', 'Agradeça a si mesma em voz alta por algo que você fez hoje.', 'Leia um parágrafo de um livro em voz alta, baixinho, só pelo som.', 'Suspire em voz alta três vezes, deixando o dia ir embora com o som.', 'Dê boa noite a cada parte do seu corpo, dos pés até a cabeça.'],
   mind: ['Nomeie três coisas que você vê, duas que você ouve e uma que você sente.', 'Escreva no papel a primeira tarefa de amanhã e deixe a mente soltá-la.', 'Conte dez respirações de trás para frente, de dez a um. Recomece se perder a conta.', 'Imagine o céu da Lua Nova: escuro, amplo e silencioso. Descanse os pensamentos ali.', 'Perceba um pensamento, chame-o de “pensando” e deixe-o passar como uma nuvem.', 'Lembre um momento de hoje que fez você sorrir e fique com ele.', 'Deixe o celular em outro cômodo e dê à mente dez minutos de silêncio.']
 };
-MJ.TOUR = [
-  ['today', '#v-today .herobox', 'HOJE', 'Seu dia num olhar: a Lua do momento, sua energia e uma mensagem. Abaixo vêm a reflexão, o planeta do dia, o seu céu e o que acontece agora.'],
-  ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem no alto abre os Ajustes.'],
-  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Plante uma intenção para a semana. Todo dia o MIRAJ sugere um jeito simples de ajudá-la a crescer.'],
-  ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas, novas todo dia. Toque numa quando fizer e ela sai da lista.'],
-  ['plan', '#v-plan #tForm', 'SUAS TAREFAS', 'Adicione uma tarefa com prioridade e energia. O MIRAJ a coloca na melhor ordem. Ela fica até você marcá-la, e um pequeno OVNI agradece.'],
-  ['plan', '#v-plan .dtl', 'O DIA INTEIRO', 'Toque aqui para abrir sua agenda de hoje.'],
-  ['moon', '#v-moon .cal', 'O CALENDÁRIO DA LUA', 'Cada dia com sua Lua. O dia de hoje brilha. Toque num dia para ler sua Lua, seu céu e sua mensagem.'],
-  ['moon', '#noteT', 'INSIGHTS', 'Escreva o que você percebe e toque em Salvar. Suas notas viram páginas do seu Livro das Luas.'],
-  ['axis', '#v-axis .orbs', 'EIXO · TODA NOITE', 'Avalie a clareza do seu dia, respire um minuto com a Lua, desacelere com três práticas e responda três perguntas.'],
-  ['insight', '#v-insight a[href="#journey"]', 'INSIGHT E SUA JORNADA', 'O que seus dias mostram ao longo do tempo. Sua Jornada guarda a roda do ano, os dois círculos, seu Livro das Luas e as cartas quânticas.'],
-  ['settings', '#v-settings [data-act=backup]', 'AJUSTES', 'Seu perfil, notificações, aparência e idioma. Salve um backup uma vez por mês: seus dados vivem só neste aparelho.']
-];
+/* the tour: see the later MJ.TOUR */
 Object.assign(MJ.UI, {
 "BREATHE WITH THE MOON · 1 MIN": "RESPIRE COM A LUA · 1 MIN",
 "Pace {0} seconds, with the sound of Tibetan bowls if you like: turn it off or on while you breathe.": "Ritmo de {0} segundos, com o som de taças tibetanas se quiser: ligue ou desligue enquanto respira.",
@@ -1163,18 +1151,32 @@ Object.assign(MJ.UI, {
 
 if (window.MJ_LANG === 'pt') {
 MJ.TOUR = [
-  ['today', '#v-today .herobox', 'HOJE', 'A Lua do momento, a energia dela e uma mensagem para você.'],
-  ['today', '.helpbtn', 'AJUDA EM CADA PÁGINA', 'Toque no ? lá em cima sempre que quiser saber o que tem na página e como usar.'],
-  ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem abre os Ajustes.'],
-  ['today', '#v-today a.dive', 'O CÉU AGORA', 'O céu em 3D e o seu mapa com os planetas de hoje.'],
-  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Uma intenção para a semana, com um pequeno passo a cada dia.'],
-  ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas por dia. Toque numa quando fizer.'],
-  ['plan', '#v-plan [data-fold=ntask]', 'NOVA TAREFA', 'Toque para escrever uma missão. O MIRAJ coloca na melhor ordem.'],
-  ['moon', '#v-moon .cal', 'CALENDÁRIO DA LUA', 'Cada dia com a sua Lua. Toque num dia para ler.'],
-  ['moon', '#noteT', 'INSIGHTS', 'Escreva o que você percebe e toque em Salvar.'],
-  ['axis', '#v-axis .orbs', 'EIXO · NOITE', 'Avalie sua clareza, respire por um minuto, desacelere e responda três perguntas.'],
-  ['insight', '#v-insight a[href="#journey"]', 'SUA JORNADA', 'Suas Luas, estações e palavras, reunidas com o tempo.'],
-  ['settings', '#v-settings .cards > :first-child', 'AJUSTES', 'Idioma, notificações, cores e seu backup.']
+  ['today', '#v-today .herobox', 'HOJE', 'A Lua deste momento: a fase, o signo e uma mensagem para o seu dia. Comece por aqui toda manhã.'],
+  ['today', '#v-today .cards > :nth-child(1)', 'REFLEXÃO', 'Uma frase e uma pergunta para o dia. Leia com calma e leve com você.'],
+  ['today', '#v-today .cards > :nth-child(2)', 'PLANETA DO DIA', 'Cada dia da semana tem o seu planeta. Veja a energia que ele traz e o que favorece hoje.'],
+  ['today', '#v-today .cards > :nth-child(3)', 'SEU CÉU × HOJE', 'Como os planetas de hoje encontram o seu mapa natal. Toque no link do final para mergulhar no céu em 3D.'],
+  ['today', '#v-today .cards > :nth-child(4)', 'A SEGUIR', 'O que vem a seguir no seu dia. Toque para acrescentar ou mudar a sua agenda.'],
+  ['today', '.helpbtn', 'AJUDA EM CADA PÁGINA', 'Toque no ? em qualquer página para ver o que ela tem e como usar.'],
+  ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem no alto abre os Ajustes.'],
+  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Plante uma intenção para a semana. Todo dia o MIRAJ sugere um pequeno passo para ajudá-la a crescer.'],
+  ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas escolhidas para o planeta e a Lua de hoje. Toque em cada uma quando terminar.'],
+  ['plan', '#v-plan [data-fold=ntask]', 'NOVA TAREFA', 'Toque para escrever uma tarefa com prioridade, energia, objetivo e um lembrete opcional.'],
+  ['plan', '#v-plan .tasks', 'SUAS TAREFAS', 'Suas missões na melhor ordem para o dia. Toque numa para marcá-la: o OVNI traz estrelas.'],
+  ['plan', '#v-plan a[href="#day"]', 'O DIA INTEIRO', 'Abra a sua agenda: as horas do seu dia, o que você planejou e o que quer acrescentar.'],
+  ['moon', '#v-moon .cal', 'CALENDÁRIO DA LUA', 'Cada dia com a sua Lua. Toque num dia para ler a Lua e escrever uma nota.'],
+  ['moon', '#v-moon .cards > :nth-child(1)', 'SEU CORPO', 'O que a Lua favorece hoje para o seu corpo e a sua energia: onde focar e o que evitar.'],
+  ['moon', '#v-moon .cards > :nth-child(2)', 'A LUA HOJE', 'A fase, o signo e quanto da Lua está iluminado, com o significado para o dia.'],
+  ['moon', '#v-moon .cards > :nth-child(3)', 'NOTAS DA LUA', 'Perguntas para a Lua do dia e um espaço para os seus insights. Toque em Salvar ao terminar.'],
+  ['axis', '#v-axis .cards > :nth-child(1)', 'CLAREZA', 'Toda noite, dê uma nota de 1 a 5 para a sua clareza. Suas noites de clareza desenham um círculo na Sua Jornada.'],
+  ['axis', '#v-axis .cards > :nth-child(2)', 'RESPIRE COM A LUA', 'Um minuto de respiração guiada com tigelas tibetanas, no ritmo da Lua de hoje.'],
+  ['axis', '#v-axis .relax', 'DESACELERAR', 'Três práticas para acalmar o corpo, a mente e o coração antes de dormir.'],
+  ['axis', '#v-axis .cards > :nth-child(4)', 'PERGUNTAS DA NOITE', 'Três perguntas para fechar o dia. Escreva as respostas e toque em Salvar.'],
+  ['axis', '#v-axis a[href="#weekly"]', 'REVISÃO SEMANAL', 'Uma vez por semana: seus hábitos, o que funcionou e o que você quer para a próxima semana.'],
+  ['insight', '#v-insight .cards > :nth-child(1)', 'JOGO DE HOJE', 'Quatro pequenos jogos de presença, alegria e gratidão. Marque cada um enquanto brinca.'],
+  ['insight', '#v-insight .cards > :nth-child(2)', 'RECOMPENSA DE HOJE', 'Termine três coisas hoje para desbloquear uma pequena recompensa.'],
+  ['insight', '#v-insight .cards > :nth-child(3)', 'SEU CICLO DE 28 DIAS', 'A cada 28 dias, o MIRAJ mostra o que você viveu nesse tempo.'],
+  ['insight', '#v-insight a[href="#journey"]', 'SUA JORNADA', 'A roda do ano, os seus círculos, o seu Livro das Luas e cartas para o seu eu do futuro.'],
+  ['settings', '#v-settings .cards > :first-child', 'AJUSTES', 'Idioma, notificações, sobre você, cores, a sua cópia na nuvem e os seus backups ficam aqui.']
 ];
 MJ.HELP = {
   today: ['HOJE', ['A Lua do momento: a fase, o signo e a energia dela, com uma mensagem para você.', 'Solstícios, equinócios e anos novos aparecem aqui dois dias antes.', 'O planeta do dia: no que focar e o que experimentar.', 'Seu céu × hoje: toque num encontro para ler o significado e uma prática de 3 minutos.', 'O céu agora abre o céu em 3D e o seu mapa.']],

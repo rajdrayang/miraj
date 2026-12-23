@@ -570,7 +570,7 @@ function ufo(say) {
   const old = $('#ufoFx'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'ufoFx'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
   el.innerHTML = `<div class="ufoShip">${SHIP_BLUE}</div><div class="ufoStars" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<i style="--x:${Math.round((Math.random() * 2 - 1) * 130)}px;--y:${Math.round(70 + Math.random() * 110)}px;--d:${(i * .06).toFixed(2)}s;--s:${Math.round(12 + Math.random() * 12)}px"></i>`).join('')}</div><p class="ufoMsg">${esc(msg)}</p>`;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 6700); return 6700;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 5700); return 5700;
 }
 
 const best = e => e === 'C' ? ['Summer', 'Spring'] : e === 'B' ? ['Autumn'] : ['Winter', 'Spring', 'Summer', 'Autumn'];
@@ -579,12 +579,9 @@ function renderPlan() {
   const lead = s ? T('{0} and {1}: {2}.', ssn(s), wax, SEA[s].plan) : T('The order of your day, with {0}.', wax);
   const today0 = ymd(now), L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).filter(t => !t.done || !t.doneAt || ymd(new Date(t.doneAt)) >= today0).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
-  // the seed of the week first, then the tasks, then a new task
+  // the seed of the week first, the practices, a new task, then the tasks and the suggested order
   h += weekSeedCard();
   h += pracCard();
-  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span>${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
-    : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
-  if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
   h += foldCard('ntask', 'NEW TASK', '', `<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
@@ -592,6 +589,9 @@ function renderPlan() {
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <label for="tRem" class="ht ql">Remind me · optional</label><input id="tRem" class="field" type="datetime-local">
     <button class="btn" type="submit">Add task</button></form>`, 'Tap to write a new mission');
+  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span>${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
+    : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
+  if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ordline">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x], i) => `<li>${i ? '<i aria-hidden="true">→</i>' : ''}<b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += dayTable();
   h += '</div>';
@@ -770,7 +770,7 @@ function renderInsight() {
   const way = (me().ways || []).filter(x => MJ.WAY_PLAY[x]), wy = way.length ? way[mod(dn(now), way.length)] : null;
   const items = [wy ? [T('{0} · YOUR WAY', up(wayN(wy))), '☽', pick(MJ.WAY_PLAY[wy], 0)] : [T('MEDITATE · 1–3 MIN'), '☽', pick(MJ.PLAY.meditate, 0)], [T('NOTICE · SELF-AWARENESS'), '✧', pick(MJ.PLAY.notice, 1)], [T('JOY · APPRECIATION'), '♀', pick(MJ.PLAY.joy, 2)], [T('RANDOM · JUST FOR FUN'), '✺', pick(MJ.PLAY.random, 3)]];
   const n = joyCount(now), rw = MJ.REWARDS[mod(dn(now) * 7 + 2, MJ.REWARDS.length)];
-  h = pageHead('INSIGHT · PLAY & EXPAND', 'Play & Expand', T('Small games of presence, joy and appreciation. Day {0} of 28.', day)) + '<div class="cards">';
+  h = pageHead('INSIGHT', 'Play & Expand', T('Small games of presence, joy and appreciation. Day {0} of 28.', day)) + '<div class="cards">';
   h += card(`${lab('TODAY’S GAME')}<p class="ht small">Playing with reality is realizing we are here to have fun.</p>
     ${items.map((x, i) => `<button class="prac" data-act="play" data-i="${i}" aria-pressed="${!!pd_[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2][0])}</span><span class="ht p13">${esc(x[2][1])}</span></span><span class="chk${pd_[i] ? ' on' : ''}" aria-hidden="true">${pd_[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
   h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${T('{0} of 3 done', Math.min(n, 3))}">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
@@ -1147,8 +1147,9 @@ function tourGo(dir) {
     c.innerHTML = `<div class="tdots" aria-label="${esc(T('{0} of {1}', n + 1, L.length))}">${L.map((_, i) => `<i class="${i === n ? 'on' : i < n ? 'done' : ''}"></i>`).join('')}</div><h2 class="ht ttl h3">${esc(title)}</h2><p class="tx">${esc(text)}</p>
       <div class="tbtns"><button class="linkbtn" data-act="tourEnd">${T('Skip')}</button><span class="grow"></span>${n ? `<button class="seg" data-act="tourBack" aria-label="${T('Back')}">‹</button>` : ''}<button class="btn" data-act="tourNext">${T(n === L.length - 1 ? 'Done' : 'Next')}</button></div>`;
     const el = document.querySelector(sel), sc = $('#scroller');
-    if (!el || el.hidden || !el.offsetParent && sel !== 'nav') { sp.classList.add('off'); c.classList.remove('top', 'fade'); return; }
-    if (sel !== 'nav' && !el.closest('header, .top')) { const r0 = el.getBoundingClientRect(); sc.scrollTo({top: sc.scrollTop + r0.top + r0.height / 2 - innerHeight * (r0.height > innerHeight * .45 ? .3 : .38), behavior: 'smooth'}); }
+    if (!el || el.hidden || !el.offsetParent && sel !== 'nav') { const m = n + dir; if (m >= 0 && m < L.length) { tourGo(dir); return; } sp.classList.add('off'); c.classList.remove('top', 'fade'); return; }
+    if (sel !== 'nav' && el.closest('header, .top')) sc.scrollTo({top: 0, behavior: 'smooth'});
+    else if (sel !== 'nav') { const r0 = el.getBoundingClientRect(); sc.scrollTo({top: sc.scrollTop + r0.top + r0.height / 2 - innerHeight * (r0.height > innerHeight * .45 ? .3 : .38), behavior: 'smooth'}); }
     let last = -1, k = 0;
     const wait = () => { const y = sc.scrollTop; if (y !== last && k++ < 40) { last = y; return setTimeout(wait, 60); } place(); };
     const place = () => {

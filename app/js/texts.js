@@ -595,18 +595,32 @@ MJ.RELAX = {
 
 /* The tour: a first walk through MIRAJ */
 MJ.TOUR = [
-  ['today', '#v-today .herobox', 'TODAY', 'The Moon of the moment, its energy and a message for you.'],
-  ['today', '.helpbtn', 'HELP ON EVERY PAGE', 'Tap ? at the top whenever you want to know what a page holds and how to use it.'],
-  ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear opens Settings.'],
-  ['today', '#v-today a.dive', 'THE SKY NOW', 'The sky in 3D and your chart with today’s planets.'],
-  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'One intention for the week, with a small step each day.'],
-  ['plan', '#v-plan .pracp', 'FIVE-MINUTE PRACTICES', 'Three short practices a day. Tap one when it is done.'],
-  ['plan', '#v-plan [data-fold=ntask]', 'NEW TASK', 'Tap to write a mission. MIRAJ places it in the best order.'],
-  ['moon', '#v-moon .cal', 'MOON CALENDAR', 'Every day with its Moon. Tap a day to read it.'],
-  ['moon', '#noteT', 'INSIGHTS', 'Write what you notice, then tap Save.'],
-  ['axis', '#v-axis .orbs', 'AXIS · EVENING', 'Rate your clarity, breathe for one minute, slow down and answer three questions.'],
-  ['insight', '#v-insight a[href="#journey"]', 'YOUR JOURNEY', 'Your Moons, seasons and words, gathered over time.'],
-  ['settings', '#v-settings .cards > :first-child', 'SETTINGS', 'Language, notifications, colours and your backup.']
+  ['today', '#v-today .herobox', 'TODAY', 'The Moon of this moment: its phase, its sign and a message for your day. Start here each morning.'],
+  ['today', '#v-today .cards > :nth-child(1)', 'REFLECTION', 'A phrase and a question for the day. Read it slowly and carry it with you.'],
+  ['today', '#v-today .cards > :nth-child(2)', 'PLANET OF THE DAY', 'Each weekday has its planet. See the energy it brings and what it favours today.'],
+  ['today', '#v-today .cards > :nth-child(3)', 'YOUR SKY × TODAY', 'How today’s planets meet your birth chart. Tap the link at the end to dive into the sky in 3D.'],
+  ['today', '#v-today .cards > :nth-child(4)', 'NEXT', 'What comes next in your day. Tap it to add to or change your agenda.'],
+  ['today', '.helpbtn', 'HELP ON EVERY PAGE', 'Tap ? on any page to see what it holds and how to use it.'],
+  ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear at the top opens Settings.'],
+  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Each day MIRAJ suggests a small step to help it grow.'],
+  ['plan', '#v-plan .pracp', '5-MINUTE PRACTICES', 'Three short practices chosen for today’s planet and Moon. Tap each one when it is done.'],
+  ['plan', '#v-plan [data-fold=ntask]', 'NEW TASK', 'Tap to write a task with its priority, energy, goal and an optional reminder.'],
+  ['plan', '#v-plan .tasks', 'YOUR TASKS', 'Your missions in the best order for the day. Tap one to tick it off: the UFO brings stars.'],
+  ['plan', '#v-plan a[href="#day"]', 'THE WHOLE DAY', 'Open your agenda: the hours of your day, what you planned and what you want to add.'],
+  ['moon', '#v-moon .cal', 'MOON CALENDAR', 'Every day with its Moon. Tap a day to read its Moon and write a note.'],
+  ['moon', '#v-moon .cards > :nth-child(1)', 'YOUR BODY', 'What the Moon favours for your body and energy today: what to focus on and what to avoid.'],
+  ['moon', '#v-moon .cards > :nth-child(2)', 'THE MOON TODAY', 'The phase, the sign and how much of the Moon is lit, with its meaning for the day.'],
+  ['moon', '#v-moon .cards > :nth-child(3)', 'MOON NOTES', 'Questions for the Moon of the day and a space for your insights. Tap Save when you finish.'],
+  ['axis', '#v-axis .cards > :nth-child(1)', 'CLARITY', 'Each evening, rate how clear you felt, from 1 to 5. Your nights of clarity draw a circle in Your Journey.'],
+  ['axis', '#v-axis .cards > :nth-child(2)', 'BREATHE WITH THE MOON', 'One minute of guided breathing with Tibetan bowls, in the rhythm of today’s Moon.'],
+  ['axis', '#v-axis .relax', 'SLOW DOWN', 'Three practices to calm the body, the mind and the heart before sleep.'],
+  ['axis', '#v-axis .cards > :nth-child(4)', 'EVENING QUESTIONS', 'Three questions to close the day. Write your answers and tap Save.'],
+  ['axis', '#v-axis a[href="#weekly"]', 'WEEKLY REVIEW', 'Once a week: your habits, what worked and what you want for the week ahead.'],
+  ['insight', '#v-insight .cards > :nth-child(1)', 'TODAY’S GAME', 'Four small games of presence, joy and appreciation. Tick each one as you play.'],
+  ['insight', '#v-insight .cards > :nth-child(2)', 'TODAY’S REWARD', 'Finish three things today to unlock a small reward.'],
+  ['insight', '#v-insight .cards > :nth-child(3)', 'YOUR 28-DAY CYCLE', 'Every 28 days, MIRAJ shows what you lived in that time.'],
+  ['insight', '#v-insight a[href="#journey"]', 'YOUR JOURNEY', 'The wheel of the year, your circles, your Book of Moons and letters to your future self.'],
+  ['settings', '#v-settings .cards > :first-child', 'SETTINGS', 'Language, notifications, about you, colours, your cloud copy and your backups all live here.']
 ];
 
 /* a small pause after every three tasks done */
