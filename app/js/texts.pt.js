@@ -1082,7 +1082,7 @@ MJ.RELAX = {
   mind: ['Nomeie três coisas que você vê, duas que você ouve e uma que você sente.', 'Escreva no papel a primeira tarefa de amanhã e deixe a mente soltá-la.', 'Conte dez respirações de trás para frente, de dez a um. Recomece se perder a conta.', 'Imagine o céu da Lua Nova: escuro, amplo e silencioso. Descanse os pensamentos ali.', 'Perceba um pensamento, chame-o de “pensando” e deixe-o passar como uma nuvem.', 'Lembre um momento de hoje que fez você sorrir e fique com ele.', 'Deixe o celular em outro cômodo e dê à mente dez minutos de silêncio.']
 };
 MJ.TOUR = [
-  ['today', '#v-today .hero', 'HOJE', 'Seu dia num olhar: a Lua do momento, sua energia e uma mensagem. Abaixo vêm a reflexão, o planeta do dia, o seu céu e o que acontece agora.'],
+  ['today', '#v-today .herobox', 'HOJE', 'Seu dia num olhar: a Lua do momento, sua energia e uma mensagem. Abaixo vêm a reflexão, o planeta do dia, o seu céu e o que acontece agora.'],
   ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem no alto abre os Ajustes.'],
   ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Plante uma intenção para a semana. Todo dia o MIRAJ sugere um jeito simples de ajudá-la a crescer.'],
   ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas, novas todo dia. Toque numa quando fizer e ela sai da lista.'],
@@ -1160,5 +1160,86 @@ Object.assign(MJ.UI, {
 "So far your clearest nights fall at the {0}.": "Até agora, suas noites mais claras caem na {0}.",
 "Check in at Axis each night to fill your inner circle.": "Faça o check-in no Eixo toda noite para preencher seu círculo interior.",
 "{0} nights of you": "{0} noites suas"
+});
+}
+
+if (window.MJ_LANG === 'pt') {
+MJ.TOUR = [
+  ['today', '#v-today .herobox', 'HOJE', 'A Lua do momento, a energia dela e uma mensagem para você.'],
+  ['today', '.helpbtn', 'AJUDA EM CADA PÁGINA', 'Toque no ? lá em cima sempre que quiser saber o que tem na página e como usar.'],
+  ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem abre os Ajustes.'],
+  ['today', '#v-today a.dive', 'O CÉU AGORA', 'O céu em 3D e o seu mapa com os planetas de hoje.'],
+  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Uma intenção para a semana, com um pequeno passo a cada dia.'],
+  ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas por dia. Toque numa quando fizer.'],
+  ['plan', '#v-plan [data-fold=ntask]', 'NOVA TAREFA', 'Toque para escrever uma missão. O MIRAJ coloca na melhor ordem.'],
+  ['moon', '#v-moon .cal', 'CALENDÁRIO DA LUA', 'Cada dia com a sua Lua. Toque num dia para ler.'],
+  ['moon', '#noteT', 'INSIGHTS', 'Escreva o que você percebe e toque em Salvar.'],
+  ['axis', '#v-axis .orbs', 'EIXO · NOITE', 'Avalie sua clareza, respire por um minuto, desacelere e responda três perguntas.'],
+  ['insight', '#v-insight a[href="#journey"]', 'SUA JORNADA', 'Suas Luas, estações e palavras, reunidas com o tempo.'],
+  ['settings', '#v-settings .cards > :first-child', 'AJUSTES', 'Idioma, notificações, cores e seu backup.']
+];
+MJ.HELP = {
+  today: ['HOJE', ['A Lua do momento: a fase, o signo e a energia dela, com uma mensagem para você.', 'Solstícios, equinócios e anos novos aparecem aqui dois dias antes.', 'O planeta do dia: no que focar e o que experimentar.', 'Seu céu × hoje: toque num encontro para ler o significado e uma prática de 3 minutos.', 'O céu agora abre o céu em 3D e o seu mapa.']],
+  day: ['O DIA INTEIRO', ['Sua agenda de hoje, hora a hora.', 'Toque num item para mudar, ou acrescente um novo abaixo.']],
+  plan: ['PLANO', ['Semente da semana: uma intenção, com um pequeno passo a cada dia.', 'Práticas de 5 minutos: toque numa quando fizer. Novas chegam todo dia.', 'Nova tarefa: escreva uma missão com prioridade e energia. O MIRAJ coloca na melhor ordem.', 'As tarefas abertas ficam até você marcar. A cada três, faça uma pequena pausa sem o celular.', 'O dia inteiro abre sua agenda.']],
+  moon: ['LUA', ['Seu corpo: o foco deste momento e o que evitar.', 'O calendário mostra cada dia com a sua Lua. Hoje brilha. Toque num dia para ler.', 'Escolha como você se sentiu e escreva seus insights, depois toque em Salvar.', 'Suas notas viram páginas do seu Livro das Luas.']],
+  axis: ['EIXO', ['Toda noite, avalie a clareza do seu dia com as esferas.', 'Respire com a Lua por um minuto, com tigelas tibetanas.', 'Desacelere com três práticas: corpo, fala e mente.', 'Responda as perguntas da noite e toque em Salvar a noite.', 'No seu dia de revisão, abra a revisão semanal.']],
+  weekly: ['REVISÃO SEMANAL', ['Olhe para a semana, sem julgar.', 'Monte a agenda da próxima semana, dia a dia.', 'Sua semente da semana se renova aqui.']],
+  insight: ['INSIGHT', ['O que seus dias mostram com o tempo: a clareza por fase da Lua e por elemento.', 'Uma recompensa espera quando três coisas são feitas num dia.', 'Sua Jornada reúne a roda do ano, dois círculos, o Livro das Luas e as cartas quânticas.']],
+  journey: ['SUA JORNADA', ['A roda do ano, com cada ponto de virada.', 'Dois círculos: a Lua e você.', 'O Livro das Luas: cada Lua vira uma página.', 'Cartas quânticas: escreva para o seu eu do futuro, lacradas até o dia que você escolher.']],
+  sky: ['O CÉU AGORA', ['Gire o céu com o dedo: os planetas estão onde estão agora, vistos do seu lugar.', 'Abaixo, o seu mapa natal com os planetas de hoje em volta. As linhas mostram onde eles se encontram.', 'Toque num planeta para ver que parte da sua vida ele toca hoje e o que ele traz.']],
+  settings: ['AJUSTES', ['Idioma, notificações e o que o MIRAJ sabe sobre você.', 'Como você usa o MIRAJ: Lua e Cosmos, ou Lua e Ciclo.', 'Aparência e cores: dia, noite, Cristal ou Oceano.', 'Salve um backup uma vez por mês: seus dados vivem neste aparelho.']]
+};
+MJ.HOUSES = ['você, seu corpo e o jeito como você começa', 'dinheiro, seus valores e o que você tem', 'palavras, aprendizado, irmãos e pequenas viagens', 'lar, família e suas raízes', 'alegria, criatividade, romance e diversão', 'trabalho do dia a dia, saúde e serviço', 'parcerias e acordos próximos', 'recursos compartilhados, profundidade e mudança', 'viagens, estudo e aquilo em que você acredita', 'carreira, propósito e sua vida pública', 'amigos, grupos e seus sonhos', 'descanso, o invisível e o recolhimento interior'];
+MJ.DIR8 = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
+MJ.CARD4 = ['N', 'L', 'S', 'O'];
+Object.assign(MJ.UI, {
+"Your data stays on this device.": "Seus dados ficam neste aparelho.",
+"Auto": "Auto",
+"Auto follows your place: {0}.": "O automático segue o seu lugar: {0}.",
+"Northern sky": "Céu do Norte",
+"Southern sky": "Céu do Sul",
+"COLOURS": "CORES",
+"Crystal": "Cristal",
+"Ocean": "Oceano",
+"Crystal: lilac and pink. Ocean: blues and teal.": "Cristal: lilás e rosa. Oceano: azuis e verde-água.",
+"Which feels like you?": "Com qual você se identifica?",
+"This sets the colours of MIRAJ. You can change them any time in Settings.": "Isso define as cores do MIRAJ. Você pode mudar quando quiser nos Ajustes.",
+"Feminine": "Feminino",
+"Masculine": "Masculino",
+"Crystal colours: lilac and pink": "Cores Cristal: lilás e rosa",
+"Ocean colours: blues and teal": "Cores Oceano: azuis e verde-água",
+"Choose one.": "Escolha uma.",
+"Help": "Ajuda",
+"HOW TO USE THIS PAGE": "COMO USAR ESTA PÁGINA",
+"Take the tour": "Fazer o tour",
+"Close": "Fechar",
+"Swipe or tap Next": "Deslize ou toque em Próximo",
+"THE SKY NOW": "O CÉU AGORA",
+"The sky now": "O céu agora",
+"Tap to dive into your cosmos": "Toque para mergulhar no seu cosmos",
+"Turn today’s sky in 3D and see your chart with today’s planets.": "Gire o céu de hoje em 3D e veja o seu mapa com os planetas de hoje.",
+"Turn the sky with your finger. Tap a planet.": "Gire o céu com o dedo. Toque num planeta.",
+"Seen from {0}, {1}.": "Visto de {0}, {1}.",
+"your place": "o seu lugar",
+"YOUR CHART × TODAY’S SKY": "SEU MAPA × O CÉU DE HOJE",
+"Inside, your birth planets. Around them, today’s planets. Lines show where they meet.": "Por dentro, os planetas do seu nascimento. Em volta, os planetas de hoje. As linhas mostram onde eles se encontram.",
+"Houses from your Ascendant.": "Casas a partir do seu Ascendente.",
+"Houses from your Sun sign. Add your birth time and confirm your birth place in Settings › About you for exact houses.": "Casas a partir do seu signo solar. Coloque a hora do nascimento e confirme o lugar em Ajustes › Sobre você para casas exatas.",
+"Add your birth date in Settings › About you to see your chart.": "Coloque sua data de nascimento em Ajustes › Sobre você para ver o seu mapa.",
+"{0} in {1}": "{0} em {1}",
+"Now {0}° above the horizon, toward the {1}.": "Agora a {0}° acima do horizonte, na direção {1}.",
+"Now below the horizon, toward the {0}.": "Agora abaixo do horizonte, na direção {0}.",
+"House {0}": "Casa {0}",
+"Today it moves through your house {0}: {1}.": "Hoje passa pela sua casa {0}: {1}.",
+"MEETS YOUR CHART": "ENCONTRA O SEU MAPA",
+"No close meeting with your chart today: let it work softly in this part of your life.": "Nenhum encontro próximo com o seu mapa hoje: deixe que ele atue com suavidade nesta parte da sua vida.",
+"YOUR NATAL {0}": "{0} NATAL",
+"In {0}, in your house {1}: {2}.": "Em {0}, na sua casa {1}: {2}.",
+"MESSAGE OF THE SKY": "MENSAGEM DO CÉU",
+"Tap a planet in the sky or in your chart.": "Toque num planeta no céu ou no seu mapa.",
+"Today": "Hoje",
+"Natal": "Natal",
+"The sky from your place, now": "O céu do seu lugar, agora"
 });
 }

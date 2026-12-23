@@ -37,6 +37,25 @@ try {
   if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; dayplan = j.dayplan || {}; joy = j.joy || {}; seeds = j.seeds || {}; letters = Array.isArray(j.letters) ? j.letters : []; }
 } catch (e) {}
 if (S.ntf === undefined) S.ntf = true;
+if (!meta.hemiAuto) { S.hemi = 'auto'; meta.hemiAuto = 1; }
+const OCEAN = {'#F5D6E7': '#D3E9F2', '#E58BD0': '#3FA9F5', '#F3A6D8': '#7CC6F2', '#B8318E': '#1D6FB8', '#FBE3F0': '#DCEFF8', '#FFF6FC': '#F2FAFF', '#F3E6FF': '#E3F1FA', '#F7EDFB': '#EAF4FA',
+  '#CDBAF7': '#A9D2F0', '#6A4FC8': '#1F6FB0', '#8F7FE0': '#3F8ED8', '#9C86F0': '#4F9BE8', '#E9DDFB': '#DCEBFA', '#B9A4F2': '#93C3EE', '#B49CF0': '#8FBDEE', '#E9E0FF': '#E0EEFA', '#EEE6FF': '#E2EFFA',
+  '#F3EEF9': '#EEF5FA', '#F3EEFF': '#EEF6FC', '#F9F6FF': '#F6FAFD', '#E4DEF6': '#DDEAF4', '#5A5B9F': '#2F5E8F', '#8A4FB5': '#2E7D9A',
+  '229,139,208': '63,169,245', '245,214,231': '211,233,242', '253,242,250': '240,248,252', '205,186,247': '169,210,240', '143,127,224': '63,142,216', '106,79,200': '31,111,176',
+  '233,227,255': '224,238,250', '170,140,240': '90,160,235', '160,130,240': '80,150,230', '150,120,230': '70,140,225', '120,100,210': '50,120,205', '112,88,190': '40,105,190'};
+const OCEAN_RE = new RegExp(Object.keys(OCEAN).map(k => k.replace(/[#,]/g, m => m === ',' ? ',\\s*' : m)).join('|'), 'gi');
+const OCEAN_K = Object.fromEntries(Object.entries(OCEAN).map(([k, v]) => [k.toUpperCase().replace(/\s/g, ''), v]));
+const ocean = () => S.theme === 'ocean';
+const tint = x => ocean() && typeof x === 'string' ? x.replace(OCEAN_RE, m => OCEAN_K[m.toUpperCase().replace(/\s/g, '')] || m) : x;
+const HTMLd = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+Object.defineProperty(Element.prototype, 'innerHTML', {configurable: true, get() { return HTMLd.get.call(this); }, set(v) { HTMLd.set.call(this, tint(v)); }});
+const THEME0 = {css: null, at: []};
+function applyTheme() {
+  const st = document.querySelector('head style'); if (!st) return;
+  if (THEME0.css == null) { THEME0.css = st.textContent; for (const el of document.body.querySelectorAll('[fill],[stroke],[stop-color],[style]')) for (const a of ['fill', 'stroke', 'stop-color', 'style']) { const v = el.getAttribute(a); if (v && /#|rgb/i.test(v)) THEME0.at.push([el, a, v]); } }
+  st.textContent = tint(THEME0.css); for (const [el, a, v] of THEME0.at) el.setAttribute(a, tint(v));
+  document.documentElement.dataset.theme = ocean() ? 'ocean' : 'crystal';
+}
 if (S.ntfAg === undefined) S.ntfAg = true;
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); return true; }
@@ -90,7 +109,7 @@ function litPath(p, r, cx, cy) {
   const k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, wax = p < .5, so = wax ? 1 : 0, si = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
   return `M${cx} ${cy - r}A${r} ${r} 0 0 ${so} ${cx} ${cy + r}A${rx.toFixed(2)} ${r} 0 0 ${si} ${cx} ${cy - r}Z`;
 }
-const flip = cx => S.hemi === 'S' ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : '';
+const flip = cx => southern() ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : '';
 function miniMoon(p, size, opts = {}) {
   const r = size / 2 - 1, c = size / 2;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" class="mdark"/><path d="${litPath(p, r, c, c)}"${flip(c)} fill="${opts.grad ? 'url(#mjMini)' : '#FFFFFF'}" stroke="#CDBAF7" stroke-width=".5"/>${opts.ring ? `<circle cx="${c}" cy="${c}" r="${r + .5}" fill="none" stroke="#CDBAF7"/>` : ''}</svg>`;
@@ -321,12 +340,19 @@ const GALAXY = (() => {
 const sunSignOf = d => signOf(lonOf('Sun', noon(d)));
 /* a birth chart from the birth date and time (noon when the time is not known), when no profile brings one */
 let natalKey = '', natalVal = null;
+function tzOff(tz, d) { try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'}).formatToParts(d).map(x => [x.type, x.value])); return (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(d.getTime() / 6e4) * 6e4) / 6e4; } catch (e) { return -d.getTimezoneOffset(); } }
 function natal() {
   if (P && P.natal) return P.natal;
   const b = me().birth; if (!isDate(b)) return null;
-  const k = b + '|' + (me().btime || ''); if (k === natalKey) return natalVal;
-  const d = pd(b), t = toMin(me().btime), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t == null ? 720 : t), out = {};
+  const k = b + '|' + (me().btime || '') + '|' + JSON.stringify(me().placeGeo || ''); if (k === natalKey) return natalVal;
+  const d = pd(b), t = toMin(me().btime), g = me().placeGeo, out = {};
+  let at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t == null ? 720 : t);
+  if (g && g.tz) { const u = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, t == null ? 720 : t); at = new Date(u - tzOff(g.tz, new Date(u)) * 6e4); }
   for (const pl of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) out[pl] = norm(lonOf(pl, A.MakeTime(at)));
+  if (t != null && g && typeof g.lat === 'number') { // the Ascendant, from the sidereal time at the birth place
+    const r = Math.PI / 180, ramc = (A.SiderealTime(A.MakeTime(at)) * 15 + g.lon) * r, e = 23.4393 * r, f = g.lat * r;
+    out.Asc = norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(e) + Math.tan(f) * Math.sin(e))) / r);
+  }
   natalKey = k; return natalVal = out;
 }
 const elemLink = (a, b) => a === b ? 'same' : ({Fire: 'Air', Air: 'Fire', Earth: 'Water', Water: 'Earth'})[a] === b ? 'kind' : 'stretch';
@@ -392,11 +418,11 @@ function renderToday() {
         <div class="ht lab2">MEANING</div><p class="ht p14">${esc(o.meaning)}</p>
         <div class="ht lab2">MAIN MESSAGE</div><p class="ht it msg">${esc(o.msg)}</p>
         <div class="ht lab2">PRACTICE · 3 MIN</div><p class="ht p14">${esc(o.practice)}</p></div>` : ''}
-      <p class="ht">${esc(sum)}</p>${hard ? `<p class="ht p14"><b>Watch:</b> ${esc(hard.title)}. ${esc(MJ.NP[hard.np].hard)}</p>` : ''}${wishTip(now)}`);
+      <p class="ht">${esc(sum)}</p>${hard ? `<p class="ht p14"><b>Watch:</b> ${esc(hard.title)}. ${esc(MJ.NP[hard.np].hard)}</p>` : ''}${wishTip(now)}${skyDive()}`);
   } else {
     const bs = isDate(me().birth) ? sunSignOf(pd(me().birth)) : null, w = wishOfDay(now);
-    if (bs || w) h += card(`<div class="rowsb">${lab('YOUR SKY × TODAY')}${bs ? `<span class="ht small">${esc(T('{0} Sun', sgn(bs)))}</span>` : ''}</div>${bs ? `<p class="ht p14">${esc(MJ.SUN_MOON[elemLink(ELEM[bs], ELEM[sg])])}</p>` : ''}${wishTip(now)}`);
-    else h += card(`${lab('YOUR SKY × TODAY')}<p class="ht p14">Add your birth date and wishes in Settings › About you, or load a profile, to see how today’s sky meets you.</p><a class="ht link" href="#settings">Open Settings ›</a>`);
+    if (bs || w) h += card(`<div class="rowsb">${lab('YOUR SKY × TODAY')}${bs ? `<span class="ht small">${esc(T('{0} Sun', sgn(bs)))}</span>` : ''}</div>${bs ? `<p class="ht p14">${esc(MJ.SUN_MOON[elemLink(ELEM[bs], ELEM[sg])])}</p>` : ''}${wishTip(now)}${skyDive()}`);
+    else h += card(`${lab('YOUR SKY × TODAY')}<p class="ht p14">Add your birth date and wishes in Settings › About you, or load a profile, to see how today’s sky meets you.</p><a class="ht link" href="#settings">Open Settings ›</a>${skyDive()}`);
   }
   // Now
   const tl = timeline(now), mm = mins(now);
@@ -704,7 +730,7 @@ function patterns(from, to) {
   const bestP = withData.slice().sort((a, b) => avg(b[1]) - avg(a[1]))[0], worstP = withData.slice().sort((a, b) => avg(a[1]) - avg(b[1]))[0];
   let h = '';
   const PF = [.02, .14, .25, .37, .5, .62, .75, .87];
-  const bars = byP.map((a, i) => { const v = avg(a), hh = v / 5 * 110, x = 7 + i * 40; return `<rect x="${x}" y="${(122 - hh).toFixed(1)}" width="26" height="${hh.toFixed(1)}" rx="8" fill="url(#mjCol)" stroke="${bestP && i === bestP[0] ? '#6A4FC8' : '#FFFFFF'}" stroke-width="1.2"/>${a.length ? `<text x="${x + 13}" y="${(116 - hh).toFixed(1)}" text-anchor="middle" class="svgt">${v.toFixed(1)}</text>` : `<text x="${x + 13}" y="118" text-anchor="middle" class="svgt">–</text>`}<circle cx="${x + 13}" cy="138" r="7" class="mdark"/><path d="${litPath(PF[i], 7, x + 13, 138)}"${S.hemi === 'S' ? ` transform="translate(${2 * (x + 13)} 0) scale(-1 1)"` : ''} fill="#FFFFFF"/>`; }).join('');
+  const bars = byP.map((a, i) => { const v = avg(a), hh = v / 5 * 110, x = 7 + i * 40; return `<rect x="${x}" y="${(122 - hh).toFixed(1)}" width="26" height="${hh.toFixed(1)}" rx="8" fill="url(#mjCol)" stroke="${bestP && i === bestP[0] ? '#6A4FC8' : '#FFFFFF'}" stroke-width="1.2"/>${a.length ? `<text x="${x + 13}" y="${(116 - hh).toFixed(1)}" text-anchor="middle" class="svgt">${v.toFixed(1)}</text>` : `<text x="${x + 13}" y="118" text-anchor="middle" class="svgt">–</text>`}<circle cx="${x + 13}" cy="138" r="7" class="mdark"/><path d="${litPath(PF[i], 7, x + 13, 138)}"${southern() ? ` transform="translate(${2 * (x + 13)} 0) scale(-1 1)"` : ''} fill="#FFFFFF"/>`; }).join('');
   h += card(`<div class="rowsb">${lab('CLARITY BY MOON PHASE')}<span class="ht small">${T(nights.length === 1 ? '{0} night' : '{0} nights', nights.length)}</span></div>
     <svg width="100%" viewBox="0 0 320 150" role="img" aria-label="${T('Average clarity by Moon phase')}: ${PHN.map((n, i) => n + ' ' + (byP[i].length ? avg(byP[i]).toFixed(1) : T('no data'))).join(', ')}">${bars}</svg>
     <p class="ht p135">${bestP && worstP && bestP[0] !== worstP[0] ? esc(T('Schedule decisions for the {0}. At the {1}, plan less and listen more.', PHN[bestP[0]], PHN[worstP[0]])) : T('Check in each night at the Axis. After a few weeks, your clearest phase shows here.')}</p>`);
@@ -799,7 +825,9 @@ function echoCard(d) {
 }
 
 /* The wheel of the year */
-const southern = () => { const l = S.loc || (P && P.location); return l && typeof l.lat === 'number' ? l.lat < 0 : S.hemi === 'S'; };
+const SOUTH_TZ = /^(Australia|Antarctica|Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Efate|Port_Moresby)|America\/(Sao_Paulo|Argentina|Santiago|Montevideo|Asuncion|Lima|La_Paz|Bahia|Recife|Fortaleza|Maceio|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Manaus|Araguaina|Noronha|Punta_Arenas)|Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Luanda|Lubumbashi|Kinshasa|Dar_es_Salaam|Blantyre|Kigali|Bujumbura)|Indian\/(Mauritius|Reunion|Antananarivo|Mayotte|Comoro)|Asia\/(Jakarta|Makassar|Jayapura|Dili))/;
+const southAuto = () => { const l = S.loc || (P && P.location); if (l && typeof l.lat === 'number') return l.lat < 0; return SOUTH_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); };
+const southern = () => S.hemi === 'S' ? true : S.hemi === 'N' ? false : southAuto();
 const wheelCache = {};
 function wheelYear(y) {
   const nt = natal(), sun = nt && typeof nt.Sun === 'number' ? nt.Sun : null, sh = southern(), key = y + '|' + sh + '|' + sun;
@@ -888,7 +916,7 @@ function twoCirclesCard() {
   const cx = 150, cy = 150, R1 = 120, R2 = 80, p = A.MoonPhase(now) / 360, c = cday(now), n = S.len, f1 = v => v.toFixed(1);
   const at = (r, f) => { const a = f * 2 * Math.PI - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   let moons = '';
-  for (let i = 0; i < 8; i++) { const f = i / 8, [x, y] = at(R1, f); moons += `<circle cx="${f1(x)}" cy="${f1(y)}" r="9" class="mdark"/><path d="${litPath(f || .001, 9, x, y)}"${S.hemi === 'S' ? ` transform="translate(${f1(2 * x)} 0) scale(-1 1)"` : ''} fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/>`; }
+  for (let i = 0; i < 8; i++) { const f = i / 8, [x, y] = at(R1, f); moons += `<circle cx="${f1(x)}" cy="${f1(y)}" r="9" class="mdark"/><path d="${litPath(f || .001, 9, x, y)}"${southern() ? ` transform="translate(${f1(2 * x)} 0) scale(-1 1)"` : ''} fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/>`; }
   const [mx, my] = at(R1, p), md = Math.min(30, Math.floor(p * 29.53) + 1);
   const st = S.starts.filter(isDate).sort(), last = st.filter(x => x <= ymd(now)).pop();
   let inner = '', mark = '', you = 0;
@@ -1096,6 +1124,11 @@ function renderJourney() {
 
 /* the tour: a short walk through each part, with a light on what it explains */
 let tourI = -1;
+function helpOpen() {
+  const H = MJ.HELP[view] || MJ.HELP.today;
+  veil(`<div class="glow sgl" aria-hidden="true">?</div><div class="ht lab">${T('HOW TO USE THIS PAGE')}</div><h2 class="ht ttl h2">${esc(H[0])}</h2><ul class="ht tl helpl">${H[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="g2"><button class="btn" data-act="tour">${T('Take the tour')}</button><button class="seg" data-act="veilX">${T('Close')}</button></div>`, 'help');
+}
 function tourOffer() {
   if (meta.tour || !$('#welcome').hidden || !$('#veil').hidden) return;
   veil(`<div class="glow sgl" aria-hidden="true">✧</div><h2 class="ht ttl h2">${T('Welcome to MIRAJ')}</h2><p class="ht p14">${T('Would you like a short tour? It shows each part of the app and how to use it.')}</p>
@@ -1105,24 +1138,32 @@ function tourStart() { veilClose(); meta.tour = 'seen'; save(); tourI = -1; tour
 function tourEnd() { tourI = -1; const t = $('#tour'); if (t) t.remove(); location.hash = 'today'; }
 function tourGo(dir) {
   const L = MJ.TOUR, n = tourI + dir; if (n < 0) return; if (n >= L.length) { tourEnd(); return; }
-  tourI = n; const [v, sel, title, text] = L[n];
-  if (location.hash.slice(1) !== v) location.hash = v;
-  let t = $('#tour'); if (!t) { t = document.createElement('div'); t.id = 'tour'; t.innerHTML = '<div class="tspot" aria-hidden="true"></div><div class="tcard glass" role="dialog" aria-modal="true"></div>'; document.body.appendChild(t); }
+  const prev = tourI >= 0 ? L[tourI][0] : null; tourI = n; const [v, sel, title, text] = L[n];
+  let t = $('#tour'); if (!t) { t = document.createElement('div'); t.id = 'tour'; t.innerHTML = '<div class="tspot" aria-hidden="true"></div><div class="tcard" role="dialog" aria-modal="true" aria-live="polite"></div>'; document.body.appendChild(t); tourSwipe(t); }
   const c = t.querySelector('.tcard'), sp = t.querySelector('.tspot');
-  c.innerHTML = `<div class="shine" aria-hidden="true"></div><div class="ht lab">${esc(T('{0} of {1}', n + 1, L.length))}</div><h2 class="ht ttl h3">${esc(title)}</h2><p class="ht p14">${esc(text)}</p>
-    <div class="tbtns"><button class="linkbtn" data-act="tourEnd">${T('Skip')}</button><span class="grow"></span>${n ? `<button class="seg" data-act="tourBack">${T('Back')}</button>` : ''}<button class="btn" data-act="tourNext">${T(n === L.length - 1 ? 'Done' : 'Next')}</button></div>`;
-  sp.style.opacity = '0';
+  c.classList.add('fade');
+  if (prev !== v) { sp.classList.add('off'); location.hash = v; }
   setTimeout(() => {
-    const el = document.querySelector(sel);
-    if (!el || el.hidden) { sp.style.opacity = '0'; c.classList.remove('top'); return; }
-    if (sel !== 'nav') el.scrollIntoView({block: 'center'});
-    setTimeout(() => {
-      const r = el.getBoundingClientRect(), pad = 6;
-      Object.assign(sp.style, {left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: Math.min(r.height, innerHeight * .55) + pad * 2 + 'px', opacity: '1'});
-      c.classList.toggle('top', r.top + r.height / 2 > innerHeight / 2);
+    c.innerHTML = `<div class="tdots" aria-label="${esc(T('{0} of {1}', n + 1, L.length))}">${L.map((_, i) => `<i class="${i === n ? 'on' : i < n ? 'done' : ''}"></i>`).join('')}</div><h2 class="ht ttl h3">${esc(title)}</h2><p class="tx">${esc(text)}</p>
+      <div class="tbtns"><button class="linkbtn" data-act="tourEnd">${T('Skip')}</button><span class="grow"></span>${n ? `<button class="seg" data-act="tourBack" aria-label="${T('Back')}">‹</button>` : ''}<button class="btn" data-act="tourNext">${T(n === L.length - 1 ? 'Done' : 'Next')}</button></div>`;
+    const el = document.querySelector(sel), sc = $('#scroller');
+    if (!el || el.hidden || !el.offsetParent && sel !== 'nav') { sp.classList.add('off'); c.classList.remove('top', 'fade'); return; }
+    if (sel !== 'nav' && !el.closest('header, .top')) { const r0 = el.getBoundingClientRect(); sc.scrollTo({top: sc.scrollTop + r0.top + r0.height / 2 - innerHeight * (r0.height > innerHeight * .45 ? .3 : .38), behavior: 'smooth'}); }
+    let last = -1, k = 0;
+    const wait = () => { const y = sc.scrollTop; if (y !== last && k++ < 40) { last = y; return setTimeout(wait, 60); } place(); };
+    const place = () => {
+      const r = el.getBoundingClientRect(), pad = 8, h = Math.min(r.height, innerHeight * .5);
+      Object.assign(sp.style, {left: Math.max(6, r.left - pad) + 'px', top: r.top - pad + 'px', width: Math.min(innerWidth - 12, r.width + pad * 2) + 'px', height: h + pad * 2 + 'px'});
+      sp.classList.remove('off'); c.classList.toggle('top', r.top + h / 2 > innerHeight * .5); c.classList.remove('fade');
       const b = c.querySelector('[data-act=tourNext]'); if (b) b.focus({preventScroll: true});
-    }, 260);
-  }, 140);
+    };
+    setTimeout(wait, prev !== v ? 220 : 60);
+  }, 200);
+}
+function tourSwipe(t) {
+  let x0 = null;
+  t.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+  t.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) tourGo(dx < 0 ? 1 : -1); });
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1162,7 +1203,7 @@ function renderSettings() {
   const nT = Object.keys(tasks).length, nA = Object.keys(axis).length, nW = Object.keys(weekly).length, nN = Object.keys(notes).length;
   const seg = (act, v, cur, l) => `<button class="seg${cur === v ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`;
   const loc = S.loc || (P && P.location), st = sunTimes(now), m = me();
-  let h = pageHead('SETTINGS', 'Settings', 'Everything stays on this iPhone.') + '<div class="cards">';
+  let h = pageHead('SETTINGS', 'Settings', 'Your data stays on this device.') + '<div class="cards">';
   h += card(`${lab('LANGUAGE · IDIOMA')}<div class="g2">${seg('lang', 'en', PT ? 'pt' : 'en', 'EN')}${seg('lang', 'pt', PT ? 'pt' : 'en', 'BR')}</div>`);
   // notifications: MIRAJ's own first, the Calendar as an idea
   const ro = remOpts(), rr = remRange(), nRem = buildReminders(rr.from, REM_DAYS).length, titles = routineTitles();
@@ -1199,9 +1240,11 @@ function renderSettings() {
     <p class="ht p13">The day you review your week and set the agenda of the next. Sunday is suggested: the Day of the Sun, for action and organisation.</p>`);
   h += card(`${lab('LOOK')}<div class="g3">${seg('look', 'auto', S.look, 'Auto')}${seg('look', 'day', S.look, 'Day')}${seg('look', 'night', S.look, 'Night')}</div>
     <p class="ht p13">${esc(place() && st ? T('Auto turns MIRAJ dark after sunset (today {0} to {1} in {2}).', hm(mins(st.rise)), hm(mins(st.set)), loc.name || T('your place')) : loc ? T('Auto turns MIRAJ dark after sunset. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place.') : T('Auto turns MIRAJ dark after sunset, using 06:00 to 18:30 until you set your place.'))}</p>
-    <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>`);
-  h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g2">${seg('hemi', 'N', S.hemi, 'Northern sky')}${seg('hemi', 'S', S.hemi, 'Southern sky')}</div>
+    <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>
+    ${lab('COLOURS', 'h3')}<div class="g2">${seg('theme', 'crystal', ocean() ? 'ocean' : 'crystal', T('Crystal'))}${seg('theme', 'ocean', ocean() ? 'ocean' : 'crystal', T('Ocean'))}</div><p class="ht p13">${T('Crystal: lilac and pink. Ocean: blues and teal.')}</p>
     ${lab('TIME ZONE', 'h3')}<p class="ht p13">${esc(T('Following this iPhone: {0} ({1}). When you travel, the Moon and your day follow the phone’s clock.', tz, tzs))}</p>`);
+  h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g3">${seg('hemi', 'auto', S.hemi || 'auto', T('Auto'))}${seg('hemi', 'N', S.hemi, T('Northern sky'))}${seg('hemi', 'S', S.hemi, T('Southern sky'))}</div>
+    ${S.hemi === 'N' || S.hemi === 'S' ? '' : `<p class="ht p13">${esc(T('Auto follows your place: {0}.', T(southAuto() ? 'Southern sky' : 'Northern sky')))}</p>`}`);
   h += card(`${lab('YOUR DATA')}<p class="ht p14">${esc(T('On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.', nT, nA, nW, nN))} ${meta.lastBackup ? esc(T('Last backup: {0}.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'}))) : T('No backup saved yet.')}</p>
     <p class="ht p13">Save a backup now and then: if MIRAJ is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
@@ -1214,8 +1257,141 @@ function renderSettings() {
   $('#v-settings').innerHTML = h;
 }
 
-const R = {today: renderToday, day: renderDay, axis: renderAxis, weekly: renderWeekly, plan: renderPlan, moon: renderMoon, insight: renderInsight, journey: renderJourney, settings: renderSettings};
-const NAV = {today: 'today', day: 'today', axis: 'axis', weekly: 'axis', plan: 'plan', moon: 'moon', insight: 'insight', journey: 'insight'};
+/* ---------- the sky now: a 3D dome you turn, and your chart with today's planets ---------- */
+const SKYP = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+const GLY = {Sun: '☉', Moon: '☽', Mercury: '☿', Venus: '♀', Mars: '♂', Jupiter: '♃', Saturn: '♄', Asc: 'AC', MC: 'MC'};
+const ZGLY = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map(g => g + '\uFE0E');
+const skyLoc = () => { const l = S.loc || (P && P.location) || me().placeGeo; return l && typeof l.lat === 'number' ? l : {lat: southern() ? -15 : 40, lon: -new Date().getTimezoneOffset() / 4, name: ''}; };
+const houseOf = (lon, nt) => { const a = nt && typeof nt.Asc === 'number' ? nt.Asc : nt && nt.Sun; return a == null ? null : mod(Math.floor(norm(lon) / 30) - Math.floor(norm(a) / 30), 12) + 1; };
+const dirOf = az => MJ.DIR8[Math.round(norm(az) / 45) % 8];
+const SK = {sel: null, yaw: 0, pitch: .38, run: null, pts: null, at: 0};
+function skyPoints() {
+  const t = A.MakeTime(now), L = skyLoc(), ob = new A.Observer(L.lat, L.lon, 0), v = (alt, az) => { const a = alt * Math.PI / 180, z = az * Math.PI / 180; return [Math.cos(a) * Math.sin(z), Math.sin(a), Math.cos(a) * Math.cos(z)]; };
+  const pl = SKYP.map(k => { const e = A.Equator(k, t, ob, true, true), h = A.Horizon(t, ob, e.ra, e.dec, 'normal'); return {k, alt: h.altitude, az: h.azimuth, v: v(h.altitude, h.azimuth), lon: norm(lonOf(k, t))}; });
+  const eps = 23.4393 * Math.PI / 180, ecl = [];
+  for (let i = 0; i <= 72; i++) { const l = i * 5 * Math.PI / 180, ra = norm(Math.atan2(Math.sin(l) * Math.cos(eps), Math.cos(l)) * 180 / Math.PI) / 15, dec = Math.asin(Math.sin(eps) * Math.sin(l)) * 180 / Math.PI, h = A.Horizon(t, ob, ra, dec, null); ecl.push(v(h.altitude, h.azimuth)); }
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({length: 150}, () => { const y = rnd() * 2 - 1, a = rnd() * 6.283, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a), rnd()]; });
+  return {pl, ecl, stars, L};
+}
+function skyDraw() {
+  const cv = $('#skyCv'); if (!cv || !SK.pts) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const R = Math.min(W, H) * .44, cx = W / 2, cy = H / 2, cy_ = Math.cos(SK.yaw), sy = Math.sin(SK.yaw), cp = Math.cos(SK.pitch), sp = Math.sin(SK.pitch);
+  const P3 = ([x, y, z]) => { const x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp; return [cx + x1 * R, cy - y2 * R, z2]; };
+  const C = c => tint(c), ink = N ? '#F4F1FF' : '#2F3D7A';
+  // the sphere and its glow
+  const gr = g.createRadialGradient(cx, cy - R * .2, R * .1, cx, cy, R * 1.05);
+  gr.addColorStop(0, N ? 'rgba(60,70,150,.55)' : 'rgba(255,255,255,.75)'); gr.addColorStop(1, N ? 'rgba(14,20,54,.15)' : C('rgba(205,186,247,.25)'));
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+  g.strokeStyle = C('rgba(205,186,247,.9)'); g.lineWidth = 1.2; g.stroke();
+  const path = (pts, close) => { g.beginPath(); pts.forEach((p, i) => { const [x, y] = P3(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); if (close) g.closePath(); };
+  // the ground under the horizon
+  const hz = Array.from({length: 73}, (_, i) => { const a = i * 5 * Math.PI / 180; return [Math.sin(a), 0, Math.cos(a)]; });
+  path(hz, true); g.fillStyle = N ? 'rgba(10,14,40,.35)' : C('rgba(168,240,224,.22)'); g.fill(); g.strokeStyle = C(N ? 'rgba(168,240,224,.7)' : 'rgba(77,179,169,.8)'); g.lineWidth = 1.3; g.stroke();
+  // altitude rings
+  g.setLineDash([2, 5]); g.lineWidth = .8; g.strokeStyle = C(N ? 'rgba(205,186,247,.45)' : 'rgba(106,79,200,.3)');
+  for (const al of [30, 60]) { const r = Math.cos(al * Math.PI / 180), y = Math.sin(al * Math.PI / 180); path(hz.map(([x, , z]) => [x * r, y, z * r]), true); g.stroke(); }
+  // the ecliptic, the planets' road
+  g.setLineDash([]); g.strokeStyle = C('rgba(229,139,208,.75)'); g.lineWidth = 1.4; path(SK.pts.ecl); g.stroke();
+  // stars
+  for (const s of SK.pts.stars) { const [x, y, z] = P3(s); if (z < 0) continue; g.globalAlpha = .25 + s[3] * .6 * (z + .2); g.fillStyle = N ? '#FFFFFF' : '#8F7FE0'; g.beginPath(); g.arc(x, y, .6 + s[3] * 1.1, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  // cardinal points
+  g.font = '600 12px Jost, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]].forEach((p, i) => { const [x, y, z] = P3(p.map(v => v * 1.08)); g.globalAlpha = z < 0 ? .35 : 1; g.fillStyle = ink; g.fillText(MJ.CARD4[i], x, y); });
+  // planets, far ones first
+  const L = SK.pts.pl.map(p => ({p, s: P3(p.v)})).sort((a, b) => a.s[2] - b.s[2]); SK.hit = [];
+  for (const {p, s: [x, y, z]} of L) {
+    const sel = SK.sel === p.k, below = p.alt < 0, rr = (p.k === 'Sun' || p.k === 'Moon' ? 11 : 8) * (1 + z * .18);
+    g.globalAlpha = (z < 0 ? .45 : 1) * (below ? .55 : 1);
+    const gl = g.createRadialGradient(x, y, 0, x, y, rr * 2.6); gl.addColorStop(0, p.k === 'Sun' ? 'rgba(255,231,168,.95)' : C('rgba(229,139,208,.7)')); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, rr * 2.6, 0, 7); g.fill();
+    g.fillStyle = p.k === 'Sun' ? '#FFE7A8' : '#FFFFFF'; g.strokeStyle = C(sel ? '#E58BD0' : '#6A4FC8'); g.lineWidth = sel ? 2.4 : 1.2; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = C('#6A4FC8'); g.font = `${Math.round(rr * 1.25)}px "Segoe UI Symbol", serif`; g.fillText(GLY[p.k], x, y + .5);
+    if (sel || z > .2) { g.font = '500 11px Jost, sans-serif'; g.fillStyle = ink; g.fillText(pln(p.k), x, y + rr + 11); }
+    SK.hit.push([p.k, x, y]);
+  }
+  g.globalAlpha = 1;
+}
+function skyLoop() {
+  if (view !== 'sky' || !$('#skyCv')) { SK.run = null; return; }
+  if (!SK.drag && !SK.still) SK.yaw += .0016;
+  skyDraw(); SK.run = requestAnimationFrame(skyLoop);
+}
+function skyPanel() {
+  const k = SK.sel, nt = natal();
+  if (!k) return `<p class="ht p13">${T('Tap a planet in the sky or in your chart.')}</p>`;
+  if (k.startsWith('n:')) { const q = k.slice(2), l = nt[q], Np = MJ.NP[q]; return `<div class="row1"><span class="glow sg" aria-hidden="true">${GLY[q]}</span><h3 class="ht ttl h3">${esc(T('YOUR NATAL {0}', up(SKYP.includes(q) ? pln(q) : Np.name)))}</h3></div><p class="ht p14">${esc(T('In {0}, in your house {1}: {2}.', sgn(signOf(l)), houseOf(l, nt), MJ.HOUSES[houseOf(l, nt) - 1]))}</p><p class="ht p13">${esc(Np.theme)}</p>`; }
+  const p = SK.pts.pl.find(x => x.k === k), Tp = MJ.TP[k], hs = nt ? houseOf(p.lon, nt) : null;
+  let h = `<div class="row1"><span class="glow sg" aria-hidden="true">${GLY[k]}</span><h3 class="ht ttl h3">${esc(T('{0} in {1}', pln(k), sgn(signOf(p.lon))))}</h3></div>
+    <p class="ht small">${esc(p.alt >= 0 ? T('Now {0}° above the horizon, toward the {1}.', Math.round(p.alt), dirOf(p.az)) : T('Now below the horizon, toward the {0}.', dirOf(p.az)))}</p>`;
+  if (hs) {
+    h += `<p class="ht p14">${esc(T('Today it moves through your house {0}: {1}.', hs, MJ.HOUSES[hs - 1]))} ${esc(`${Tp.the} ${Tp.does} ${MJ.HOUSES[hs - 1]}.`)}</p>`;
+    const meet = [];
+    for (const q of Object.keys(MJ.NP)) { const l = nt[q]; if (typeof l !== 'number') continue; const d = Math.abs(mod(p.lon - l + 180, 360) - 180); for (const a of MJ.ASP) { const o = Math.abs(d - a.a); if (o <= Tp.orb * (a.a === 60 ? .8 : 1) * 1.6) meet.push({q, a, o, hard: !!a.hard || (a.a === 0 && (k === 'Mars' || k === 'Saturn'))}); } }
+    meet.sort((a, b) => a.o - b.o);
+    h += `<div class="ht lab2">${T('MEETS YOUR CHART')}</div>` + (meet.length ? meet.slice(0, 3).map(m => `<p class="ht p14"><b>${esc(T_('{0} {1} your {2}', pln(k), m.a.w, MJ.NP[m.q].short || MJ.NP[m.q].name))}.</b> ${esc(T_('{0} in {1} {2} your natal {3} in {4}. Today it {5} {6}: {7}', Tp.the, sgn(signOf(p.lon)), m.a.verb, MJ.NP[m.q].name, sgn(signOf(nt[m.q])), Tp.does, MJ.NP[m.q].theme, m.a.tail))}</p>`).join('') : `<p class="ht p14">${T('No close meeting with your chart today: let it work softly in this part of your life.')}</p>`);
+    if (meet.length) h += `<div class="ht lab2">${T('MESSAGE OF THE SKY')}</div><p class="ht it msg">${esc(meet[0].hard ? MJ.NP[meet[0].q].hard : MJ.NP[meet[0].q].flow)}</p>`;
+  } else h += `<p class="ht p14">${esc(`${Tp.the} ${Tp.does} …`)}</p><p class="ht p13">${T('Add your birth date in Settings › About you to see your chart.')}</p>`;
+  return h;
+}
+function chartSvg() {
+  const nt = natal(); if (!nt) return `<p class="ht p13">${T('Add your birth date in Settings › About you to see your chart.')}</p>`;
+  const c = 160, asc = typeof nt.Asc === 'number' ? nt.Asc : Math.floor(norm(nt.Sun) / 30) * 30, f1 = v => v.toFixed(1);
+  const at = (lon, r) => { const a = (180 + (norm(lon) - asc)) * Math.PI / 180; return [c + r * Math.cos(a), c - r * Math.sin(a)]; };
+  let s = `<svg class="chart" viewBox="0 0 320 320" role="img" aria-label="${esc(T('YOUR CHART × TODAY’S SKY'))}"><circle cx="${c}" cy="${c}" r="150" fill="none" stroke="url(#mjHolo)" stroke-width="1.4"/><circle cx="${c}" cy="${c}" r="126" fill="none" stroke="#CDBAF7" stroke-width=".8"/><circle cx="${c}" cy="${c}" r="58" fill="url(#mjGlow)" opacity=".7"/>`;
+  for (let i = 0; i < 12; i++) {
+    const [x1, y1] = at(i * 30, 126), [x2, y2] = at(i * 30, 150), [gx, gy] = at(i * 30 + 15, 138);
+    s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="#CDBAF7" stroke-width=".8"/><text x="${f1(gx)}" y="${f1(gy)}" text-anchor="middle" dominant-baseline="central" class="zg">${ZGLY[i]}</text>`;
+    const hs = Math.floor(asc / 30) * 30 + i * 30, [hx, hy] = at(hs + 15, 46), [l1, m1] = at(hs, 58), [l2, m2] = at(hs, 126);
+    s += `<line x1="${f1(l1)}" y1="${f1(m1)}" x2="${f1(l2)}" y2="${f1(m2)}" stroke="#CDBAF7" stroke-width=".5" stroke-dasharray="1 3"/><text x="${f1(hx)}" y="${f1(hy)}" text-anchor="middle" dominant-baseline="central" class="hn">${i + 1}</text>`;
+  }
+  const NK = Object.keys(MJ.NP).filter(q => typeof nt[q] === 'number');
+  // where today meets your chart
+  for (const p of SK.pts.pl) for (const q of NK) { const d = Math.abs(mod(p.lon - nt[q] + 180, 360) - 180); for (const a of MJ.ASP) if (Math.abs(d - a.a) <= MJ.TP[p.k].orb * (a.a === 60 ? .8 : 1)) { const [x1, y1] = at(p.lon, 104), [x2, y2] = at(nt[q], 74), on = SK.sel === p.k || SK.sel === 'n:' + q; s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${a.hard ? '#E58BD0' : '#4DB3A9'}" stroke-width="${on ? 2 : .9}" opacity="${on ? 1 : .55}"/>`; } }
+  const spread = (L, r) => { const o = L.map(([k, l]) => ({k, l, d: norm(l)})).sort((a, b) => a.d - b.d); for (let i = 1; i < o.length; i++) if (o[i].d - o[i - 1].d < 12) o[i].d = o[i - 1].d + 12; return o; };
+  for (const {k, l, d} of spread(NK.map(q => [q, nt[q]]), 74)) { const [x, y] = at(d, 86), on = SK.sel === 'n:' + k; s += `<g class="cp" data-act="skySel" data-k="n:${k}" role="button" tabindex="0" aria-label="${esc(T('YOUR NATAL {0}', pln(k)))}"><circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="${on ? '#F3E6FF' : '#FFFFFF'}" stroke="#8F7FE0" stroke-width="${on ? 2 : 1}"/><text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central" class="${k.length > 2 && GLY[k].length > 1 ? 'pgs' : 'pg'}">${GLY[k]}</text></g>`; }
+  for (const {k, d} of spread(SK.pts.pl.map(p => [p.k, p.lon]), 104)) { const [x, y] = at(d, 112), on = SK.sel === k; s += `<g class="cp" data-act="skySel" data-k="${k}" role="button" tabindex="0" aria-label="${esc(pln(k))}"><circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="${on ? '#FBE3F0' : '#FFF6FC'}" stroke="#E58BD0" stroke-width="${on ? 2.2 : 1.2}"/><text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central" class="pg">${GLY[k]}</text></g>`; }
+  return s + `<text x="${c}" y="${c - 6}" text-anchor="middle" class="svgt2">${esc(up(T('Today')))} ◦</text><text x="${c}" y="${c + 10}" text-anchor="middle" class="svgt2">${esc(up(T('Natal')))} •</text></svg>
+    <p class="ht small">${T(typeof nt.Asc === 'number' ? 'Houses from your Ascendant.' : 'Houses from your Sun sign. Add your birth time and confirm your birth place in Settings › About you for exact houses.')}</p>`;
+}
+function renderSky() {
+  SK.pts = skyPoints(); if (!SK.sel) SK.sel = PLANETS[now.getDay()].key;
+  const sun = SK.pts.pl.find(p => p.k === 'Sun'); if (!SK.at) { SK.yaw = -(sun.alt > 0 ? sun.az : SK.pts.pl[1].az) * Math.PI / 180; SK.at = 1; }
+  const L = SK.pts.L;
+  let h = pageHead('THE SKY NOW', 'The sky now', 'Turn the sky with your finger. Tap a planet.') + '<div class="cards">';
+  h += card(`<div class="skywrap"><canvas id="skyCv" role="img" aria-label="${esc(T('The sky from your place, now'))}: ${esc(SK.pts.pl.filter(p => p.alt >= 0).map(p => pln(p.k)).join(', '))}"></canvas></div>
+    <div class="chips skych">${SK.pts.pl.map(p => `<button class="chip${SK.sel === p.k ? ' on' : ''}" data-act="skySel" data-k="${p.k}" aria-pressed="${SK.sel === p.k}">${GLY[p.k]} ${esc(pln(p.k))}</button>`).join('')}</div>
+    <p class="ht small">${esc(T('Seen from {0}, {1}.', L.name || T('your place'), fmt(now, {day: 'numeric', month: 'short'}) + ' · ' + hm(mins(now))))}</p>
+    <div class="skypanel" id="skyPanel">${skyPanel()}</div>`);
+  h += card(`${lab('YOUR CHART × TODAY’S SKY')}<p class="ht p13">${T('Inside, your birth planets. Around them, today’s planets. Lines show where they meet.')}</p><div id="chartBox">${chartSvg()}</div>`);
+  h += '</div>';
+  $('#v-sky').innerHTML = h;
+  const cv = $('#skyCv'); let px = 0, py = 0, moved = 0;
+  cv.onpointerdown = e => { SK.drag = true; px = e.clientX; py = e.clientY; moved = 0; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!SK.drag) return; const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy); SK.yaw += dx * .008; SK.pitch = Math.max(-.2, Math.min(1.35, SK.pitch + dy * .006)); if (SK.still) skyDraw(); };
+  cv.onpointerup = e => {
+    SK.drag = false; if (moved > 8) return;
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const hit = (SK.hit || []).map(([k, hx, hy]) => [k, Math.hypot(hx - x, hy - y)]).sort((a, b) => a[1] - b[1])[0];
+    if (hit && hit[1] < 26) skySelect(hit[0]);
+  };
+  SK.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  skyDraw(); if (!SK.run && !SK.still) SK.run = requestAnimationFrame(skyLoop);
+}
+function skySelect(k) {
+  SK.sel = k; $('#skyPanel').innerHTML = skyPanel(); $('#chartBox').innerHTML = chartSvg();
+  document.querySelectorAll('.skych .chip').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  skyDraw();
+}
+const skyDive = () => `<a class="ht link dive" href="#sky">${T('Tap to dive into your cosmos')} ✦</a>`;
+const skyLink = () => `<a class="glass card rowc wk" href="#sky"><div class="shine" aria-hidden="true"></div><div class="glow pg" aria-hidden="true">✦</div><div><div class="ht ttl h3">${T('The sky now')}</div><div class="ht p13">${T('Turn today’s sky in 3D and see your chart with today’s planets.')}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
+
+const R = {today: renderToday, day: renderDay, axis: renderAxis, weekly: renderWeekly, plan: renderPlan, moon: renderMoon, insight: renderInsight, journey: renderJourney, settings: renderSettings, sky: renderSky};
+const NAV = {today: 'today', day: 'today', axis: 'axis', weekly: 'axis', plan: 'plan', moon: 'moon', insight: 'insight', journey: 'insight', sky: 'today'};
 function render(v = view) { renderTop(); R[v](); }
 function route() {
   const h = location.hash.slice(1), v = R[h] ? h : 'today', changed = v !== view;
@@ -1259,7 +1435,7 @@ function useBackup(j) {
   const s = j.S || {}, obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
   S.starts = [...new Set([...S.starts, ...(Array.isArray(s.starts) ? s.starts.filter(isDate) : [])])].sort();
   if (+s.len >= 21 && +s.len <= 40) S.len = +s.len; if (+s.bleed >= 2 && +s.bleed <= 9) S.bleed = +s.bleed;
-  if (s.hemi === 'N' || s.hemi === 'S') S.hemi = s.hemi; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look; if (s.rem && typeof s.rem === 'object') S.rem = s.rem;
+  if (s.hemi === 'N' || s.hemi === 'S' || s.hemi === 'auto') S.hemi = s.hemi; if (s.theme === 'ocean' || s.theme === 'crystal') S.theme = s.theme; if (['auto', 'day', 'night'].includes(s.look)) S.look = s.look; if (s.rem && typeof s.rem === 'object') S.rem = s.rem;
   if (s.mode === 'moon' || s.mode === 'cycle') S.mode = s.mode; if (s.me && typeof s.me === 'object') S.me = s.me; if (+s.rday >= 0 && +s.rday <= 6) S.rday = +s.rday; if (s.lang === 'pt' || s.lang === 'en') S.lang = s.lang; if (typeof s.sound === 'boolean') S.sound = s.sound;
   for (const [k, v] of Object.entries(obj(j.tasks))) if (v && typeof v.title === 'string') tasks[k] = v;
   for (const [k, v] of Object.entries(obj(j.axis))) if (isDate(k) && v) axis[k] = v;
@@ -1400,6 +1576,7 @@ const axRec = () => { const k = ymd(axDay()); return axis[k] || (axis[k] = {}); 
 const markSet = k => { const w = weekly[ymd(sunday(add(pd(k), -1)))] || (weekly[ymd(sunday(add(pd(k), -1)))] = {habits: {}, rates: {}}); w.agDays = [...new Set([...(w.agDays || []), k])]; };
 const wkRec = () => { const k = ymd(sunday(now)); return weekly[k] || (weekly[k] = {habits: {}, rates: {}}); };
 const ACT = {
+  skySel: b => skySelect(b.dataset.k),
   sky: b => { const i = +b.dataset.i; ui.sky = ui.sky === i ? -1 : i; renderToday(); const el = document.querySelector(`[data-act=sky][data-i="${i}"]`); if (el) el.focus({preventScroll: true}); },
   clar: b => { const a = axRec(); a.clarity = +b.dataset.n; a.saved = new Date().toISOString(); save(); renderAxis(); },
   prac: b => { const k = ymd(now), a = axis[k] || (axis[k] = {}), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = true; save(); renderPlan(); toast(T('Practice done.'), T('Undo'), () => { a.prac[i] = false; save(); renderPlan(); }); },
@@ -1409,6 +1586,8 @@ const ACT = {
   tourNext: () => tourGo(1),
   tourBack: () => tourGo(-1),
   tourEnd: () => tourEnd(),
+  help: () => helpOpen(),
+  veilX: () => veilClose(),
   tourLater: () => { meta.tour = 'later'; save(); veilClose(); },
   axEdit: () => { ui.axEdit = true; renderAxis(); const f = $('#ax-' + MJ.AXQ[0][0]); if (f) f.focus(); },
   habn: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i], n = +b.dataset.n; w.habits = w.habits || {}; w.habits[x] = w.habits[x] === n ? n - 1 : n; save(); renderWeekly(); },
@@ -1461,6 +1640,7 @@ const ACT = {
   feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },
   mode: b => { S.mode = b.dataset.v; if (S.mode === 'cycle' && !S.starts.length) { save(); location.hash = 'moon'; ui.mark = true; all(); toast('Tap the day your last period began.'); return; } save(); all(); },
   rday: b => { S.rday = +b.dataset.v; ui.agDay = null; save(); renderSettings(); },
+  wYou: b => { S.me = Object.assign({}, me(), {gender: b.dataset.v}); S.theme = b.dataset.v === 'm' ? 'ocean' : 'crystal'; save(); applyTheme(); wRender(); },
   placePick: b => {
     const p = PL.res[+b.dataset.i]; if (!p) return;
     S.me = Object.assign({}, me(), {place: p.name, placeGeo: p}); save(); ui.meDirty = true;
@@ -1478,6 +1658,7 @@ const ACT = {
   },
   look: b => { S.look = b.dataset.v; save(); applyLook(); render(); },
   hemi: b => { S.hemi = b.dataset.v; save(); render(); },
+  theme: b => { S.theme = b.dataset.v; save(); applyTheme(); all(); },
   lang: b => { if (S.lang === b.dataset.v && (b.dataset.v === 'pt') === PT) return; S.lang = b.dataset.v; save(); location.reload(); },
   pick: () => $('#file').click(),
   backup: () => backup(),
@@ -1517,7 +1698,7 @@ const ACT = {
     if (!wOk()) return;
     S.mode = W.mode;
     if (W.mode === 'cycle') { const l = +W.len, bl = +W.bleed; S.starts = [...new Set([...S.starts, W.start])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = bl >= 2 && bl <= 9 ? bl : 5; }
-    save(); $('#welcome').hidden = true; location.hash = 'today'; all();
+    save(); $('#welcome').hidden = true; location.hash = 'today'; all(); setTimeout(tourOffer, 900);
     // MIRAJ notifications start on: ask once, while the tap still counts
     try { if (S.ntf && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(p => { if (p === 'granted') notify('MIRAJ', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }).catch(() => {}); } catch (e) {}
   }
@@ -1629,7 +1810,7 @@ ${spark(56, 58, 8, 0)}${spark(206, 74, 5, .9)}${spark(204, 200, 7, 1.6)}${spark(
 </svg>`;
 }
 const W = {step: 0, mode: 'moon', start: '', len: '29', bleed: '5'};
-const wSteps = () => ['intro', 'name', 'mode'].concat(W.mode === 'cycle' ? ['cycle'] : [], ['birth', 'life', 'wants', 'ways']);
+const wSteps = () => ['intro', 'name', 'you', 'mode'].concat(W.mode === 'cycle' ? ['cycle'] : [], ['birth', 'life', 'wants', 'ways']);
 const wChip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="meTog" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
 function wRender() {
   const L = wSteps(), st = L[Math.min(W.step, L.length - 1)], m = me(), n = L.length - 1, i = Math.min(W.step, n);
@@ -1649,6 +1830,7 @@ function wRender() {
   const q = (t, hint) => `<h2 class="ht wq">${esc(T(t))}</h2>${hint ? `<p class="ht p13 wHint">${esc(T(hint))}</p>` : ''}`;
   let b = '';
   if (st === 'name') b = q('What should MIRAJ call you?') + `<input id="wName" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">`;
+  if (st === 'you') b = q('Which feels like you?', 'This sets the colours of MIRAJ. You can change them any time in Settings.') + `<div class="wOpt">${[['f', 'Feminine', 'Crystal colours: lilac and pink'], ['m', 'Masculine', 'Ocean colours: blues and teal']].map(([v, l, x]) => `<button class="seg${m.gender === v ? ' on' : ''}" data-act="wYou" data-v="${v}" aria-pressed="${m.gender === v}">${T(l)}<small>${T(x)}</small></button>`).join('')}</div>`;
   if (st === 'mode') b = q('How do you want to use MIRAJ?') + `<div class="wOpt">${[['moon', 'Moon and Cosmos', MODE_TXT.moon], ['cycle', 'Moon and Cycle', MODE_TXT.cycle]].map(([v, l, x]) => `<button class="seg${W.mode === v ? ' on' : ''}" data-act="wMode" data-v="${v}" aria-pressed="${W.mode === v}">${T(l)}<small>${T(x)}</small></button>`).join('')}</div>`;
   if (st === 'cycle') b = q('When did your last period start?') + `<input type="date" id="wStart" class="field" data-w="start" max="${ymd(now)}" value="${esc(W.start || ymd(now))}">
     <div class="g2"><div><label for="wLen" class="ht ql">Cycle length</label><input type="number" inputmode="numeric" id="wLen" class="field" data-w="len" value="${esc(W.len)}" min="21" max="40"></div><div><label for="wBleed" class="ht ql">Bleeding days</label><input type="number" inputmode="numeric" id="wBleed" class="field" data-w="bleed" value="${esc(W.bleed)}" min="2" max="9"></div></div>`;
@@ -1666,6 +1848,7 @@ function wOk() {
   if (st === 'cycle' && !isDate(W.start || (W.start = ymd(now)))) return need('#wStart', 'Choose the day your last period started.');
   if (st === 'birth' && !isDate(m.birth)) return need('#wBirth', 'Your birth date is needed for your sky.');
   if (st === 'birth' && !(m.place || '').trim()) return need('#wPlace', 'Your birth place is needed for your sky.');
+  if (st === 'you' && !m.gender) return need(null, 'Choose one.');
   if (st === 'life' && !m.life) return need(null, 'Choose one.');
   if (st === 'wants' && !(m.wants || []).length) return need(null, 'Choose at least one.');
   if (st === 'ways' && !(m.ways || []).length) return need(null, 'Choose at least one.');
@@ -1797,6 +1980,7 @@ if (PT) {
   document.documentElement.lang = 'pt-BR'; trNode(document.body);
   new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) trNode(n); }).observe(document.body, {childList: true, subtree: true});
 }
+applyTheme();
 now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
 if (!S.starts.length && !P && S.mode !== 'moon') welcome();
 try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUpdated'); setTimeout(() => toast(T('MIRAJ is up to date: version {0}.', APP_VERSION)), 600); } } catch (e) {}

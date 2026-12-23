@@ -436,6 +436,8 @@ svg .sun{font-family:'Noto Sans Symbols',sans-serif;font-size:20px;fill:#6A4FC8}
 .night #veil{background:rgba(5,7,26,.55)}
 #veil .vcard{width:100%;max-width:410px;max-height:100%;overflow:auto;padding:26px 22px;display:flex;flex-direction:column;gap:10px;text-align:center;animation:mjReveal 1.2s ease-out}
 #veil.letter .vcard{animation-duration:1.8s}
+#veil.help .vcard{animation:mjFade .35s ease-out both;text-align:left}
+@keyframes mjFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #veilIn{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 @keyframes mjReveal{from{opacity:0;transform:scale(.9) translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .brStage{height:230px;display:grid;place-items:center}
@@ -522,6 +524,29 @@ details.fold summary .lab{margin:0}
 .plist .chip{min-height:40px}
 .placeok{color:#2E8B6A;font-weight:600}.night .placeok{color:#A8F0E0}
 .placeok:empty{display:none}
+/* help, tour, the sky */
+.helpbtn{font:300 22px/1 'Cormorant Garamond',serif;border:1px solid rgba(205,186,247,.8);width:32px;height:32px;margin:6px 2px 6px 8px;background:rgba(255,255,255,.4)}
+.night .helpbtn{background:rgba(255,255,255,.06)}
+.helpl{display:flex;flex-direction:column;gap:8px;text-align:left;margin:6px 0 10px;padding-left:18px}
+#tour .tspot{box-shadow:0 0 0 9999px rgba(20,24,60,.4),0 0 0 2px rgba(255,255,255,.9),0 0 22px 6px rgba(205,186,247,.7);transition:left .5s cubic-bezier(.4,.1,.2,1),top .5s cubic-bezier(.4,.1,.2,1),width .5s cubic-bezier(.4,.1,.2,1),height .5s cubic-bezier(.4,.1,.2,1),opacity .35s ease}
+#tour .tspot.off{opacity:0}
+#tour .tcard{background:rgba(255,255,255,.96);border:1px solid rgba(205,186,247,.9);border-radius:24px;box-shadow:0 18px 50px rgba(30,30,90,.28);padding:18px 20px 14px;transition:opacity .25s ease,transform .35s cubic-bezier(.4,.1,.2,1),top .4s ease,bottom .4s ease;animation:none}
+.night #tour .tcard{background:rgba(22,28,72,.96);border-color:rgba(205,186,247,.45)}
+#tour .tcard.fade{opacity:0;transform:translateY(8px)}
+#tour .tx{font:400 16px/1.5 Manrope,sans-serif;color:var(--ink);margin:0}
+.night #tour .tx{color:#F4F1FF}
+#tour .tdots{display:flex;gap:5px;margin-bottom:2px}#tour .tdots i{width:6px;height:6px;border-radius:3px;background:rgba(143,127,224,.3);transition:width .3s}
+#tour .tdots i.done{background:rgba(143,127,224,.65)}#tour .tdots i.on{width:18px;background:linear-gradient(90deg,#E58BD0,#6A4FC8)}
+#tour .tbtns .seg{min-width:44px;font-size:22px;line-height:1}
+.skywrap{position:relative;width:100%;aspect-ratio:1/1;touch-action:none}
+#skyCv{width:100%;height:100%;display:block;cursor:grab}
+.skych{justify-content:center}
+a.dive{display:block;margin-top:10px;font:italic 400 18px/1.3 'Cormorant Garamond',serif}
+svg.chart{width:100%;height:auto;display:block;margin:4px auto}
+svg.chart .zg{font-size:13px;fill:#6A4FC8}.night svg.chart .zg{fill:#F5D6E7}
+svg.chart .hn{font:500 9px Jost,sans-serif;fill:#8A8FBF}
+svg.chart .pg{font-size:12px;fill:#2F3D7A}svg.chart .pgs{font:600 7px Jost,sans-serif;fill:#2F3D7A}
+svg.chart .cp{cursor:pointer}svg.chart .cp:focus{outline:none}svg.chart .cp:focus circle{stroke-width:2.6}
 </style>
 </head>
 <body data-view="today">
@@ -545,7 +570,7 @@ details.fold summary .lab{margin:0}
 <div class="wrap">
   <header class="top">
     <div class="ht brand">MIRAJ</div>
-    <div class="topr"><span class="ht" id="date"></span><a class="gear" href="#settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></a></div>
+    <div class="topr"><span class="ht" id="date"></span><button class="gear helpbtn" data-act="help" aria-label="Help"><span aria-hidden="true">?</span></button><a class="gear" href="#settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></a></div>
   </header>
   <main>
     <section id="v-today"></section>
@@ -557,6 +582,7 @@ details.fold summary .lab{margin:0}
     <section id="v-insight" hidden></section>
     <section id="v-journey" hidden></section>
     <section id="v-settings" hidden></section>
+    <section id="v-sky" hidden></section>
   </main>
 </div>
 </div>

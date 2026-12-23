@@ -595,20 +595,39 @@ MJ.RELAX = {
 
 /* The tour: a first walk through MIRAJ */
 MJ.TOUR = [
-  ['today', '#v-today .hero', 'TODAY', 'Your day at a glance: the Moon of the moment, its energy and a message. Below come the reflection, the planet of the day, your sky and what is happening now.'],
-  ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear at the top opens Settings.'],
-  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Every day MIRAJ gives you a small way to help it grow.'],
-  ['plan', '#v-plan .pracp', 'FIVE-MINUTE PRACTICES', 'Three short practices, new every day. Tap one when you have done it and it leaves the list.'],
-  ['plan', '#v-plan #tForm', 'YOUR TASKS', 'Add a task with its priority and energy. MIRAJ puts it in the best order. It stays until you tick it off, and a little UFO thanks you.'],
-  ['plan', '#v-plan .dtl', 'THE WHOLE DAY', 'Tap here to open your agenda for today.'],
-  ['moon', '#v-moon .cal', 'THE MOON CALENDAR', 'Every day with its Moon. Today shines. Tap a day to read its Moon, its sky and its message.'],
-  ['moon', '#noteT', 'INSIGHTS', 'Write what you notice, then tap Save. Your notes become pages of your Book of Moons.'],
-  ['axis', '#v-axis .orbs', 'AXIS · EVERY EVENING', 'Rate the clarity of your day, breathe for one minute with the Moon, slow down with three practices and answer three questions.'],
-  ['insight', '#v-insight a[href="#journey"]', 'INSIGHT AND YOUR JOURNEY', 'What your days show over time. Your Journey holds the wheel of the year, two circles, your Book of Moons and Quantum letters.'],
-  ['settings', '#v-settings [data-act=backup]', 'SETTINGS', 'Your profile, notifications, look and language. Save a backup once a month: your data lives only on this device.']
+  ['today', '#v-today .herobox', 'TODAY', 'The Moon of the moment, its energy and a message for you.'],
+  ['today', '.helpbtn', 'HELP ON EVERY PAGE', 'Tap ? at the top whenever you want to know what a page holds and how to use it.'],
+  ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear opens Settings.'],
+  ['today', '#v-today a.dive', 'THE SKY NOW', 'The sky in 3D and your chart with today’s planets.'],
+  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'One intention for the week, with a small step each day.'],
+  ['plan', '#v-plan .pracp', 'FIVE-MINUTE PRACTICES', 'Three short practices a day. Tap one when it is done.'],
+  ['plan', '#v-plan [data-fold=ntask]', 'NEW TASK', 'Tap to write a mission. MIRAJ places it in the best order.'],
+  ['moon', '#v-moon .cal', 'MOON CALENDAR', 'Every day with its Moon. Tap a day to read it.'],
+  ['moon', '#noteT', 'INSIGHTS', 'Write what you notice, then tap Save.'],
+  ['axis', '#v-axis .orbs', 'AXIS · EVENING', 'Rate your clarity, breathe for one minute, slow down and answer three questions.'],
+  ['insight', '#v-insight a[href="#journey"]', 'YOUR JOURNEY', 'Your Moons, seasons and words, gathered over time.'],
+  ['settings', '#v-settings .cards > :first-child', 'SETTINGS', 'Language, notifications, colours and your backup.']
 ];
 
 /* a small pause after every three tasks done */
 MJ.PAUSES = ['Three tasks done. Take five minutes without your phone: stretch, drink water, look far away.',
   'Three done. Put the phone down for a few minutes and breathe by a window.',
   'Three tasks done. A small pause without screens: walk, stretch or simply sit.'];
+
+/* help: what each page holds and how to use it (the ? at the top) */
+MJ.HELP = {
+  today: ['TODAY', ['The Moon of the moment: its phase, its sign and its energy, with a message for you.', 'Solstices, equinoxes and new years appear here two days before.', 'The planet of the day: what to focus on and what to try.', 'Your sky × today: tap a link to read its meaning and a 3-minute practice.', 'The sky now opens the sky in 3D and your chart.']],
+  day: ['THE WHOLE DAY', ['Your agenda for today, hour by hour.', 'Tap an item to change it, or add a new one below.']],
+  plan: ['PLAN', ['Seed of the week: one intention, with a small step each day.', 'Five-minute practices: tap one when it is done. New ones come every day.', 'New task: write a mission with its priority and energy. MIRAJ puts it in the best order.', 'Open tasks stay until you tick them. After every three, take a small pause without your phone.', 'The whole day opens your agenda.']],
+  moon: ['MOON', ['Your body: the focus of this moment and what to avoid.', 'The calendar shows each day with its Moon. Today shines. Tap a day to read it.', 'Choose how you felt and write your insights, then tap Save.', 'Your notes become pages of your Book of Moons.']],
+  axis: ['AXIS', ['Every evening, rate the clarity of your day with the orbs.', 'Breathe with the Moon for one minute, with Tibetan bowls.', 'Slow down with three practices: body, speech and mind.', 'Answer tonight’s questions and tap Save tonight.', 'On your review day, open the weekly review.']],
+  weekly: ['WEEKLY REVIEW', ['Look back at the week, without judging.', 'Set the agenda of the next week, day by day.', 'Your seed of the week renews here.']],
+  insight: ['INSIGHT', ['What your days show over time: clarity by Moon phase and element.', 'A reward waits when three things are done in a day.', 'Your Journey gathers the wheel of the year, two circles, the Book of Moons and Quantum letters.']],
+  journey: ['YOUR JOURNEY', ['The wheel of the year, with each turning point.', 'Two circles: the Moon and you.', 'The Book of Moons: each Moon becomes a page.', 'Quantum letters: write to your future self, sealed until the day you choose.']],
+  sky: ['THE SKY NOW', ['Turn the sky with your finger: the planets are where they are right now, seen from your place.', 'Below, your birth chart with today’s planets around it. Lines show where they meet.', 'Tap a planet to see which part of your life it touches today and what it brings.']],
+  settings: ['SETTINGS', ['Language, notifications and what MIRAJ knows about you.', 'How you use MIRAJ: Moon and Cosmos, or Moon and Cycle.', 'Look and colours: day, night, Crystal or Ocean.', 'Save a backup once a month: your data lives on this device.']]
+};
+/* the twelve houses of a chart: the part of life each one holds */
+MJ.HOUSES = ['yourself, your body and the way you begin', 'money, your values and what you own', 'words, learning, siblings and short trips', 'home, family and your roots', 'joy, creativity, romance and play', 'daily work, health and service', 'partners and close agreements', 'shared resources, depth and change', 'travel, study and what you believe', 'career, purpose and your public life', 'friends, groups and your hopes', 'rest, the unseen and inner retreat'];
+MJ.DIR8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+MJ.CARD4 = ['N', 'E', 'S', 'W'];
