@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MiRaj · Going Beyond</title>
+<title>MIRAJ · Going Beyond</title>
 <meta name="description" content="Lunar living: the energy of the moment, your daily flow, tasks and check-ins.">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#F3EEF9">
@@ -266,6 +266,8 @@ nav a:nth-child(2) svg{animation-delay:.7s}nav a:nth-child(3) svg{animation-dela
 .legend i{width:14px;height:3px;border-radius:2px}
 .legend i.nd{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#E58BD0,#6A4FC8)}
 .legend .full{flex-basis:100%}
+.legend .lrow{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px;width:100%;white-space:nowrap;font-size:11px;letter-spacing:-.1px}
+.legend .lrow span{gap:4px}.legend .lrow i{width:11px}.legend .lrow i.nd{width:7px}
 .prompt{font-size:19px;line-height:1.25}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .ord{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:3px}
@@ -478,17 +480,17 @@ details.wheelc .wbody,details.dtc .wbody,details.fold .wbody{position:relative;z
 .del.cal{display:flex;align-items:center;justify-content:center}
 .wseed .field{text-align:left}
 /* the UFO that brings stars */
-#ufoFx{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.55),rgba(205,186,247,.25) 35%,rgba(205,186,247,0) 65%);animation:ufoBg 4.6s ease forwards}
-.night #ufoFx{background:radial-gradient(circle at 50% 42%,rgba(143,127,224,.35),rgba(30,40,95,0) 65%)}
+#ufoFx{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px;background:radial-gradient(circle at 50% 42%,rgba(234,242,255,.8),rgba(140,180,255,.35) 35%,rgba(111,155,255,0) 68%);animation:ufoBg 6.6s ease forwards}
+.night #ufoFx{background:radial-gradient(circle at 50% 42%,rgba(111,155,255,.5),rgba(60,110,230,.2) 35%,rgba(20,40,110,0) 68%)}
 @keyframes ufoBg{0%,100%{opacity:0}15%,80%{opacity:1}}
-#ufoFx .ufoShip{animation:ufoFly 4.6s cubic-bezier(.45,.05,.35,1) forwards}
-#ufoFx .ufoShip svg{width:150px;height:150px;filter:drop-shadow(0 0 16px rgba(205,186,247,.9))}
+#ufoFx .ufoShip{animation:ufoFly 6.6s cubic-bezier(.45,.05,.35,1) forwards}
+#ufoFx .ufoShip svg{width:160px;height:160px;filter:drop-shadow(0 0 14px rgba(140,180,255,1)) drop-shadow(0 0 30px rgba(111,155,255,.8)) brightness(1.12) saturate(1.2)}
 @keyframes ufoFly{0%{transform:translate(-70vw,-35vh) rotate(-14deg) scale(.5);opacity:0}18%{transform:translate(0,0) rotate(0) scale(1);opacity:1}30%{transform:translate(0,-6px) rotate(2deg)}45%{transform:translate(0,4px) rotate(-2deg)}62%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(75vw,-45vh) rotate(12deg) scale(.4);opacity:0}}
 #ufoFx .ufoStars{position:relative;width:0;height:0}
-#ufoFx .ufoStars i{position:absolute;left:calc(var(--s) / -2);top:-20px;width:var(--s);height:var(--s);background:linear-gradient(135deg,#FFFFFF,#FFE7A8 35%,#F3A6D8 65%,#9C86F0);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #E58BD0) drop-shadow(0 0 8px #FFF3DC);opacity:0;animation:ufoStar 2.2s ease-out calc(.9s + var(--d)) forwards}
+#ufoFx .ufoStars i{position:absolute;left:calc(var(--s) / -2);top:-20px;width:var(--s);height:var(--s);background:linear-gradient(135deg,#FFFFFF,#DCE8FF 35%,#8FB4FF 65%,#4F7BFF);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 5px #6F9BFF) drop-shadow(0 0 10px #EAF2FF);opacity:0;animation:ufoStar 2.2s ease-out calc(.9s + var(--d)) forwards}
 @keyframes ufoStar{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(200deg);opacity:0}}
-#ufoFx .ufoMsg{margin:90px 24px 0;max-width:300px;padding:14px 20px;border-radius:22px;text-align:center;font:italic 300 22px/1.3 'Cormorant Garamond',serif;color:#3A2F7A;background:rgba(255,255,255,.95);box-shadow:0 0 30px rgba(205,186,247,.8);opacity:0;animation:ufoMsg 3.4s ease 1s forwards}
-.night #ufoFx .ufoMsg{color:#F9F6FF;background:rgba(30,40,95,.9)}
+#ufoFx .ufoMsg{margin:90px 24px 0;max-width:300px;padding:14px 20px;border-radius:22px;text-align:center;font:italic 300 22px/1.3 'Cormorant Garamond',serif;color:#1E3A8A;background:rgba(255,255,255,.97);border:1.5px solid #9CC4FF;box-shadow:0 0 34px rgba(111,155,255,.85);opacity:0;animation:ufoMsg 5.4s ease 1s forwards}
+.night #ufoFx .ufoMsg{color:#F4F8FF;background:rgba(20,40,110,.92);border-color:#6F9BFF}
 @keyframes ufoMsg{0%{opacity:0;transform:translateY(8px) scale(.95)}15%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
 .brBtns{margin-top:6px}
 @media (prefers-reduced-motion:reduce){.brMini,#veil .vcard{animation:none!important}}
@@ -512,6 +514,14 @@ a.dtl .wtap{font-size:17px}a.dtl .wchev{font-size:22px;color:#6A4FC8;position:re
 #tour .tbtns{display:flex;align-items:center;gap:8px;margin-top:6px;position:relative;z-index:1}
 #tour .tbtns .btn,#tour .tbtns .seg{width:auto;padding:10px 18px}
 #tour .tcard>*{position:relative;z-index:1}
+/* 1.11 */
+details.fold .finfo{color:var(--ink2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+details.fold summary .lab{margin:0}
+.tapl{display:block;margin-top:6px;font-size:16px}
+.plist:empty{display:none}.plist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.plist .chip{min-height:40px}
+.placeok{color:#2E8B6A;font-weight:600}.night .placeok{color:#A8F0E0}
+.placeok:empty{display:none}
 </style>
 </head>
 <body data-view="today">
@@ -568,7 +578,7 @@ a.dtl .wtap{font-size:17px}a.dtl .wchev{font-size:22px;color:#6A4FC8;position:re
   </div>
 </div>
 
-<div id="veil" hidden role="dialog" aria-modal="true" aria-label="MiRaj"><div class="glass vcard"><div class="shine" aria-hidden="true"></div><div id="veilIn"></div></div></div>
+<div id="veil" hidden role="dialog" aria-modal="true" aria-label="MIRAJ"><div class="glass vcard"><div class="shine" aria-hidden="true"></div><div id="veilIn"></div></div></div>
 <div id="toast" hidden role="status"><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
 

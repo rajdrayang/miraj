@@ -1,4 +1,4 @@
-/* MiRaj · text library.
+/* MIRAJ · text library.
    Generic texts only: nothing personal lives in the published code.
    Personal data (birth chart, routine, location, your own phrases) comes from
    the private profile file you load on the iPhone (Settings › Load my profile). */
@@ -135,7 +135,7 @@ MJ.PLANETS = [
    connect:'Sit still with a straight spine for 3 minutes. Ask: how do I want to grow this year? Write the first answer that comes.'}
 ];
 
-/* Reflection: the daily phrases and questions, written from the MiRaj author's own writings,
+/* Reflection: the daily phrases and questions, written from the MIRAJ author's own writings,
    shared to be used freely in the app. A profile can bring its own.
    phases: 8 lists (by Moon phase), questions: 7 lists (by weekday, 0 = Sunday). */
 MJ.REFLECT = {
@@ -363,8 +363,8 @@ MJ.HAB = ['Slept well','Water','Exercise','Sun','Ate well','Felt conscious'];
 MJ.RAT = ['Mental','Emotional','Physical'];
 
 /* New profile: questions that tune the app to each person */
-MJ.LIVES = [['business','Running my own business'],['job','Working for a company'],['create','Creating: art, content, design'],['study','Studying'],['care','Caring for home and family']];
-MJ.WANTS = ['Clarity','Calm','Energy','Joy','Love','Abundance','Focus','Creativity','Confidence'];
+MJ.LIVES = [['business','Running my own business'],['job','Working for a company'],['create','Creating: art, content, design'],['study','Studying'],['care','Caring for home and family'],['heal','Healing, therapy or wellbeing work'],['teach','Teaching, coaching or guiding'],['travel','Travelling or living between places'],['pause','Resting, recovering or between chapters']];
+MJ.WANTS = ['Clarity','Calm','Energy','Joy','Love','Abundance','Focus','Creativity','Confidence','Balance'];
 MJ.WAYS = ['Meditation','Movement','Writing','Music','Nature','Ritual'];
 /* weekday advice for lives other than running a business (Sun and Saturn are the same for everyone) */
 MJ.PLANETS_LIFE = {
@@ -381,6 +381,7 @@ MJ.PLANETS_LIFE = {
 };
 /* for each wish: tips, one a day */
 MJ.WANT_TIPS = {
+  Balance:['Give rest the same care you give work today.','Before you say yes, check what it takes from you.','Eat one meal slowly, with no screen.','Close one open loop before the evening.'],
   Clarity:['Write one question you need answered, then let it rest until tonight.','Remove one thing from today\u2019s list.','Before deciding, take three slow breaths.','Clear your desk: outer order helps inner order.'],
   Calm:['Breathe out longer than you breathe in, ten times.','Choose one moment today to do nothing at all.','Lower the volume: fewer screens for one hour.','Walk slowly somewhere green.'],
   Energy:['Drink a big glass of water before anything else.','Move your body for ten minutes.','Step into daylight in the first hour.','Notice what drains you and give it less time.'],
@@ -404,7 +405,7 @@ MJ.WAY_PLAY = {
 MJ.SUN_MOON = {same:'The Moon is in your element today: you feel at home. Trust your instinct.',kind:'The Moon supports your Sun today: a good day to move with ease.',stretch:'The Moon stretches your Sun today: be patient with yourself, growth is happening.'};
 
 /* Today */
-MJ.HERO_TITLE = 'Is all a dream';
+MJ.HERO_TITLE = 'It’s all a dream';
 
 /* Insight · play and expand: one of each a day */
 MJ.PLAY = {
@@ -592,13 +593,13 @@ MJ.RELAX = {
   mind: ['Name three things you can see, two you can hear and one you can feel.', 'Write tomorrow’s first task on paper, then let your mind put it down.', 'Count ten breaths backwards, from ten to one. Start again if you lose count.', 'Picture the New Moon sky: dark, wide and quiet. Rest your thoughts there.', 'Notice one thought, call it “thinking”, and let it pass like a cloud.', 'Remember one moment of today that made you smile, and stay with it.', 'Put your phone in another room and give your mind ten quiet minutes.']
 };
 
-/* The tour: a first walk through MiRaj */
+/* The tour: a first walk through MIRAJ */
 MJ.TOUR = [
   ['today', '#v-today .hero', 'TODAY', 'Your day at a glance: the Moon of the moment, its energy and a message. Below come the reflection, the planet of the day, your sky and what is happening now.'],
   ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear at the top opens Settings.'],
-  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Every day MiRaj gives you a small way to help it grow.'],
+  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Every day MIRAJ gives you a small way to help it grow.'],
   ['plan', '#v-plan .pracp', 'FIVE-MINUTE PRACTICES', 'Three short practices, new every day. Tap one when you have done it and it leaves the list.'],
-  ['plan', '#v-plan #tForm', 'YOUR TASKS', 'Add a task with its priority and energy. MiRaj puts it in the best order. It stays until you tick it off, and a little UFO thanks you.'],
+  ['plan', '#v-plan #tForm', 'YOUR TASKS', 'Add a task with its priority and energy. MIRAJ puts it in the best order. It stays until you tick it off, and a little UFO thanks you.'],
   ['plan', '#v-plan .dtl', 'THE WHOLE DAY', 'Tap here to open your agenda for today.'],
   ['moon', '#v-moon .cal', 'THE MOON CALENDAR', 'Every day with its Moon. Today shines. Tap a day to read its Moon, its sky and its message.'],
   ['moon', '#noteT', 'INSIGHTS', 'Write what you notice, then tap Save. Your notes become pages of your Book of Moons.'],
@@ -606,3 +607,8 @@ MJ.TOUR = [
   ['insight', '#v-insight a[href="#journey"]', 'INSIGHT AND YOUR JOURNEY', 'What your days show over time. Your Journey holds the wheel of the year, two circles, your Book of Moons and Quantum letters.'],
   ['settings', '#v-settings [data-act=backup]', 'SETTINGS', 'Your profile, notifications, look and language. Save a backup once a month: your data lives only on this device.']
 ];
+
+/* a small pause after every three tasks done */
+MJ.PAUSES = ['Three tasks done. Take five minutes without your phone: stretch, drink water, look far away.',
+  'Three done. Put the phone down for a few minutes and breathe by a window.',
+  'Three tasks done. A small pause without screens: walk, stretch or simply sit.'];

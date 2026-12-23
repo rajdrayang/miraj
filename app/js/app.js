@@ -1,10 +1,10 @@
-/* MiRaj · app logic. Everything runs and stays on this device. */
+/* MIRAJ · app logic. Everything runs and stays on this device. */
 'use strict';
 (() => {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.10 · 22 Dec 2026';
+const APP_VERSION = '1.11 · 23 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -36,6 +36,8 @@ try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (j) { S = Object.assign(S, j.S || {}); P = j.P || null; tasks = j.tasks || {}; axis = j.axis || {}; weekly = j.weekly || {}; notes = j.notes || {}; meta = j.meta || {}; dayplan = j.dayplan || {}; joy = j.joy || {}; seeds = j.seeds || {}; letters = Array.isArray(j.letters) ? j.letters : []; }
 } catch (e) {}
+if (S.ntf === undefined) S.ntf = true;
+if (S.ntfAg === undefined) S.ntfAg = true;
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); return true; }
   catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
@@ -301,6 +303,11 @@ const SHIP = `<svg class="ico" width="46" height="46" viewBox="0 0 48 48" aria-h
   <ellipse cx="24" cy="22.6" rx="18" ry="5.6" fill="url(#ufoB)" stroke="#FFFFFF" stroke-width="1"/><ellipse cx="24" cy="21.4" rx="12" ry="2" fill="#FFFFFF" opacity=".55"/>
   <circle class="ufo-l" cx="12.5" cy="23.6" r="1.4" fill="#F5D6E7"/><circle class="ufo-l" style="animation-delay:.3s" cx="18" cy="25.4" r="1.4" fill="#A8F0E0"/><circle class="ufo-l" style="animation-delay:.6s" cx="24" cy="26" r="1.4" fill="#FFF3DC"/><circle class="ufo-l" style="animation-delay:.9s" cx="30" cy="25.4" r="1.4" fill="#9FB6FF"/><circle class="ufo-l" style="animation-delay:1.2s" cx="35.5" cy="23.6" r="1.4" fill="#E58BD0"/></g>
   <path class="mj-tw" d="M7 8 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFFFFF"/><path class="mj-tw" style="animation-delay:.9s" d="M41 33 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#FFF3DC"/><path class="mj-tw" style="animation-delay:1.7s" d="M40 6 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8z" fill="#A8F0E0"/></svg>`;
+const SHIP_BLUE = (() => {
+  let x = SHIP.replace(/ufo([BDL])/g, 'ub$1').replace('<defs>', '<defs><radialGradient id="ubG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#EAF2FF"/><stop offset=".6" stop-color="#9CC4FF" stop-opacity=".55"/><stop offset="1" stop-color="#6F9BFF" stop-opacity="0"/></radialGradient>').replace('url(#mjGlow)', 'url(#ubG)');
+  for (const [a, b] of [['#E9DDFB', '#A9C8FF'], ['#9FB6FF', '#3F78F0'], ['#CDBAF7', '#2A5BD8'], ['#C8F3EA', '#8DB8FF'], ['#7FB8E8', '#2F63E0'], ['#FFF3DC', '#E6F0FF'], ['#A8F0E0', '#9CC4FF'], ['#F5D6E7', '#CFE0FF'], ['#E58BD0', '#5C8CFF']]) x = x.split(a).join(b);
+  return x;
+})();
 const GALAXY = (() => {
   const orb = (rx, ry, dur, r, col, beg) => `<ellipse cx="24" cy="24" rx="${rx}" ry="${ry}" fill="none" stroke="#9C86F0" stroke-width=".7" stroke-dasharray="1 1.6" opacity=".95"/><circle r="${r}" fill="${col}" stroke="#FFFFFF" stroke-width=".6"><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="M${24 - rx} 24a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0"/></circle>`;
   return `<svg class="ico galaxy" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="gxC" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFF3DC"/><stop offset=".7" stop-color="#F5D6E7" stop-opacity=".7"/><stop offset="1" stop-color="#CDBAF7" stop-opacity="0"/></radialGradient></defs>
@@ -326,6 +333,9 @@ const elemLink = (a, b) => a === b ? 'same' : ({Fire: 'Air', Air: 'Fire', Earth:
 const wishOfDay = d => { const W = (me().wants || []).filter(x => MJ.WANT_TIPS[x]); return W.length ? W[mod(dn(d), W.length)] : null; };
 const wishTip = d => { const w = wishOfDay(d); if (!w) return ''; const n = me().wantsNote; return `${divider}<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(w))))}</div><p class="ht it msg">${esc(MJ.WANT_TIPS[w][mod(dn(d), MJ.WANT_TIPS[w].length)])}</p>${n ? `<p class="ht p13">${esc(T('In your words: {0}', n))}</p>` : ''}`; };
 const card = (inner, cls = '') => `<section class="glass card ${cls}"><div class="shine" aria-hidden="true"></div>${inner}</section>`;
+/* a small box with a short line; tap to open the rest */
+const foldCard = (key, label, info, body, tap = 'Tap to expand') => `<details class="glass card fold" data-fold="${key}"${ui.fold[key] ? ' open' : ''}><div class="shine" aria-hidden="true"></div><summary><span class="grow"><span class="ht lab">${T(label)}</span>${info ? `<span class="ht p13 finfo">${info}</span>` : ''}<span class="ht it wtap">${T(tap)}</span></span><span class="wchev" aria-hidden="true">›</span></summary><div class="wbody">${body}</div></details>`;
+const MODE_TXT = {moon: 'MIRAJ will follow the energy of the Moon and connect with your astrology, so you can sync with the natural rhythm of Earth and Cosmos.', cycle: 'MIRAJ will follow the Moon and your menstrual cycle, connecting with your astrology to sync your inner and outer world rhythm with the natural rhythm of Earth and Cosmos.'};
 const lab = (t, tag = 'h2', extra = '') => `<${tag} class="ht lab"${extra}>${esc(T(t))}</${tag}>`;
 const divider = '<div class="div" aria-hidden="true"></div>';
 const pageHead = (label, title, lead) => `<div class="phead"><div class="ht lab">${esc(T(label))}</div><h1 class="ht ttl h1">${esc(T(title))}</h1>${lead ? `<p class="ht lead">${esc(T(lead))}</p>` : ''}</div>`;
@@ -336,7 +346,7 @@ function statusRow() {
 
 /* ---------- views ---------- */
 let now = new Date(), view = '';
-const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null, lw: 'full', letter: '', seedEdit: null, fold: {}};
+const ui = {sky: -1, mv: null, sel: null, mark: false, np: '2', ne: 'A', ag: null, agDay: null, lw: 'full', letter: '', seedEdit: null, fold: {}, meDirty: false};
 
 function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
@@ -352,11 +362,11 @@ function renderToday() {
   // the turning points of the year: the day before and on the day, always first
   try { h += wheelToday(now); } catch (e) { console.error(e); }
   // 28-day review ready
-  if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve. Tap to open.</div></div></a>`;
+  if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve.</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
   // Sunday: the day of action and organisation
   if (isReview(now)) {
     const set = (weekly[ymd(now)] || {}).agDays || [];
-    h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? T('Next week’s agenda: {0} of 7 days set. Tap to finish your weekly review.', set.length) : T('Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.')}</div></div></a>`;
+    h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? T('Next week’s agenda: {0} of 7 days set. Tap to finish your weekly review.', set.length) : T('Today is for action and organisation: review the week and set the agenda of the next one.')}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
   }
   // Reflection
   h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
@@ -471,7 +481,7 @@ function renderAxis() {
   else h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
   const sun = isReview(d);
-  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? T('Today is your review day: look back at the week and set the next one. Tap to open.') : T('{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week. Tap to open.', WD[+S.rday || 0])}</div></div></a>`;
+  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? T('Today is your review day: look back at the week and set the next one.') : T('{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week.', WD[+S.rday || 0])}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
   h += '</div>';
   $('#v-axis').innerHTML = h;
 }
@@ -506,7 +516,7 @@ function renderWeekly() {
 /* the seed of the week: one intention, and every day a way to help it grow */
 function weekSeedCard() {
   const k = ymd(sunday(now)), w = weekly[k] || {}, m = mphase(now), tip = MJ.WSEED[now.getDay()][m.idx <= 3 ? 0 : 1];
-  if (!(w.seed || '').trim() || ui.wsEdit === k) return card(`${lab('SEED OF THE WEEK')}<p class="ht p13">${T('Plant one intention for this week. Every day MiRaj gives you a small way to help it grow.')}</p>
+  if (!(w.seed || '').trim() || ui.wsEdit === k) return card(`${lab('SEED OF THE WEEK')}<p class="ht p13">${T('Plant one intention for this week. Every day MIRAJ gives you a small way to help it grow.')}</p>
     <label for="wsNew" class="ht ql">${T('This week I grow…')}</label><input id="wsNew" class="field" autocomplete="off" placeholder="${T('More calm in my mornings')}" value="${esc(w.seed || '')}">
     <button class="btn" data-act="wsPlant" data-k="${k}">${T('Plant it for the week')}</button>`, 'wseed');
   return card(`<div class="rowsb">${lab('SEED OF THE WEEK')}<button class="linkbtn" data-act="wsEdit" data-k="${k}">${T('Rewrite')}</button></div><p class="ht it echoq">“${esc(w.seed)}”</p>
@@ -528,13 +538,13 @@ function pracCard() {
 const remTxt = r => { const d = new Date(r); return isNaN(d) ? '' : fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', '') + ' · ' + hm(mins(d)); };
 const CALI = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>`;
 /* a UFO brings shiny stars when a task is done */
-function ufo() {
-  const msg = MJ.CHEERS[Math.floor(Math.random() * MJ.CHEERS.length)];
+function ufo(say) {
+  const msg = say || MJ.CHEERS[Math.floor(Math.random() * MJ.CHEERS.length)];
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast(msg); return 0; }
   const old = $('#ufoFx'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'ufoFx'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="ufoShip">${SHIP}</div><div class="ufoStars" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<i style="--x:${Math.round((Math.random() * 2 - 1) * 130)}px;--y:${Math.round(70 + Math.random() * 110)}px;--d:${(i * .06).toFixed(2)}s;--s:${Math.round(12 + Math.random() * 12)}px"></i>`).join('')}</div><p class="ufoMsg">${esc(msg)}</p>`;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 4700); return 4700;
+  el.innerHTML = `<div class="ufoShip">${SHIP_BLUE}</div><div class="ufoStars" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<i style="--x:${Math.round((Math.random() * 2 - 1) * 130)}px;--y:${Math.round(70 + Math.random() * 110)}px;--d:${(i * .06).toFixed(2)}s;--s:${Math.round(12 + Math.random() * 12)}px"></i>`).join('')}</div><p class="ufoMsg">${esc(msg)}</p>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 6700); return 6700;
 }
 
 const best = e => e === 'C' ? ['Summer', 'Spring'] : e === 'B' ? ['Autumn'] : ['Winter', 'Spring', 'Summer', 'Autumn'];
@@ -550,12 +560,12 @@ function renderPlan() {
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
   if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
-  h += card(`${lab('NEW TASK')}<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
+  h += foldCard('ntask', 'NEW TASK', '', `<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
     <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <label for="tRem" class="ht ql">Remind me · optional</label><input id="tRem" class="field" type="datetime-local">
-    <button class="btn" type="submit">Add task</button></form>`);
+    <button class="btn" type="submit">Add task</button></form>`, 'Tap to write a new mission');
   h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ordline">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x], i) => `<li>${i ? '<i aria-hidden="true">→</i>' : ''}<b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += dayTable();
   h += '</div>';
@@ -607,7 +617,7 @@ function renderMoon() {
   const marks = [];
   for (let i = 1; i <= last.getDate(); i++) { const d = new Date(mv.getFullYear(), mv.getMonth(), i), a = season(cday(add(d, -1))), b = season(cday(d)); if (b && a !== b) marks.push(ssn(b) + ' ' + fmt(d)); }
   for (const e of (P && P.events) || []) { if (!isDate(e.from)) continue; const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a; if (a <= last && b >= mv) marks.push(e.title + ' ' + fmt(a) + '–' + fmt(b)); }
-  h += `<div class="legend">${cyc() ? ['Winter', 'Spring', 'Summer', 'Autumn'].map(s => `<span><i style="background:${SEA[s].col}"></i>${s}</span>`).join('') : ''}<span><i class="nd"></i>Moon note</span>${marks.length ? `<span class="ht full">${esc(T('This month: {0}', marks.join(' · ')))}</span>` : ''}</div>`;
+  h += `<div class="legend"><div class="lrow">${cyc() ? ['Winter', 'Spring', 'Summer', 'Autumn'].map(s => `<span><i style="background:${SEA[s].col}"></i>${s}</span>`).join('') : ''}<span><i class="nd"></i>Moon note</span></div>${marks.length ? `<span class="ht full">${esc(T('This month: {0}', marks.join(' · ')))}</span>` : ''}</div>`;
   if (cyc()) {
   const st = S.starts.filter(isDate).sort(), lastStart = st.filter(x => x <= ymd(now)).pop() || st[0];
   h += `<div class="markrow"><button class="markbtn${ui.mark ? ' on' : ''}" data-act="mark" aria-pressed="${ui.mark}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>${ui.mark ? 'Cancel' : 'Mark Winter start'}</button>
@@ -742,7 +752,7 @@ function renderInsight() {
       : `<p class="ht p14">${T(3 - n === 1 ? 'Finish {0} more thing today to unlock a reward: a task in Plan, a practice in Axis, or a play above.' : 'Finish {0} more things today to unlock a reward: a task in Plan, a practice in Axis, or a play above.', 3 - n)}</p>`}`);
   const L = 2 * Math.PI * 34, pct = Math.min(day, 28) / 28;
   h += card(`${lab('YOUR 28-DAY CYCLE')}<div class="cyc"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="34" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="7"/><circle cx="44" cy="44" r="34" fill="none" stroke="url(#mjRingG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(pct * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" text-anchor="middle" class="svgt2">${day}/28</text></svg>
-    <p class="ht p14">${esc(T('Every 28 days, MiRaj shows what happened in these weeks, and what to expand, change or improve. Your review opens on {0}.', fmt(add(end, 1), {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '')))}</p></div>
+    <p class="ht p14">${esc(T('Every 28 days, MIRAJ shows what happened in these weeks, and what to expand, change or improve. Your review opens on {0}.', fmt(add(end, 1), {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '')))}</p></div>
     <details class="remd"><summary class="ht ql">Your patterns so far</summary>${patterns(ymd(st), null).replace(/<section class="glass card[^"]*">/g, '<div class="sub">').replace(/<\/section>/g, '</div>').replace(/<div class="shine" aria-hidden="true"><\/div>/g, '')}</details>`);
   h += journeyLink() + '</div>';
   $('#v-insight').innerHTML = h;
@@ -881,28 +891,43 @@ function twoCirclesCard() {
   for (let i = 0; i < 8; i++) { const f = i / 8, [x, y] = at(R1, f); moons += `<circle cx="${f1(x)}" cy="${f1(y)}" r="9" class="mdark"/><path d="${litPath(f || .001, 9, x, y)}"${S.hemi === 'S' ? ` transform="translate(${f1(2 * x)} 0) scale(-1 1)"` : ''} fill="#FFFFFF" stroke="#CDBAF7" stroke-width=".5"/>`; }
   const [mx, my] = at(R1, p), md = Math.min(30, Math.floor(p * 29.53) + 1);
   const st = S.starts.filter(isDate).sort(), last = st.filter(x => x <= ymd(now)).pop();
-  let inner = '', mark = '';
+  let inner = '', mark = '', you = 0;
+  const L0 = !cyc() && luna(now);
+  if (L0) { // the inner circle is you: one dot for each night of this Moon
+    const nD = dn(L0.to) - dn(L0.from) + 1;
+    for (let i = 0; i < nD; i++) {
+      const D = add(L0.from, i), k = ymd(D), cl = axis[k] && axis[k].clarity, [x, y] = at(R2, A.MoonPhase(noon(D)) / 360), td = k === ymd(now), fut = k > ymd(now);
+      if (cl) you++;
+      inner += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${cl ? (2.6 + cl * .9).toFixed(1) : td ? 5 : 2.4}" fill="${cl ? '#8F7FE0' : 'none'}" fill-opacity="${cl ? (.3 + cl * .14).toFixed(2) : 0}" stroke="${td ? '#E58BD0' : '#B9A4F2'}" stroke-width="${td ? 1.6 : .8}" opacity="${fut ? .45 : 1}"/>`;
+    }
+  }
   if (c) {
     for (let d = 1; d <= n; d++) { const [x, y] = at(R2, (d - 1) / n); inner += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${d === c ? 6.5 : 3.2}" fill="${scol(d)}" stroke="#FFFFFF" stroke-width="${d === c ? 1.6 : .7}"/>`; }
     if (last) { const [wx, wy] = at(R1 - 18, A.MoonPhase(noon(pd(last))) / 360); mark = `<path d="M${f1(wx)} ${f1(wy - 5)}l4 5-4 5-4-5z" fill="${SEA.Winter.col}" stroke="#FFFFFF" stroke-width=".8"/>`; }
   }
   const svg = `<svg class="circles" viewBox="0 0 300 300" role="img" aria-label="${esc(c ? T('Two circles: the Moon on day {0} of its month outside, your cycle on day {1} inside', md, c) : T('The Moon on day {0} of its month', md))}">
     <circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="url(#mjHolo)" stroke-width="1.4"/>${moons}
-    ${c ? `<circle cx="${cx}" cy="${cy}" r="${R2}" fill="none" stroke="url(#mjHolo)" stroke-width=".8" stroke-dasharray="1 4" stroke-linecap="round"/>${inner}` : ''}${mark}
+    ${c || L0 ? `<circle cx="${cx}" cy="${cy}" r="${R2}" fill="none" stroke="url(#mjHolo)" stroke-width=".8" stroke-dasharray="1 4" stroke-linecap="round"/>${inner}` : ''}${mark}
     <circle cx="${f1(mx)}" cy="${f1(my)}" r="16" fill="url(#mjGlow)"/><circle cx="${f1(mx)}" cy="${f1(my)}" r="5" fill="#E58BD0" stroke="#FFFFFF" stroke-width="1.4"/>
     <circle cx="${cx}" cy="${cy}" r="44" fill="url(#mjGlow)"/>
-    <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="svgt2">${esc(up(T('Moon day {0}', md)))}</text>${c ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" class="svgt2">${esc(up(T('Cycle day {0}', c)))}</text>` : ''}</svg>`;
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="svgt2">${esc(up(T('Moon day {0}', md)))}</text>${c ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" class="svgt2">${esc(up(T('Cycle day {0}', c)))}</text>` : L0 ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" class="svgt2">${esc(up(T('{0} nights of you', you)))}</text>` : ''}</svg>`;
   let body = '';
   if (c && last) {
     const r = MJ.RHYTHM[rhythmOf(pd(last))];
     body = `<p class="ht ttl h3">${esc(T(r[0]))}</p><p class="ht p14">${esc(r[1])}</p>
       <div class="ht ql">${T('Your Winters and their Moons')}</div><div class="wints">${st.slice(-6).reverse().map(x => { const D = pd(x); return `<span class="wint">${miniMoon(A.MoonPhase(noon(D)) / 360, 22)}<span class="ht small">${esc(fmt(D, {day: 'numeric', month: 'short'}))}</span></span>`; }).join('')}</div>
       <p class="ht small">${T('Every rhythm is natural. It can change from cycle to cycle, and it often moves with the seasons of your life.')}</p>`;
-  } else body = `<p class="ht p13">${cyc() ? T('Mark the day your Winter began on the Moon tab to see your inner circle.') : T('Choose Moon and my cycle in Settings to see your own cycle as an inner circle.')}</p>`;
+  } else if (cyc()) body = `<p class="ht p13">${T('Mark the day your Winter began on the Moon tab to see your inner circle.')}</p>`;
+  else {
+    const byP = PHN.map(() => []); for (const [k, a] of Object.entries(axis)) if (isDate(k) && a && a.clarity) byP[mphase(pd(k)).idx].push(a.clarity);
+    const tot = byP.reduce((n, x) => n + x.length, 0), bi = byP.map((x, i) => [x.length ? avg(x) : 0, i]).sort((a, b) => b[0] - a[0])[0][1];
+    body = `<p class="ht ttl h3">${T('Your inner Moon')}</p><p class="ht p14">${T('Outside, the Moon’s month. Inside, you: one dot for each night of this Moon, fuller when your clarity was higher.')}</p>
+      <p class="ht p13">${tot >= 5 ? esc(T('So far your clearest nights fall at the {0}.', PHN[bi])) : T('Check in at Axis each night to fill your inner circle.')}</p>`;
+  }
   const ri = rhythmOf(now);
-  body += `${divider}${lab('THE FOUR MOMENTS', 'h3')}<p class="ht p13">${T('The Moon’s month and a menstrual cycle move through the same four moments, like four seasons. When your season meets the Moon’s, the energy doubles; when they differ, you hold both, and that is natural too.')}</p>
+  if (cyc()) body += `${divider}${lab('THE FOUR MOMENTS', 'h3')}<p class="ht p13">${T('The Moon’s month and a menstrual cycle move through the same four moments, like four seasons. When your season meets the Moon’s, the energy doubles; when they differ, you hold both, and that is natural too.')}</p>
     ${MJ.MOMENTS.map(([t, x], i) => `<div class="moment${i === ri ? ' on' : ''}">${miniMoon([.001, .25, .5, .75][i], 24)}<div class="grow"><div class="ht b14">${esc(t)}${i === ri ? ` <span class="w4">· ${T('the Moon now')}</span>` : ''}</div><p class="ht p13">${esc(x)}</p></div></div>`).join('')}`;
-  return card(`${lab('TWO CIRCLES')}<p class="ht p13">${c ? T('Outside, the Moon’s month. Inside, your cycle. The pink dot is the Moon today; the diamond is where the Moon stood when your Winter began.') : T('The Moon’s month, from New Moon to New Moon. The pink dot is the Moon today.')}</p>${svg}${body}`);
+  return card(`${lab(cyc() ? 'TWO CIRCLES' : 'THE MOON AND YOU')}<p class="ht p13">${c ? T('Outside, the Moon’s month. Inside, your cycle. The pink dot is the Moon today; the diamond is where the Moon stood when your Winter began.') : T('The Moon’s month, from New Moon to New Moon. The pink dot is the Moon today.')}</p>${svg}${body}`);
 }
 
 /* Book of Moons: each Moon becomes a page */
@@ -969,7 +994,7 @@ async function yearSave() {
   const body = pages.map((pg, i) => `<section><div class="k">${esc(T('MOON {0}', i + 1))}</div><h2>${esc(range(pg.L))}</h2>${pageArt(pg.L, i)}${cleanBody(pageBody(pg)) || `<p class="it">${esc(T('A quiet Moon.'))}</p>`}</section>`).join('');
   const doc = `<!DOCTYPE html><html lang="${PT ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(T('Your year book'))}</title>
 <style>body{margin:0;padding:32px 18px;font:16px/1.6 Georgia,serif;color:#24306E;background:linear-gradient(180deg,#F3EEF9,#D3D7F2) fixed}main{max-width:560px;margin:0 auto}section,header{padding:28px 24px;margin:0 0 22px;border-radius:24px;background:rgba(255,255,255,.82);box-shadow:0 18px 40px rgba(69,78,147,.2)}h1,h2{font-weight:300;letter-spacing:.08em;text-transform:uppercase;margin:6px 0}h1{font-size:30px}h2{font-size:22px}.lab,.k{font:11px/1.4 sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6A4FC8;margin-top:18px}.it{font-style:italic;font-size:19px}p{margin:6px 0}.pnote{border-top:1px solid #CDBAF7;padding:10px 0}.lettertxt{white-space:pre-wrap}footer{margin:10px 0 30px;font:12px sans-serif;color:#5A5B9F;text-align:center}@media print{section,header{break-inside:avoid;box-shadow:none}}</style></head>
-<body><main><header><div class="k">MiRaj · ${esc(up(T('Book of Moons')))}</div><h1>${esc(T('Your year book'))}</h1><p class="it">${esc(fmt(a.from, {day: 'numeric', month: 'long', year: 'numeric'}) + ' – ' + fmt(b.to, {day: 'numeric', month: 'long', year: 'numeric'}))}</p>${cover}</header>${body}<footer>${esc(T('Written with MiRaj, thirteen Moons of your journey.'))}</footer></main></body></html>`;
+<body><main><header><div class="k">MIRAJ · ${esc(up(T('Book of Moons')))}</div><h1>${esc(T('Your year book'))}</h1><p class="it">${esc(fmt(a.from, {day: 'numeric', month: 'long', year: 'numeric'}) + ' – ' + fmt(b.to, {day: 'numeric', month: 'long', year: 'numeric'}))}</p>${cover}</header>${body}<footer>${esc(T('Written with MIRAJ, thirteen Moons of your journey.'))}</footer></main></body></html>`;
   await shareFile(new File([doc], name, {type: 'text/html'}), T('Your year book'));
 }
 async function pageSave(k) {
@@ -978,7 +1003,7 @@ async function pageSave(k) {
   const body = cleanBody(pageBody(pg));
   const doc = `<!DOCTYPE html><html lang="${PT ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(T('Book of Moons'))} · ${esc(range(L))}</title>
 <style>body{margin:0;padding:40px 24px;font:16px/1.6 Georgia,serif;color:#24306E;background:linear-gradient(180deg,#F3EEF9,#D3D7F2) fixed}main{max-width:560px;margin:0 auto;padding:32px 28px;border-radius:24px;background:rgba(255,255,255,.8);box-shadow:0 18px 40px rgba(69,78,147,.2)}h1{font-weight:300;letter-spacing:.08em;text-transform:uppercase;font-size:28px;margin:0 0 4px}.lab,.k{font:11px/1.4 sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6A4FC8;margin-top:22px}.it{font-style:italic;font-size:20px}p{margin:6px 0}.pnote{border-top:1px solid #CDBAF7;padding:10px 0}.lettertxt{white-space:pre-wrap}footer{margin-top:28px;font:12px sans-serif;color:#5A5B9F;text-align:center}</style></head>
-<body><main><div class="k">MiRaj · ${esc(up(T('Book of Moons')))}</div><h1>${esc(range(L))}</h1>${body}<footer>${esc(T('Written with MiRaj, from one New Moon to the next.'))}</footer></main></body></html>`;
+<body><main><div class="k">MIRAJ · ${esc(up(T('Book of Moons')))}</div><h1>${esc(range(L))}</h1>${body}<footer>${esc(T('Written with MIRAJ, from one New Moon to the next.'))}</footer></main></body></html>`;
   const file = new File([doc], name, {type: 'text/html'});
   let done = false;
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: T('Book of Moons')}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -1053,13 +1078,13 @@ function breathSound(on) {
     if (ac.state !== 'running' && ac.resume) ac.resume().then(go, go); else go();
   } else if (!on && br.ac) { br.ac.close().catch(() => {}); br.ac = null; br.out = null; }
 }
-function breathChime(kind) { if (br && br.ac && kind === 'in') bowl(br.ac.currentTime + .02, br.f, .32); }
+function breathChime(kind) { if (!br || !br.ac) return; if (kind === 'in') bowl(br.ac.currentTime + .02, br.f, .32); else if (kind === 'out') bowl(br.ac.currentTime + .02, br.f * .75, .26); }
 function breathStop() { if (!br) return; clearTimeout(br.t); clearInterval(br.iv); if (br.ac) br.ac.close().catch(() => {}); br = null; }
 
 /* the Journey link, on Today and Insight */
 function journeyLink() {
   const L = luna(now), P_ = L && luna(add(L.from, -1)), fresh = L && dn(now) - dn(L.from) <= 3 && P_ && !moonPage(P_).empty;
-  return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="ship">${GALAXY}</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('The wheel of the year, your two circles, your Book of Moons and Quantum letters.')}</div></div></a>`;
+  return `<a class="glass card rowc wk" href="#journey"><div class="shine" aria-hidden="true"></div><div class="ship">${GALAXY}</div><div><div class="ht ttl h3">Your Journey</div><div class="ht p13">${fresh ? T('A Moon has turned: its page is ready in your Book of Moons. Tap to read it.') : T('The wheel of the year, your two circles, your Book of Moons and Quantum letters.')}</div><div class="ht it wtap tapl">${T('Tap to expand')}</div></div></a>`;
 }
 function renderJourney() {
   let h = pageHead('INSIGHT · YOUR JOURNEY', 'Your Journey', 'Your Moons, your seasons and your words, gathered over time.') + '<div class="cards">';
@@ -1073,7 +1098,7 @@ function renderJourney() {
 let tourI = -1;
 function tourOffer() {
   if (meta.tour || !$('#welcome').hidden || !$('#veil').hidden) return;
-  veil(`<div class="glow sgl" aria-hidden="true">✧</div><h2 class="ht ttl h2">${T('Welcome to MiRaj')}</h2><p class="ht p14">${T('Would you like a short tour? It shows each part of the app and how to use it.')}</p>
+  veil(`<div class="glow sgl" aria-hidden="true">✧</div><h2 class="ht ttl h2">${T('Welcome to MIRAJ')}</h2><p class="ht p14">${T('Would you like a short tour? It shows each part of the app and how to use it.')}</p>
     <div class="g2"><button class="btn" data-act="tour">${T('Take the tour')}</button><button class="seg" data-act="tourLater">${T('Later')}</button></div>`, 'letter');
 }
 function tourStart() { veilClose(); meta.tour = 'seen'; save(); tourI = -1; tourGo(1); }
@@ -1105,56 +1130,86 @@ const NOTE_Q = {life: 'Your days, in your words', wants: 'What you want, in your
 const note = k => { const v = me()[k + 'Note'] || ''; return `<div class="wNote"><label for="n-${k}" class="ht ql">${T(NOTE_Q[k])}</label><span class="ht cnt" data-cnt="${k}">${v.length}/50</span></div><input id="n-${k}" class="field" maxlength="50" data-me="${k}Note" autocomplete="off" value="${esc(v)}" placeholder="${T('Optional · up to 50 characters')}">`; };
 function aboutForm(pre) {
   const m = me(), chip = (k, v, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="meTog" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
-  return `<label for="${pre}Name" class="ht ql">What should MiRaj call you?</label><input id="${pre}Name" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">
+  return `<label for="${pre}Name" class="ht ql">What should MIRAJ call you?</label><input id="${pre}Name" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">
     <div class="ht ql">What fills most of your days?</div><div class="chips opts col1">${MJ.LIVES.map(([v, l]) => chip('life', v, l, m.life === v)).join('')}</div>${note('life')}
     <div class="ht ql">What do you want more of now? Up to three.</div><div class="chips opts">${MJ.WANTS.map(v => chip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>${note('wants')}
     <div class="ht ql">How do you like to reconnect?</div><div class="chips opts">${MJ.WAYS.map(v => chip('ways', v, wayN(v), (m.ways || []).includes(v))).join('')}</div>${note('ways')}
     <label for="${pre}Birth" class="ht ql">Birth date</label><input id="${pre}Birth" type="date" class="field" data-me="birth" value="${esc(m.birth || '')}">
-    <div class="g2"><div><label for="${pre}Place" class="ht ql">Birth place</label><input id="${pre}Place" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}"></div><div><label for="${pre}Time" class="ht ql">Birth time</label><input id="${pre}Time" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}"></div></div>`;
+    <div class="g2"><div><label for="${pre}Place" class="ht ql">Birth place</label><input id="${pre}Place" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}"></div><div><label for="${pre}Time" class="ht ql">Birth time</label><input id="${pre}Time" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}"></div></div><div class="plist" data-plist role="group" aria-label="${T('Places found')}"></div><p class="ht small placeok" data-pok role="status">${m.placeGeo && m.placeGeo.name === m.place ? esc(T('✓ Confirmed: {0}', m.place)) : ''}</p>`;
+}
+/* the birth place: a free place search (Open-Meteo); tap a result to confirm it */
+const PL = {t: 0, q: '', res: []};
+function placeSearch(el) {
+  const box = el.closest('#welcome, #v-settings'), L = box && box.querySelector('[data-plist]'), ok = box && box.querySelector('[data-pok]');
+  if (!L) return;
+  if (ok) ok.textContent = '';
+  const q = el.value.trim(); clearTimeout(PL.t);
+  if (q.length < 2) { L.innerHTML = ''; return; }
+  PL.t = setTimeout(async () => {
+    PL.q = q; L.innerHTML = `<p class="ht small">${T('Searching places…')}</p>`;
+    try {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&format=json&language=' + (PT ? 'pt' : 'en') + '&name=' + encodeURIComponent(q.split(',')[0].trim()));
+      const j = await r.json(); if (PL.q !== q) return;
+      PL.res = (j.results || []).map(x => ({name: [x.name, x.admin1 && x.admin1 !== x.name ? x.admin1 : '', x.country].filter(Boolean).join(', '), lat: +(+x.latitude).toFixed(3), lon: +(+x.longitude).toFixed(3), tz: x.timezone || ''})).filter((p, i, L) => L.findIndex(y => y.name === p.name) === i);
+      L.innerHTML = PL.res.length ? `<p class="ht small">${T('Tap your place to confirm it:')}</p><div class="chips opts col1">${PL.res.map((p, i) => `<button type="button" class="chip" data-act="placePick" data-i="${i}">${esc(p.name)}</button>`).join('')}</div>`
+        : `<p class="ht small">${T('No place found. Check the spelling, or keep it as you typed it.')}</p>`;
+    } catch (e) { if (PL.q === q) L.innerHTML = `<p class="ht small">${T('Could not search places now. Your place is kept as you typed it.')}</p>`; }
+  }, 450);
 }
 function renderSettings() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, o = -new Date().getTimezoneOffset();
   const tzs = 'UTC' + (o >= 0 ? '+' : '−') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
   const nT = Object.keys(tasks).length, nA = Object.keys(axis).length, nW = Object.keys(weekly).length, nN = Object.keys(notes).length;
   const seg = (act, v, cur, l) => `<button class="seg${cur === v ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`;
-  const loc = S.loc || (P && P.location), st = sunTimes(now);
+  const loc = S.loc || (P && P.location), st = sunTimes(now), m = me();
   let h = pageHead('SETTINGS', 'Settings', 'Everything stays on this iPhone.') + '<div class="cards">';
-  h += card(`${lab('YOUR PROFILE')}<p class="ht p14">${P ? esc(T(P.name ? 'Loaded for {0}. Phrases updated {1}.' : 'Loaded. Phrases updated {1}.', P.name, P.updated && isDate(P.updated) ? fmt(pd(P.updated), {day: 'numeric', month: 'long', year: 'numeric'}) : '–')) : 'Your profile brings your birth chart, routine, places, dates and your phrases of the day. It is a private file: it never goes into the app’s public code.'}</p>
-    <p class="ht p13">${P ? 'When you receive a new profile file (new phrases, a new routine), load it here. Your logs stay as they are.' : 'Save the file you received to Files, then tap below and pick it.'}</p>
-    <button class="btn" data-act="pick">${P ? 'Load a new profile' : 'Load my profile'}</button>`);
-  h += card(`${lab('YOUR DATA')}<p class="ht p14">${esc(T('On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.', nT, nA, nW, nN))} ${meta.lastBackup ? esc(T('Last backup: {0}.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'}))) : T('No backup saved yet.')}</p>
-    <p class="ht p13">Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
-    <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
-    <p class="ht p13">${T('To use MiRaj on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.')}</p>`);
-  h += card(`${lab('ABOUT YOU')}<p class="ht p13">Your answers tune the daily advice, messages and play. They stay on this iPhone.</p>${aboutForm('s')}`);
-  h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', 'Moon calendar')}${seg('mode', 'cycle', cyc() ? 'cycle' : '', 'Moon and my cycle')}</div>
-    <p class="ht p13">${cyc() ? 'MiRaj follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.' : 'MiRaj follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.'}</p>`);
-  const rd = +S.rday || 0;
-  h += card(`${lab('WEEKLY REVIEW DAY')}<div class="g7">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button class="seg${rd === i ? ' on' : ''}" data-act="rday" data-v="${i}" aria-pressed="${rd === i}" aria-label="${WD[i]}">${WD3(i)}</button>`).join('')}</div>
-    <p class="ht p13">The day you review your week and set the agenda of the next. Sunday is suggested: the Day of the Sun, for action and organisation.</p>`);
-  if (cyc()) h += card(`${lab('YOUR CYCLE · REFERENCE')}<div class="g2"><div><label for="cLen" class="ht ql">Cycle length (days)</label><input id="cLen" class="field" type="number" inputmode="numeric" min="21" max="40" value="${S.len}" data-ch="len"></div><div><label for="cBleed" class="ht ql">Bleeding days</label><input id="cBleed" class="field" type="number" inputmode="numeric" min="2" max="9" value="${S.bleed}" data-ch="bleed"></div></div>
-    <div class="ht ql">Winter starts you marked</div>${S.starts.length ? `<div class="chips">${S.starts.slice().sort().reverse().map(x => `<span class="chip">${esc(fmt(pd(x), {day: 'numeric', month: 'short', year: 'numeric'}))}<button class="x" data-act="unstart" data-d="${x}" aria-label="${esc(T('Remove {0}', fmt(pd(x), {day: 'numeric', month: 'long'})))}">×</button></span>`).join('')}</div>` : '<p class="ht p13">None yet.</p>'}
-    <p class="ht p13">Add a new one on the Moon tab: Mark Winter start, then tap the day.</p>`);
+  h += card(`${lab('LANGUAGE · IDIOMA')}<div class="g2">${seg('lang', 'en', PT ? 'pt' : 'en', 'EN')}${seg('lang', 'pt', PT ? 'pt' : 'en', 'BR')}</div>`);
+  // notifications: MIRAJ's own first, the Calendar as an idea
   const ro = remOpts(), rr = remRange(), nRem = buildReminders(rr.from, REM_DAYS).length, titles = routineTitles();
   const tog = (k, l) => `<button class="chip${ro[k] ? ' on' : ''}" data-act="remopt" data-k="${k}" aria-pressed="${!!ro[k]}">${l}</button>`;
-  h += card(`${lab('NOTIFICATIONS')}<p class="ht p14">MiRaj puts your reminders into the iPhone Calendar, so they ring on time, even offline. Nothing leaves your phone.</p>
+  const nInfo = S.ntf && ntfOk() ? T('MIRAJ notifications are on.') : S.ntf ? T('On, waiting for your permission: tap to allow them.') : T('MIRAJ notifications are off.');
+  h += foldCard('ntf', 'NOTIFICATIONS', esc(nInfo), `${lab('MIRAJ NOTIFICATIONS', 'h3')}<p class="ht p13">${T('On from the start, for your task reminders and your agenda. On iPhone they arrive when MIRAJ is on the Home Screen (iOS 16.4 or later). You can turn them off here.')}</p>
+    ${ntfOk() ? `<div class="chips"><button class="chip${S.ntf ? ' on' : ''}" data-act="ntfOn" aria-pressed="${!!S.ntf}">${T('Task reminders')}</button>${S.ntf ? `<button class="chip${S.ntfAg ? ' on' : ''}" data-act="ntfAg" aria-pressed="${!!S.ntfAg}">${T('My agenda')}</button>` : ''}</div>` : ''}
+    <button class="seg" data-act="ntfOn">${!ntfOk() ? T('Allow notifications') : S.ntf ? T('Turn off notifications') : T('Turn on notifications')}</button><span class="ht small saved" id="ntfMsg" role="status"></span>
+    ${divider}${lab('IDEA · ALSO IN YOUR CALENDAR', 'h3')}<p class="ht p13">${T('For reminders that ring even when MIRAJ is closed, add them to your iPhone Calendar too. Nothing leaves your phone.')}</p>
     <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('tasks', 'Task reminders')}${tog('moon', 'Moon phases')}${cyc() ? tog('seasons', 'Body seasons') : ''}${tog('dates', 'Fixed dates')}</div>
     ${ro.routine && titles.length ? `<details class="remd"><summary class="ht ql">${T('Choose routine items ({0} of {1})', titles.length - titles.filter(t => ro.skip.includes(t)).length, titles.length)}</summary><div class="chips">${titles.map(t => `<button class="chip${ro.skip.includes(t) ? '' : ' on'}" data-act="remskip" data-t="${esc(t)}" aria-pressed="${!ro.skip.includes(t)}">${esc(t)}</button>`).join('')}</div></details>` : ''}
     <p class="ht p13">${T(cyc() ? 'Routine items ring at their time. Moon phases, body seasons and fixed dates ring at 08:00 on the day; fixed dates also one week before.' : 'Routine items ring at their time. Moon phases and fixed dates ring at 08:00 on the day; fixed dates also one week before.')}</p>
     <button class="btn" data-act="rem">${esc(T('Add {0} to {1} to Calendar', fmt(rr.from), fmt(rr.to)))}</button>
     <span class="ht small saved" id="remMsg" role="status">${T('About {0} reminders.', nRem)}</span>
-    <p class="ht p13">Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MiRaj in the Calendar app and choose it, so you can hide or delete all MiRaj reminders at once.</p>
-    ${meta.remUntil ? `<p class="ht p13">${esc(T('Added until {0}. That evening a reminder asks you to add the next 4 weeks.', fmt(pd(meta.remUntil), {day: 'numeric', month: 'long'})))} <button class="linkbtn" data-act="remreset">Start again from today</button></p>` : ''}
-    ${divider}${lab('MIRAJ NOTIFICATIONS', 'h3')}<p class="ht p13">${T('MiRaj can also send its own notifications for your task reminders and your agenda. On iPhone they work when MiRaj is on the Home Screen (iOS 16.4 or later), and they arrive while MiRaj is open or was used a moment ago. For reminders that always ring, also add them to your Calendar.')}</p>
-    ${ntfOk() ? `<div class="chips"><button class="chip${S.ntf ? ' on' : ''}" data-act="ntfOn" aria-pressed="${!!S.ntf}">${T('Task reminders')}</button>${S.ntf ? `<button class="chip${S.ntfAg ? ' on' : ''}" data-act="ntfAg" aria-pressed="${!!S.ntfAg}">${T('My agenda')}</button>` : ''}</div>` : ''}
-    <button class="seg" data-act="ntfOn">${!ntfOk() ? T('Turn on notifications') : S.ntf ? T('Turn off notifications') : T('Turn on notifications')}</button><span class="ht small saved" id="ntfMsg" role="status"></span>`);
+    <p class="ht p13">Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MIRAJ in the Calendar app and choose it, so you can hide or delete all MIRAJ reminders at once.</p>
+    ${meta.remUntil ? `<p class="ht p13">${esc(T('Added until {0}. That evening a reminder asks you to add the next 4 weeks.', fmt(pd(meta.remUntil), {day: 'numeric', month: 'long'})))} <button class="linkbtn" data-act="remreset">Start again from today</button></p>` : ''}`);
+  // about you: a short line, the full form when opened
+  const lifeL = (MJ.LIVES.find(([v]) => v === m.life) || [])[1];
+  const aInfo = [m.name, lifeL, (m.wants || []).map(wantN).join(', '), m.place].filter(Boolean).map(esc).join(' · ') || esc(T('Your name, your days and what you want.'));
+  const savedAt = meta.meSaved && !ui.meDirty ? T('Saved ✓ {0}', hm(mins(new Date(meta.meSaved)))) : '';
+  h += foldCard('about', 'ABOUT YOU', aInfo, `<p class="ht p13">Your answers tune the daily advice, messages and play. They stay on this iPhone.</p>${aboutForm('s')}
+    <div class="saverow"><button class="btn" data-act="meSave">${T('Save new data')}</button><span class="ht small savedok" id="meMsg" role="status">${savedAt}</span></div>`);
+  h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', T('Moon and Cosmos'))}${seg('mode', 'cycle', cyc() ? 'cycle' : '', T('Moon and Cycle'))}</div>
+    <p class="ht p13">${T(cyc() ? MODE_TXT.cycle : MODE_TXT.moon)}</p>`);
+  if (cyc()) {
+    const lastW = S.starts.filter(isDate).sort().pop();
+    const cInfo = esc(T('Cycle of {0} days · bleeding {1} days', S.len, S.bleed)) + (lastW ? ' · ' + esc(T('Last Winter: {0}', fmt(pd(lastW), {day: 'numeric', month: 'short'}))) : '');
+    h += foldCard('cycle', 'YOUR CYCLE · REFERENCE', cInfo, `<div class="g2"><div><label for="cLen" class="ht ql">Cycle length (days)</label><input id="cLen" class="field" type="number" inputmode="numeric" min="21" max="40" value="${S.len}" data-ch="len"></div><div><label for="cBleed" class="ht ql">Bleeding days</label><input id="cBleed" class="field" type="number" inputmode="numeric" min="2" max="9" value="${S.bleed}" data-ch="bleed"></div></div>
+    <div class="ht ql">Winter starts you marked</div>${S.starts.length ? `<div class="chips">${S.starts.slice().sort().reverse().map(x => `<span class="chip">${esc(fmt(pd(x), {day: 'numeric', month: 'short', year: 'numeric'}))}<button class="x" data-act="unstart" data-d="${x}" aria-label="${esc(T('Remove {0}', fmt(pd(x), {day: 'numeric', month: 'long'})))}">×</button></span>`).join('')}</div>` : '<p class="ht p13">None yet.</p>'}
+    <p class="ht p13">Add a new one on the Moon tab: Mark Winter start, then tap the day.</p>`);
+  }
+  const rd = +S.rday || 0;
+  h += card(`${lab('WEEKLY REVIEW DAY')}<div class="g7">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button class="seg${rd === i ? ' on' : ''}" data-act="rday" data-v="${i}" aria-pressed="${rd === i}" aria-label="${WD[i]}">${WD3(i)}</button>`).join('')}</div>
+    <p class="ht p13">The day you review your week and set the agenda of the next. Sunday is suggested: the Day of the Sun, for action and organisation.</p>`);
   h += card(`${lab('LOOK')}<div class="g3">${seg('look', 'auto', S.look, 'Auto')}${seg('look', 'day', S.look, 'Day')}${seg('look', 'night', S.look, 'Night')}</div>
-    <p class="ht p13">${esc(place() && st ? T('Auto turns MiRaj dark after sunset (today {0} to {1} in {2}).', hm(mins(st.rise)), hm(mins(st.set)), loc.name || T('your place')) : loc ? T('Auto turns MiRaj dark after sunset. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place.') : T('Auto turns MiRaj dark after sunset, using 06:00 to 18:30 until you set your place.'))}</p>
+    <p class="ht p13">${esc(place() && st ? T('Auto turns MIRAJ dark after sunset (today {0} to {1} in {2}).', hm(mins(st.rise)), hm(mins(st.set)), loc.name || T('your place')) : loc ? T('Auto turns MIRAJ dark after sunset. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place.') : T('Auto turns MIRAJ dark after sunset, using 06:00 to 18:30 until you set your place.'))}</p>
     <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>`);
   h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g2">${seg('hemi', 'N', S.hemi, 'Northern sky')}${seg('hemi', 'S', S.hemi, 'Southern sky')}</div>
     ${lab('TIME ZONE', 'h3')}<p class="ht p13">${esc(T('Following this iPhone: {0} ({1}). When you travel, the Moon and your day follow the phone’s clock.', tz, tzs))}</p>`);
-  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MiRaj is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MiRaj then opens full screen and works offline.'}</p><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
-  h += card(`${lab('LANGUAGE · IDIOMA')}<div class="g2">${seg('lang', 'en', PT ? 'pt' : 'en', 'EN')}${seg('lang', 'pt', PT ? 'pt' : 'en', 'BR')}</div>`);
+  h += card(`${lab('YOUR DATA')}<p class="ht p14">${esc(T('On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.', nT, nA, nW, nN))} ${meta.lastBackup ? esc(T('Last backup: {0}.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'}))) : T('No backup saved yet.')}</p>
+    <p class="ht p13">Save a backup now and then: if MIRAJ is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
+    <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
+    <p class="ht p13">${T('To use MIRAJ on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.')}</p>`);
+  h += card(`${lab('YOUR PROFILE')}<p class="ht p14">${P ? esc(T(P.name ? 'Loaded for {0}. Phrases updated {1}.' : 'Loaded. Phrases updated {1}.', P.name, P.updated && isDate(P.updated) ? fmt(pd(P.updated), {day: 'numeric', month: 'long', year: 'numeric'}) : '–')) : 'Your profile brings your birth chart, routine, places, dates and your phrases of the day. It is a private file: it never goes into the app’s public code.'}</p>
+    <p class="ht p13">${P ? 'When you receive a new profile file (new phrases, a new routine), load it here. Your logs stay as they are.' : 'Save the file you received to Files, then tap below and pick it.'}</p>
+    <button class="btn" data-act="pick">${P ? 'Load a new profile' : 'Load my profile'}</button>`);
+  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MIRAJ is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MIRAJ then opens full screen and works offline.'}</p><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
   h += '</div>';
   $('#v-settings').innerHTML = h;
 }
@@ -1219,15 +1274,15 @@ function useBackup(j) {
   save();
 }
 /* ---------- notifications, through the iPhone Calendar ----------
-   A web app on iPhone cannot ring on its own without a server, so MiRaj writes the
+   A web app on iPhone cannot ring on its own without a server, so MIRAJ writes the
    reminders into a calendar file. The Calendar rings them on time, even offline. */
 const REM_DAYS = 28;
 const remOpts = () => Object.assign({routine: true, tasks: true, moon: true, seasons: true, dates: true, skip: []}, S.rem || {});
 function taskEvent(id, t) {
   const d = new Date(t.rem), m = d.getHours() * 60 + d.getMinutes();
-  return {uid: 't-' + id + '-' + hash(t.rem), start: 'DTSTART:' + icsLocal(d, m), end: 'DTEND:' + icsLocal(d, m + 15), title: t.title, desc: t.goal || T('A task from your MiRaj plan.'), alarms: ['-PT0M']};
+  return {uid: 't-' + id + '-' + hash(t.rem), start: 'DTSTART:' + icsLocal(d, m), end: 'DTEND:' + icsLocal(d, m + 15), title: t.title, desc: t.goal || T('A task from your MIRAJ plan.'), alarms: ['-PT0M']};
 }
-async function icsShare(E, name) { await shareFile(new File([toIcs(E)], name, {type: 'text/calendar'}), 'MiRaj'); }
+async function icsShare(E, name) { await shareFile(new File([toIcs(E)], name, {type: 'text/calendar'}), 'MIRAJ'); }
 const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const enc = new TextEncoder();
 function icsFold(line) {
@@ -1281,13 +1336,13 @@ function buildReminders(from, days) {
     if (!isDate(e.from)) continue;
     const a = pd(e.from), b = isDate(e.to) ? pd(e.to) : a, uid = 'e-' + e.from + '-' + hash(e.title);
     if (dn(b) < dn(now) || dn(a) - dn(now) > 400 || (meta.remEv || []).includes(uid)) continue;
-    E.push({uid, start: 'DTSTART;VALUE=DATE:' + icsDate(a), end: 'DTEND;VALUE=DATE:' + icsDate(add(b, 1)), title: e.title, desc: T('Fixed date from your MiRaj profile.'), alarms: ['-P6DT16H', 'PT8H'], fixed: true});
+    E.push({uid, start: 'DTSTART;VALUE=DATE:' + icsDate(a), end: 'DTEND;VALUE=DATE:' + icsDate(add(b, 1)), title: e.title, desc: T('Fixed date from your MIRAJ profile.'), alarms: ['-P6DT16H', 'PT8H'], fixed: true});
   }
-  E.push({uid: 'x-' + icsDate(to), start: 'DTSTART:' + icsLocal(to, 20 * 60), end: 'DTEND:' + icsLocal(to, 20 * 60 + 10), title: T('MiRaj · add your next 4 weeks of reminders'), desc: T('Open MiRaj › Settings › Notifications.'), alarms: ['-PT0M']});
+  E.push({uid: 'x-' + icsDate(to), start: 'DTSTART:' + icsLocal(to, 20 * 60), end: 'DTEND:' + icsLocal(to, 20 * 60 + 10), title: T('MIRAJ · add your next 4 weeks of reminders'), desc: T('Open MIRAJ › Settings › Notifications.'), alarms: ['-PT0M']});
   return E;
 }
 function toIcs(E) {
-  const stamp = icsUTC(new Date()), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MiRaj//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:MiRaj'];
+  const stamp = icsUTC(new Date()), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MiRaj//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:MIRAJ'];
   for (const e of E) {
     L.push('BEGIN:VEVENT', 'UID:' + e.uid + '@miraj', 'DTSTAMP:' + stamp, e.start, e.end, 'SUMMARY:' + icsEsc(e.title));
     if (e.desc) L.push('DESCRIPTION:' + icsEsc(e.desc));
@@ -1302,7 +1357,7 @@ async function addReminders() {
   const {from, to} = remRange(), E = buildReminders(from, REM_DAYS);
   const name = 'miraj-reminders-' + ymd(from) + '.ics', file = new File([toIcs(E)], name, {type: 'text/calendar'});
   let done = false;
-  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MiRaj reminders'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MIRAJ reminders'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
   if (!done) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
   meta.remUntil = ymd(to); meta.remEv = [...new Set([...(meta.remEv || []), ...E.filter(e => e.fixed).map(e => e.uid)])];
   save(); renderSettings(); flash('#remMsg', T('{0} reminders ready for your Calendar.', E.length));
@@ -1325,17 +1380,17 @@ async function backup() {
   const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null};
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
   let done = false;
-  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MiRaj backup'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MIRAJ backup'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
   if (!done) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
   meta.lastBackup = stamp.toISOString(); save(); render(); flash('#dataMsg', 'Backup saved.');
 }
 $('#file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  let j; try { j = JSON.parse(await f.text()); } catch (err) { toast('That file is not a MiRaj file.'); return; }
-  if (!j || (j.app && j.app !== 'MiRaj')) { toast('That file is not a MiRaj file.'); return; }
+  let j; try { j = JSON.parse(await f.text()); } catch (err) { toast('That file is not a MIRAJ file.'); return; }
+  if (!j || (j.app && !/^miraj$/i.test(j.app))) { toast('That file is not a MIRAJ file.'); return; }
   if (j.kind === 'profile') { useProfile(j); toast(P.name ? T('Your profile is loaded, {0}.', P.name) : T('Your profile is loaded.')); }
   else if (j.S || j.settings || j.tasks || j.axis) { useBackup(j); toast('Backup restored.'); }
-  else { toast('That file is not a MiRaj file.'); return; }
+  else { toast('That file is not a MIRAJ file.'); return; }
   if (S.starts.length || P || S.mode) $('#welcome').hidden = true;
   all();
 };
@@ -1380,7 +1435,7 @@ const ACT = {
   rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
   wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },
   np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); },
-  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done) { const w = ufo(); if (joyCount(new Date()) === 3) setTimeout(() => toast('Three things done today: a reward is waiting in Insight.'), w); } } },
+  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done) { const nd = Object.values(tasks).filter(x => x && x.done && x.doneAt && ymd(new Date(x.doneAt)) === ymd(new Date())).length, w = ufo(nd && nd % 3 === 0 ? MJ.PAUSES[mod(nd / 3 - 1 + dn(now), MJ.PAUSES.length)] : null); if (joyCount(new Date()) === 3) setTimeout(() => toast('Three things done today: a reward is waiting in Insight.'), w); } } },
   taskCal: b => { const t = tasks[b.dataset.id]; if (t && t.rem) icsShare([taskEvent(b.dataset.id, t)], 'miraj-task.ics'); },
   wsPlant: b => { const el = $('#wsNew'), v = el ? el.value.trim() : ''; if (!v) { toast(T('Write your intention first.')); if (el) el.focus(); return; } const w = weekly[b.dataset.k] || (weekly[b.dataset.k] = {}); w.seed = v; ui.wsEdit = null; save(); renderPlan(); toast(T('Your seed of the week is planted.')); },
   wsEdit: b => { ui.wsEdit = b.dataset.k; renderPlan(); const f = $('#wsNew'); if (f) f.focus(); },
@@ -1406,11 +1461,19 @@ const ACT = {
   feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },
   mode: b => { S.mode = b.dataset.v; if (S.mode === 'cycle' && !S.starts.length) { save(); location.hash = 'moon'; ui.mark = true; all(); toast('Tap the day your last period began.'); return; } save(); all(); },
   rday: b => { S.rday = +b.dataset.v; ui.agDay = null; save(); renderSettings(); },
+  placePick: b => {
+    const p = PL.res[+b.dataset.i]; if (!p) return;
+    S.me = Object.assign({}, me(), {place: p.name, placeGeo: p}); save(); ui.meDirty = true;
+    const box = b.closest('#welcome, #v-settings'), inp = box.querySelector('[data-me=place]');
+    if (inp) inp.value = p.name; box.querySelector('[data-plist]').innerHTML = ''; box.querySelector('[data-pok]').textContent = T('✓ Confirmed: {0}', p.name);
+    const mm = box.querySelector('#meMsg'); if (mm) mm.textContent = '';
+  },
+  meSave: () => { S.me = Object.assign({}, me()); meta.meSaved = new Date().toISOString(); ui.meDirty = false; save(); all(); toast(T('Saved ✓')); },
   meTog: b => {
     const k = b.dataset.k, v = b.dataset.v; S.me = Object.assign({}, me());
     if (k === 'life') S.me.life = S.me.life === v ? '' : v;
     else { const L = (S.me[k] || []).slice(), i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else { if (k === 'wants' && L.length >= 3) { toast('Choose up to three.'); return; } L.push(v); } S.me[k] = L; }
-    save(); const box = b.closest('.chips');
+    save(); ui.meDirty = true; const mm = $('#meMsg'); if (mm) mm.textContent = ''; const box = b.closest('.chips');
     box.querySelectorAll('[data-act=meTog]').forEach(x => { const on = k === 'life' ? S.me.life === x.dataset.v : S.me[k].includes(x.dataset.v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   },
   look: b => { S.look = b.dataset.v; save(); applyLook(); render(); },
@@ -1455,13 +1518,15 @@ const ACT = {
     S.mode = W.mode;
     if (W.mode === 'cycle') { const l = +W.len, bl = +W.bleed; S.starts = [...new Set([...S.starts, W.start])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = bl >= 2 && bl <= 9 ? bl : 5; }
     save(); $('#welcome').hidden = true; location.hash = 'today'; all();
+    // MIRAJ notifications start on: ask once, while the tap still counts
+    try { if (S.ntf && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(p => { if (p === 'granted') notify('MIRAJ', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }).catch(() => {}); } catch (e) {}
   }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b, e); } });
 document.addEventListener('input', e => {
   const el = e.target; if (!el.dataset) return;
   if (el.dataset.in === 'ag' && ui.ag) { const r = ui.ag.rows[+el.dataset.i]; if (r) r[el.dataset.f] = el.value; }
-  else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); save(); const c = el.dataset.me.endsWith('Note') && document.querySelector(`#${el.closest('#welcome') ? 'welcome' : 'v-settings'} [data-cnt="${el.dataset.me.slice(0, -4)}"]`); if (c) c.textContent = el.value.length + '/50'; }
+  else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); if (el.dataset.me === 'place') { delete S.me.placeGeo; placeSearch(el); } ui.meDirty = true; const mm = $('#meMsg'); if (mm) mm.textContent = ''; save(); const c = el.dataset.me.endsWith('Note') && document.querySelector(`#${el.closest('#welcome') ? 'welcome' : 'v-settings'} [data-cnt="${el.dataset.me.slice(0, -4)}"]`); if (c) c.textContent = el.value.length + '/50'; }
   else if (el.dataset.w) W[el.dataset.w] = el.value;
   else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
@@ -1484,7 +1549,7 @@ document.addEventListener('submit', e => {
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#tour')) tourEnd(); else if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });
 $('#veil').addEventListener('click', e => { if (e.target.id === 'veil') veilClose(); });
-document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; }, true);
+document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.dataset) return; if (d.dataset.wk) ui.wheelOpen = d.open ? d.dataset.wk : ''; if (d.dataset.fold) ui.fold[d.dataset.fold] = d.open; }, true);
 
 /* ---------- time passing ---------- */
 function all() { now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route(); }
@@ -1497,7 +1562,7 @@ function updReload() {
   try { sessionStorage.setItem('mjUpdated', '1'); } catch (e) {}
   updReady = false; location.reload();
 }
-/* MiRaj's own notifications: task reminders and, if chosen, the agenda */
+/* MIRAJ's own notifications: task reminders and, if chosen, the agenda */
 const ntfOk = () => 'Notification' in window && Notification.permission === 'granted';
 async function notify(title, body, view, tag) {
   const opt = {body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: {view}};
@@ -1505,19 +1570,19 @@ async function notify(title, body, view, tag) {
   try { new Notification(title, opt); } catch (e) { toast(title); }
 }
 async function ntfToggle() {
-  if (!('Notification' in window)) { flash('#ntfMsg', T('This browser cannot show notifications. On iPhone, open MiRaj from the Home Screen (iOS 16.4 or later).')); return; }
+  if (!('Notification' in window)) { flash('#ntfMsg', T('This browser cannot show notifications. On iPhone, open MIRAJ from the Home Screen (iOS 16.4 or later).')); return; }
   if (S.ntf && ntfOk()) { S.ntf = false; save(); renderSettings(); return; }
   let p = Notification.permission;
   if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
-  if (p === 'granted') { S.ntf = true; save(); renderSettings(); notify('MiRaj', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }
-  else flash('#ntfMsg', T('Notifications are blocked. Allow them in iPhone Settings › Notifications › MiRaj.'));
+  if (p === 'granted') { S.ntf = true; save(); renderSettings(); notify('MIRAJ', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }
+  else flash('#ntfMsg', T('Notifications are blocked. Allow them in iPhone Settings › Notifications › MIRAJ.'));
 }
 function ntfTick() {
   if (!S.ntf || !ntfOk()) return;
   const t0 = Date.now(), sent = meta.ntf || (meta.ntf = {}), out = [];
-  for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MiRaj plan.'), 'plan']); }
+  for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MIRAJ plan.'), 'plan']); }
   if (S.ntfAg) { const d = new Date(), mm = mins(d); for (const x of agenda(d)) { const key = 'a' + ymd(d) + x.t + hash(x.x); if (x.t <= mm && mm - x.t <= 10 && !sent[key]) out.push([key, x.x, x.n || T('From your agenda today.'), 'day']); } }
-  if (backupDue() && !sent['bk' + ymd(new Date())] && new Date().getHours() >= 9) out.push(['bk' + ymd(new Date()), T('Time for your monthly backup'), T('Open MiRaj › Today to save it.'), 'today']);
+  if (backupDue() && !sent['bk' + ymd(new Date())] && new Date().getHours() >= 9) out.push(['bk' + ymd(new Date()), T('Time for your monthly backup'), T('Open MIRAJ › Today to save it.'), 'today']);
   if (!out.length) return;
   for (const [key, title, body, v] of out) { sent[key] = t0; notify(title, body, v, key); }
   for (const k of Object.keys(sent)) if (t0 - sent[k] > 3 * 864e5) delete sent[k];
@@ -1572,10 +1637,10 @@ function wRender() {
   if (st === 'intro') skyStart();
   document.querySelector('#welcome .wLang').hidden = st !== 'intro';
   if (st === 'intro') {
-    $('#wStep').innerHTML = `<div class="wIntro"><h1 class="ht ttl">MiRaj</h1><p class="ht lab">MI · RA · GE</p><p class="ht wWords">Mirror - Radiance - Genesis</p>
+    $('#wStep').innerHTML = `<div class="wIntro"><h1 class="ht ttl">MIRAJ</h1><p class="ht lab">MI · RA · GE</p><p class="ht wWords">Mirror - Radiance - Genesis</p>
       <p class="ht lead"><span>Where light meets reflection,</span><br><span>creation remembers itself.</span></p>
       <p class="ht p14"><span>All in this planet reflects tools for us to tune</span><br><span>into the highest frequencies and experiences,</span><br><span>our true nature.</span></p>
-      <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p><p class="ht lab wWel">Welcome to MiRaj</p></div>
+      <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p><p class="ht lab wWel">Welcome to MIRAJ</p></div>
       <button class="btn" data-act="wNext">Start fresh</button><button class="seg" data-act="pick">I have a profile or a backup</button>`;
     return;
   }
@@ -1583,12 +1648,12 @@ function wRender() {
   const nav = `<div class="wNav"><button class="seg" data-act="wBack">Back</button>${i === n ? '<button class="btn" data-act="begin">Begin</button>' : '<button class="btn" data-act="wNext">Next</button>'}</div>`;
   const q = (t, hint) => `<h2 class="ht wq">${esc(T(t))}</h2>${hint ? `<p class="ht p13 wHint">${esc(T(hint))}</p>` : ''}`;
   let b = '';
-  if (st === 'name') b = q('What should MiRaj call you?') + `<input id="wName" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">`;
-  if (st === 'mode') b = q('How do you want to use MiRaj?') + `<div class="wOpt">${[['moon', 'Moon calendar', 'Follows the energy of the Moon.'], ['cycle', 'Moon and my cycle', 'Also follows your menstrual cycle with the Moon.']].map(([v, l, x]) => `<button class="seg${W.mode === v ? ' on' : ''}" data-act="wMode" data-v="${v}" aria-pressed="${W.mode === v}">${T(l)}<small>${T(x)}</small></button>`).join('')}</div>`;
+  if (st === 'name') b = q('What should MIRAJ call you?') + `<input id="wName" class="field" data-me="name" autocomplete="given-name" value="${esc(m.name || '')}" placeholder="${T('Your name')}">`;
+  if (st === 'mode') b = q('How do you want to use MIRAJ?') + `<div class="wOpt">${[['moon', 'Moon and Cosmos', MODE_TXT.moon], ['cycle', 'Moon and Cycle', MODE_TXT.cycle]].map(([v, l, x]) => `<button class="seg${W.mode === v ? ' on' : ''}" data-act="wMode" data-v="${v}" aria-pressed="${W.mode === v}">${T(l)}<small>${T(x)}</small></button>`).join('')}</div>`;
   if (st === 'cycle') b = q('When did your last period start?') + `<input type="date" id="wStart" class="field" data-w="start" max="${ymd(now)}" value="${esc(W.start || ymd(now))}">
     <div class="g2"><div><label for="wLen" class="ht ql">Cycle length</label><input type="number" inputmode="numeric" id="wLen" class="field" data-w="len" value="${esc(W.len)}" min="21" max="40"></div><div><label for="wBleed" class="ht ql">Bleeding days</label><input type="number" inputmode="numeric" id="wBleed" class="field" data-w="bleed" value="${esc(W.bleed)}" min="2" max="9"></div></div>`;
   if (st === 'birth') b = q('When and where were you born?', 'Your birth sky tunes the sky of the day and your messages.') + `<label for="wBirth" class="ht ql">Birth date</label><input id="wBirth" type="date" class="field" data-me="birth" max="${ymd(now)}" value="${esc(m.birth || '')}">
-    <label for="wPlace" class="ht ql">Birth place</label><input id="wPlace" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}">
+    <label for="wPlace" class="ht ql">Birth place</label><input id="wPlace" class="field" data-me="place" autocomplete="off" value="${esc(m.place || '')}" placeholder="${T('City, country')}"><div class="plist" data-plist role="group" aria-label="${T('Places found')}"></div><p class="ht small placeok" data-pok role="status">${m.placeGeo && m.placeGeo.name === m.place ? esc(T('✓ Confirmed: {0}', m.place)) : ''}</p>
     <label for="wTime" class="ht ql">Birth time (optional, if you know it)</label><input id="wTime" type="time" class="field" data-me="btime" value="${esc(m.btime || '')}">`;
   if (st === 'life') b = q('What fills most of your days?') + `<div class="chips opts col1">${MJ.LIVES.map(([v, l]) => wChip('life', v, l, m.life === v)).join('')}</div>${note('life')}`;
   if (st === 'wants') b = q('What do you want more of now?', 'Choose up to three.') + `<div class="chips opts">${MJ.WANTS.map(v => wChip('wants', v, wantN(v), (m.wants || []).includes(v))).join('')}</div>${note('wants')}`;
@@ -1597,7 +1662,7 @@ function wRender() {
 }
 function wOk() {
   const st = wSteps()[W.step], m = me(), need = (sel, msg) => { toast(T(msg)); const e = sel && $(sel); if (e) e.focus(); return false; };
-  if (st === 'name' && !(m.name || '').trim()) return need('#wName', 'Tell MiRaj your name.');
+  if (st === 'name' && !(m.name || '').trim()) return need('#wName', 'Tell MIRAJ your name.');
   if (st === 'cycle' && !isDate(W.start || (W.start = ymd(now)))) return need('#wStart', 'Choose the day your last period started.');
   if (st === 'birth' && !isDate(m.birth)) return need('#wBirth', 'Your birth date is needed for your sky.');
   if (st === 'birth' && !(m.place || '').trim()) return need('#wPlace', 'Your birth place is needed for your sky.');
@@ -1734,7 +1799,7 @@ if (PT) {
 }
 now = new Date(); ensureEv(add(now, -60), add(now, 120)); applyLook(); route();
 if (!S.starts.length && !P && S.mode !== 'moon') welcome();
-try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUpdated'); setTimeout(() => toast(T('MiRaj is up to date: version {0}.', APP_VERSION)), 600); } } catch (e) {}
+try { if (sessionStorage.getItem('mjUpdated')) { sessionStorage.removeItem('mjUpdated'); setTimeout(() => toast(T('MIRAJ is up to date: version {0}.', APP_VERSION)), 600); } } catch (e) {}
 
 /* ---------- offline and updates ---------- */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

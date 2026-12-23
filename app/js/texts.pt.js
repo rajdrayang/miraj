@@ -1,4 +1,4 @@
-/* MiRaj · Português (Brasil).
+/* MIRAJ · Português (Brasil).
    Loaded after texts.js. When the app is set to Português, it replaces the texts and adds
    display names; the stored keys (signs, seasons, planets, wishes, feelings, habits) stay in English. */
 'use strict';
@@ -8,7 +8,7 @@ MJ.SIGN_N = {Aries:'Áries',Taurus:'Touro',Gemini:'Gêmeos',Cancer:'Câncer',Leo
 MJ.ELEM_N = {Fire:'Fogo',Earth:'Terra',Air:'Ar',Water:'Água'};
 MJ.SEA_N = {Winter:'Inverno',Spring:'Primavera',Summer:'Verão',Autumn:'Outono'};
 MJ.PL_N = {Sun:'Sol',Moon:'Lua',Mercury:'Mercúrio',Venus:'Vênus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
-MJ.WANT_N = {Clarity:'Clareza',Calm:'Calma',Energy:'Energia',Joy:'Alegria',Love:'Amor',Abundance:'Abundância',Focus:'Foco',Creativity:'Criatividade',Confidence:'Confiança'};
+MJ.WANT_N = {Clarity:'Clareza',Calm:'Calma',Energy:'Energia',Joy:'Alegria',Love:'Amor',Abundance:'Abundância',Focus:'Foco',Creativity:'Criatividade',Confidence:'Confiança',Balance:'Equilíbrio'};
 MJ.WAY_N = {Meditation:'Meditação',Movement:'Movimento',Writing:'Escrita',Music:'Música',Nature:'Natureza',Ritual:'Ritual'};
 MJ.FEEL_N = {Love:'Amor',Appreciation:'Apreciação',Joy:'Alegria',Bliss:'Êxtase',Gratitude:'Gratidão',Peace:'Paz',Calm:'Calma',Relief:'Alívio',Trust:'Confiança',Wisdom:'Sabedoria',Wonder:'Encantamento',Inspiration:'Inspiração',Surprise:'Surpresa',Clear:'Clareza',Bold:'Coragem',Hopeful:'Esperança',Tender:'Ternura',Tired:'Cansaço',Restless:'Inquietação',Foggy:'Confusão'};
 MJ.HAB_N = {'Slept well':'Dormi bem','Water':'Água','Exercise':'Exercício','Sun':'Sol','Ate well':'Comi bem','Felt conscious':'Estive presente'};
@@ -304,7 +304,7 @@ MJ.WEEK_STEPS = [['5 min','Abra com música: coloque uma frequência ou sua mús
   ['20 min','Monte a agenda da próxima semana abaixo: cada dia, suas tarefas e horários.'],['15 min','Alinhe com a Lua e seu ciclo: coloque as tarefas C nos dias de Primavera e Verão.']];
 MJ.WEEK_MOON = ['15 min','Alinhe com a Lua: começos nos dias de Lua crescente, revisões e conclusões nos dias de Lua minguante.'];
 
-MJ.LIVES = [['business','Tenho meu próprio negócio'],['job','Trabalho numa empresa'],['create','Crio: arte, conteúdo, design'],['study','Estudo'],['care','Cuido da casa e da família']];
+MJ.LIVES = [['business','Tenho meu próprio negócio'],['job','Trabalho numa empresa'],['create','Crio: arte, conteúdo, design'],['study','Estudo'],['care','Cuido da casa e da família'],['heal','Trabalho com cura, terapia ou bem-estar'],['teach','Ensino, faço mentoria ou guio pessoas'],['travel','Viajo ou vivo entre lugares'],['pause','Descansando, me recuperando ou entre ciclos']];
 const PLLX = {
   Moon:{focus:'descanso e cuidado com o corpo, ouvir seus sentimentos, o lar e as pessoas que você ama.',
     try:{w:['Planeje refeições, descanso e cuidados para os próximos dias.','Anote o que seu corpo pede.'],f:['Um ritual completo de descanso: banho, dormir cedo.','Escreva um sonho ou um sentimento.'],n:['Arrume uma gaveta ou um canto da casa.','Solte uma coisa que pesa.']}},
@@ -319,6 +319,7 @@ const PLLX = {
 };
 for (const k of Object.keys(PLLX)) MJ.PLANETS_LIFE[k] = PLLX[k];
 MJ.WANT_TIPS = {
+  Balance:['Dê ao descanso o mesmo cuidado que você dá ao trabalho hoje.','Antes de dizer sim, veja o que isso tira de você.','Faça uma refeição devagar, sem telas.','Feche uma pendência antes da noite.'],
   Clarity:['Escreva uma pergunta que você precisa responder e deixe descansar até a noite.','Tire uma coisa da lista de hoje.','Antes de decidir, faça três respirações lentas.','Arrume sua mesa: a ordem de fora ajuda a ordem de dentro.'],
   Calm:['Solte o ar mais devagar do que puxa, dez vezes.','Escolha um momento hoje para não fazer nada.','Baixe o volume: menos telas por uma hora.','Caminhe devagar em algum lugar verde.'],
   Energy:['Beba um copo grande de água antes de qualquer coisa.','Mova o corpo por dez minutos.','Tome luz do sol logo na primeira hora do dia.','Perceba o que te drena e dê menos tempo a isso.'],
@@ -437,7 +438,7 @@ MJ.UI = {
 "City, country": "Cidade, país",
 "What do you want more of now?": "Do que você quer mais agora?",
 "Choose up to three.": "Escolha até três.",
-"Tell MiRaj your name.": "Diga seu nome ao MiRaj.",
+"Tell MIRAJ your name.": "Diga seu nome ao MIRAJ.",
 "Choose the day your last period started.": "Escolha o dia em que começou sua última menstruação.",
 "Your birth date is needed for your sky.": "Precisamos da sua data de nascimento para seu céu.",
 "Your birth place is needed for your sky.": "Precisamos do seu local de nascimento para seu céu.",
@@ -466,7 +467,7 @@ MJ.UI = {
 "+ Add an item": "+ Adicionar um item",
 "5-MINUTE PRACTICES · TODAY": "PRÁTICAS DE 5 MINUTOS · HOJE",
 "A day to move with care. Choose one thing and do it well.": "Um dia para seguir com cuidado. Escolha uma coisa e faça bem.",
-"A new version of MiRaj is ready.": "Uma nova versão do MiRaj está pronta.",
+"A new version of MIRAJ is ready.": "Uma nova versão do MIRAJ está pronta.",
 "ABOUT YOU": "SOBRE VOCÊ",
 "AGENDA": "AGENDA",
 "AGENDA OF NEXT WEEK": "AGENDA DA PRÓXIMA SEMANA",
@@ -485,9 +486,9 @@ MJ.UI = {
 "Align yourself with your inner universe and naturally the universe aligns with you.": "Alinhe-se com seu universo interior e naturalmente o universo se alinha com você.",
 "All in this planet reflects tools for us to tune": "Tudo neste planeta reflete ferramentas",
 "Auto": "Auto",
-"Auto turns MiRaj dark after sunset (today {0} to {1} in {2}).": "No Auto, o MiRaj escurece depois do pôr do sol (hoje das {0} às {1} em {2}).",
-"Auto turns MiRaj dark after sunset, using 06:00 to 18:30 until you set your place.": "No Auto, o MiRaj escurece depois do pôr do sol, usando 06:00 a 18:30 até você definir seu lugar.",
-"Auto turns MiRaj dark after sunset. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place.": "No Auto, o MiRaj escurece depois do pôr do sol. Seu lugar salvo não combina com o fuso horário deste celular, então ele usa 06:00 a 18:30 até você atualizar o lugar.",
+"Auto turns MIRAJ dark after sunset (today {0} to {1} in {2}).": "No Auto, o MIRAJ escurece depois do pôr do sol (hoje das {0} às {1} em {2}).",
+"Auto turns MIRAJ dark after sunset, using 06:00 to 18:30 until you set your place.": "No Auto, o MIRAJ escurece depois do pôr do sol, usando 06:00 a 18:30 até você definir seu lugar.",
+"Auto turns MIRAJ dark after sunset. Your saved place does not match this phone’s time zone, so it uses 06:00 to 18:30 until you update the place.": "No Auto, o MIRAJ escurece depois do pôr do sol. Seu lugar salvo não combina com o fuso horário deste celular, então ele usa 06:00 a 18:30 até você atualizar o lugar.",
 "Average clarity by Moon phase": "Clareza média por fase da Lua",
 "Axis check-ins": "check-ins no Eixo",
 "BODY · {0} · DAY {1}": "CORPO · {0} · DIA {1}",
@@ -532,7 +533,7 @@ MJ.UI = {
 "Edit": "Editar",
 "Energy": "Energia",
 "Energy:": "Energia:",
-"Every 28 days, MiRaj shows what happened in these weeks, and what to expand, change or improve. Your review opens on {0}.": "A cada 28 dias, o MiRaj mostra o que aconteceu nessas semanas e o que expandir, mudar ou melhorar. Sua revisão abre em {0}.",
+"Every 28 days, MIRAJ shows what happened in these weeks, and what to expand, change or improve. Your review opens on {0}.": "A cada 28 dias, o MIRAJ mostra o que aconteceu nessas semanas e o que expandir, mudar ou melhorar. Sua revisão abre em {0}.",
 "Everything stays on this iPhone.": "Tudo fica neste iPhone.",
 "FOCUS ON": "FOQUE EM",
 "FOCUS · 5 MIN": "FOCO · 5 MIN",
@@ -541,7 +542,7 @@ MJ.UI = {
 "Finish {0} more thing today to unlock a reward: a task in Plan, a practice in Axis, or a play above.": "Conclua mais {0} coisa hoje para liberar uma recompensa: uma tarefa no Plano, uma prática no Eixo ou uma brincadeira acima.",
 "Finish {0} more things today to unlock a reward: a task in Plan, a practice in Axis, or a play above.": "Conclua mais {0} coisas hoje para liberar uma recompensa: uma tarefa no Plano, uma prática no Eixo ou uma brincadeira acima.",
 "Five lines or more…": "Cinco linhas ou mais…",
-"Fixed date from your MiRaj profile.": "Data fixa do seu perfil MiRaj.",
+"Fixed date from your MIRAJ profile.": "Data fixa do seu perfil MIRAJ.",
 "Fixed dates": "Datas fixas",
 "Focus:": "Foco:",
 "Following this iPhone: {0} ({1}). When you travel, the Moon and your day follow the phone’s clock.": "Seguindo este iPhone: {0} ({1}). Quando você viaja, a Lua e seu dia seguem o relógio do celular.",
@@ -558,13 +559,13 @@ MJ.UI = {
 "What else did I feel?": "O que mais eu senti?",
 "TRY TODAY": "EXPERIMENTE HOJE",
 "How do you like to reconnect?": "Como você gosta de se reconectar?",
-"How do you want to use MiRaj?": "Como você quer usar o MiRaj?",
+"How do you want to use MIRAJ?": "Como você quer usar o MIRAJ?",
 "I took my reward": "Recebi minha recompensa",
 "INSIGHT": "INSIGHT",
 "INSIGHT · PLAY & EXPAND": "INSIGHT · BRINCAR E EXPANDIR",
 "INSIGHT · YOUR 28 DAYS": "INSIGHT · OS SEUS 28 DIAS",
 "INSTALL ON IPHONE": "INSTALAR NO IPHONE",
-"If you have your MiRaj profile file, load it: it sets up everything at once. A backup file works too.": "Se você tem o arquivo do seu perfil MiRaj, carregue-o: ele configura tudo de uma vez. Um arquivo de backup também funciona.",
+"If you have your MIRAJ profile file, load it: it sets up everything at once. A backup file works too.": "Se você tem o arquivo do seu perfil MIRAJ, carregue-o: ele configura tudo de uma vez. Um arquivo de backup também funciona.",
 "Insights and feelings": "Insights e sentimentos",
 "Insights": "Insights",
 "Item {0}": "Item {0}",
@@ -589,10 +590,10 @@ MJ.UI = {
 "MOON NOTES · FEELINGS BY PHASE": "NOTAS DA LUA · SENTIMENTOS POR FASE",
 "MOON VIEW": "VISTA DA LUA",
 "Mark Winter start": "Marcar início do Inverno",
-"MiRaj follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.": "O MiRaj segue a Lua e seu ciclo menstrual: estações do corpo, foco e o que evitar, e seu ciclo no calendário.",
-"MiRaj follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.": "O MiRaj segue a energia da Lua. Escolha Lua e meu ciclo para acompanhar também seu ciclo menstrual.",
-"MiRaj puts your reminders into the iPhone Calendar, so they ring on time, even offline. Nothing leaves your phone.": "O MiRaj coloca seus lembretes no Calendário do iPhone, para tocarem na hora, mesmo offline. Nada sai do seu celular.",
-"MiRaj · add your next 4 weeks of reminders": "MiRaj · adicione os lembretes das próximas 4 semanas",
+"MIRAJ follows the Moon and your menstrual cycle: body seasons, focus and what to avoid, and your cycle on the calendar.": "O MIRAJ segue a Lua e seu ciclo menstrual: estações do corpo, foco e o que evitar, e seu ciclo no calendário.",
+"MIRAJ follows the energy of the Moon. Choose Moon and my cycle to also track your menstrual cycle.": "O MIRAJ segue a energia da Lua. Escolha Lua e meu ciclo para acompanhar também seu ciclo menstrual.",
+"MIRAJ puts your reminders into the iPhone Calendar, so they ring on time, even offline. Nothing leaves your phone.": "O MIRAJ coloca seus lembretes no Calendário do iPhone, para tocarem na hora, mesmo offline. Nada sai do seu celular.",
+"MIRAJ · add your next 4 weeks of reminders": "MIRAJ · adicione os lembretes das próximas 4 semanas",
 "Mirror - Radiance - Genesis": "Espelho - Radiância - Gênese",
 "Monthly balance": "Balanço do mês",
 "Moon and my cycle": "Lua e meu ciclo",
@@ -624,9 +625,9 @@ MJ.UI = {
 "Now tap the day your Winter (bleeding) began, on the calendar above. The whole month re-aligns.": "Agora toque, no calendário acima, no dia em que seu Inverno (sangramento) começou. O mês inteiro se realinha.",
 "OR START FRESH": "OU COMECE DO ZERO",
 "On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.": "Neste iPhone: {0} tarefas, {1} noites, {2} semanas, {3} notas da Lua.",
-"Open MiRaj › Settings › Notifications.": "Abra o MiRaj › Ajustes › Notificações.",
+"Open MIRAJ › Settings › Notifications.": "Abra o MIRAJ › Ajustes › Notificações.",
 "Open Settings ›": "Abrir Ajustes ›",
-"Open this page in Safari, tap Share, then Add to Home Screen. MiRaj then opens full screen and works offline.": "Abra esta página no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Assim o MiRaj abre em tela cheia e funciona offline.",
+"Open this page in Safari, tap Share, then Add to Home Screen. MIRAJ then opens full screen and works offline.": "Abra esta página no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Assim o MIRAJ abre em tela cheia e funciona offline.",
 "Order of the day": "Ordem do dia",
 "Organise your week": "Organize sua semana",
 "PLAN": "PLANO",
@@ -651,7 +652,7 @@ MJ.UI = {
 "SETTINGS": "AJUSTES",
 "SUN IN {0}": "SOL EM {0}",
 "Save a backup": "Salvar um backup",
-"Save a backup now and then: if MiRaj is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.": "Salve um backup de vez em quando: se o MiRaj for removido da Tela de Início, os dados vão junto. Um backup é um arquivo pequeno que você pode guardar no Arquivos ou no iCloud Drive.",
+"Save a backup now and then: if MIRAJ is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.": "Salve um backup de vez em quando: se o MIRAJ for removido da Tela de Início, os dados vão junto. Um backup é um arquivo pequeno que você pode guardar no Arquivos ou no iCloud Drive.",
 "Save the file you received to Files, then tap below and pick it.": "Salve o arquivo que você recebeu no Arquivos, depois toque abaixo e escolha-o.",
 "Save the week": "Salvar a semana",
 "Save this day": "Salvar este dia",
@@ -662,7 +663,7 @@ MJ.UI = {
 "Schedule decisions for the {0}. At the {1}, plan less and listen more.": "Marque as decisões para a fase {0}. Na fase {1}, planeje menos e escute mais.",
 "Sections": "Seções",
 "See the whole day ›": "Ver o dia inteiro ›",
-"See what happened in these four weeks, and what to expand, change or improve. Tap to open.": "Veja o que aconteceu nessas quatro semanas e o que expandir, mudar ou melhorar. Toque para abrir.",
+"See what happened in these four weeks, and what to expand, change or improve.": "Veja o que aconteceu nessas quatro semanas e o que expandir, mudar ou melhorar.",
 "Send proposal to a new client": "Enviar proposta para um novo cliente",
 "Settings": "Ajustes",
 "Sleep transition: bed at {0}, target {1} from {2}.": "Transição do sono: deitar às {0}, meta {1} a partir de {2}.",
@@ -699,18 +700,18 @@ MJ.UI = {
 "The Moon as a crystal, {0}% lit": "A Lua como um cristal, {0}% iluminada",
 "The day you review your week and set the agenda of the next. Sunday is suggested: the Day of the Sun, for action and organisation.": "O dia em que você revisa a semana e monta a agenda da próxima. A sugestão é domingo: o Dia do Sol, para ação e organização.",
 "The order of your day, with {0}.": "A ordem do seu dia, com {0}.",
-"Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MiRaj in the Calendar app and choose it, so you can hide or delete all MiRaj reminders at once.": "Depois: toque em Salvar em Arquivos, abra o arquivo no app Arquivos e toque em Adicionar Todos. Dica: crie antes um calendário chamado MiRaj no app Calendário e escolha-o, assim você pode esconder ou apagar todos os lembretes do MiRaj de uma vez.",
+"Then: tap Save to Files, open the file in the Files app and tap Add All. Tip: first create a calendar called MIRAJ in the Calendar app and choose it, so you can hide or delete all MIRAJ reminders at once.": "Depois: toque em Salvar em Arquivos, abra o arquivo no app Arquivos e toque em Adicionar Todos. Dica: crie antes um calendário chamado MIRAJ no app Calendário e escolha-o, assim você pode esconder ou apagar todos os lembretes do MIRAJ de uma vez.",
 "This day is right": "Este dia está certo",
 "This month: {0}": "Neste mês: {0}",
 "Playing with reality is realizing we are here to have fun.": "Jogar com a realidade é perceber que estamos aqui para nos divertir.",
 "RANDOM · JUST FOR FUN": "ALEATÓRIO · SÓ POR DIVERSÃO",
 "Three things done today: a reward is waiting in Insight.": "Três coisas feitas hoje: uma recompensa espera por você no Insight.",
 "A new 28-day cycle begins today.": "Um novo ciclo de 28 dias começa hoje.",
-"That file is not a MiRaj file.": "Esse arquivo não é um arquivo do MiRaj.",
+"That file is not a MIRAJ file.": "Esse arquivo não é um arquivo do MIRAJ.",
 "Three words for this week": "Três palavras para esta semana",
 "Time of item {0}": "Horário do item {0}",
-"Today is for action and organisation: review the week and set the agenda of the next one. Tap to open.": "Hoje é dia de ação e organização: revise a semana e monte a agenda da próxima. Toque para abrir.",
-"Today is your review day: look back at the week and set the next one. Tap to open.": "Hoje é seu dia de revisão: olhe para a semana e monte a próxima. Toque para abrir.",
+"Today is for action and organisation: review the week and set the agenda of the next one.": "Hoje é dia de ação e organização: revise a semana e monte a agenda da próxima.",
+"Today is your review day: look back at the week and set the next one.": "Hoje é seu dia de revisão: olhe para a semana e monte a próxima.",
 "Tonight’s Axis": "O Eixo desta noite",
 "UPLIFTING ACTION": "AÇÃO QUE ELEVA",
 "Undo": "Desfazer",
@@ -724,14 +725,14 @@ MJ.UI = {
 "Week of {0}. Tap how many days you kept each one.": "Semana de {0}. Toque em quantos dias você manteve cada um.",
 "Weekly Review": "Revisão Semanal",
 "Weekly review": "Revisão semanal",
-"Welcome to MiRaj": "Bem Vindos ao MiRaj",
+"Welcome to MIRAJ": "Bem Vindos ao MIRAJ",
 "What did the week teach me about myself and my cycle?": "O que a semana me ensinou sobre mim e meu ciclo?",
 "What did this Moon show me today?": "O que esta Lua me mostrou hoje?",
 "What did my feelings show me today?": "O que meus sentimentos me mostraram hoje?",
 "What do you want more of now? Up to three.": "Do que você quer mais agora? Até três.",
 "What fills most of your days?": "O que ocupa a maior parte dos seus dias?",
 "What is it for?": "Para que serve?",
-"What should MiRaj call you?": "Como o MiRaj deve chamar você?",
+"What should MIRAJ call you?": "Como o MIRAJ deve chamar você?",
 "What to do": "O que fazer",
 "What worked, and what didn’t? Why?": "O que funcionou e o que não funcionou? Por quê?",
 "When did your last period start?": "Quando começou sua última menstruação?",
@@ -793,7 +794,7 @@ MJ.UI = {
 "{0} done tasks cleared.": "{0} tarefas feitas foram limpas.",
 "{0} in {1}": "{0} em {1}",
 "{0} in {1} {2} your natal {3} in {4}. Today it {5} {6}: {7}": "{0} em {1} {2} {3} natal em {4}. Hoje {5} {6}: {7}",
-"{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week. Tap to open.": "{0} é seu dia de ação e organização: hábitos, como você se sentiu, lições e a agenda da próxima semana. Toque para abrir.",
+"{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week.": "{0} é seu dia de ação e organização: hábitos, como você se sentiu, lições e a agenda da próxima semana.",
 "{0} leads {1}.": "{0} aparece mais {1}.",
 "{0} night": "{0} noite",
 "{0} nights": "{0} noites",
@@ -935,7 +936,7 @@ Object.assign(MJ.UI, {
 "{0} moments of play": "{0} momentos de brincadeira",
 "{0} letter sealed": "{0} carta selada",
 "{0} letters sealed": "{0} cartas seladas",
-"Written with MiRaj, from one New Moon to the next.": "Escrito com MiRaj, de uma Lua Nova até a próxima.",
+"Written with MIRAJ, from one New Moon to the next.": "Escrito com MIRAJ, de uma Lua Nova até a próxima.",
 "BREATHE WITH THE MOON · 3 MIN": "RESPIRE COM A LUA · 3 MIN",
 "BREATHE WITH THE MOON · 5 MIN": "RESPIRE COM A LUA · 5 MIN",
 "BREATHE WITH THE MOON": "RESPIRE COM A LUA",
@@ -946,7 +947,7 @@ Object.assign(MJ.UI, {
 "Close": "Fechar",
 "{0} left": "faltam {0}",
 "Well done. Take this calm with you.": "Muito bem. Leve essa calma com você.",
-"MiRaj is up to date: version {0}.": "MiRaj está atualizado: versão {0}."
+"MIRAJ is up to date: version {0}.": "MIRAJ está atualizado: versão {0}."
 });
 }
 
@@ -1020,12 +1021,12 @@ Object.assign(MJ.UI, {
 "MOON {0}": "LUA {0}",
 "A quiet Moon.": "Uma Lua silenciosa.",
 "Your year book": "Seu livro do ano",
-"Written with MiRaj, thirteen Moons of your journey.": "Escrito com o MiRaj, treze Luas da sua jornada.",
+"Written with MIRAJ, thirteen Moons of your journey.": "Escrito com o MIRAJ, treze Luas da sua jornada.",
 "Reminder {0}": "Lembrete {0}",
 "Add {0} to Calendar": "Adicionar {0} ao Calendário",
 "Remind me · optional": "Lembrar-me · opcional",
 "SEED OF THE WEEK": "SEMENTE DA SEMANA",
-"Plant one intention for this week. Every day MiRaj gives you a small way to help it grow.": "Plante uma intenção para esta semana. Todo dia o MiRaj sugere um jeito simples de ajudá-la a crescer.",
+"Plant one intention for this week. Every day MIRAJ gives you a small way to help it grow.": "Plante uma intenção para esta semana. Todo dia o MIRAJ sugere um jeito simples de ajudá-la a crescer.",
 "This week I grow…": "Nesta semana eu cultivo…",
 "More calm in my mornings": "Mais calma nas minhas manhãs",
 "Plant it for the week": "Plantar para a semana",
@@ -1041,16 +1042,16 @@ Object.assign(MJ.UI, {
 "IN YOUR SKY · {0} SUN": "NO SEU CÉU · SOL EM {0}",
 "IN YOUR SKY": "NO SEU CÉU",
 "Add your birth date in Settings › About you to align this with your own sky.": "Adicione sua data de nascimento em Ajustes › Sobre você para alinhar isto ao seu próprio céu.",
-"A task from your MiRaj plan.": "Uma tarefa do seu plano no MiRaj.",
+"A task from your MIRAJ plan.": "Uma tarefa do seu plano no MIRAJ.",
 "Task reminders": "Lembretes de tarefas",
 "MIRAJ NOTIFICATIONS": "NOTIFICAÇÕES DO MIRAJ",
-"MiRaj can also send its own notifications for your task reminders and your agenda. On iPhone they work when MiRaj is on the Home Screen (iOS 16.4 or later), and they arrive while MiRaj is open or was used a moment ago. For reminders that always ring, also add them to your Calendar.": "O MiRaj também pode enviar notificações próprias para os lembretes das tarefas e para a sua agenda. No iPhone, funcionam com o MiRaj na Tela de Início (iOS 16.4 ou mais recente) e chegam enquanto o MiRaj está aberto ou foi usado há pouco. Para lembretes que sempre tocam, adicione-os também ao Calendário.",
+"MIRAJ can also send its own notifications for your task reminders and your agenda. On iPhone they work when MIRAJ is on the Home Screen (iOS 16.4 or later), and they arrive while MIRAJ is open or was used a moment ago. For reminders that always ring, also add them to your Calendar.": "O MIRAJ também pode enviar notificações próprias para os lembretes das tarefas e para a sua agenda. No iPhone, funcionam com o MIRAJ na Tela de Início (iOS 16.4 ou mais recente) e chegam enquanto o MIRAJ está aberto ou foi usado há pouco. Para lembretes que sempre tocam, adicione-os também ao Calendário.",
 "My agenda": "Minha agenda",
 "Turn on notifications": "Ativar notificações",
 "Turn off notifications": "Desativar notificações",
-"This browser cannot show notifications. On iPhone, open MiRaj from the Home Screen (iOS 16.4 or later).": "Este navegador não mostra notificações. No iPhone, abra o MiRaj pela Tela de Início (iOS 16.4 ou mais recente).",
+"This browser cannot show notifications. On iPhone, open MIRAJ from the Home Screen (iOS 16.4 or later).": "Este navegador não mostra notificações. No iPhone, abra o MIRAJ pela Tela de Início (iOS 16.4 ou mais recente).",
 "Notifications are on. Your task reminders will arrive here.": "Notificações ativadas. Seus lembretes de tarefas chegarão aqui.",
-"Notifications are blocked. Allow them in iPhone Settings › Notifications › MiRaj.": "As notificações estão bloqueadas. Permita em Ajustes do iPhone › Notificações › MiRaj.",
+"Notifications are blocked. Allow them in iPhone Settings › Notifications › MIRAJ.": "As notificações estão bloqueadas. Permita em Ajustes do iPhone › Notificações › MIRAJ.",
 "Reminder: {0}": "Lembrete: {0}",
 "From your agenda today.": "Da sua agenda de hoje.",
 "YOUR MONTHLY BACKUP": "SEU BACKUP DO MÊS",
@@ -1069,7 +1070,7 @@ Object.assign(MJ.UI, {
 "AGENDA · {0}": "AGENDA · {0}",
 "Edit or see more on the whole day ›": "Editar ou ver mais no dia inteiro ›",
 "Time for your monthly backup": "Hora do seu backup do mês",
-"Open MiRaj › Today to save it.": "Abra o MiRaj › Hoje para salvá-lo."
+"Open MIRAJ › Today to save it.": "Abra o MIRAJ › Hoje para salvá-lo."
 });
 }
 
@@ -1083,9 +1084,9 @@ MJ.RELAX = {
 MJ.TOUR = [
   ['today', '#v-today .hero', 'HOJE', 'Seu dia num olhar: a Lua do momento, sua energia e uma mensagem. Abaixo vêm a reflexão, o planeta do dia, o seu céu e o que acontece agora.'],
   ['today', 'nav', 'CINCO LUGARES', 'Hoje, Plano, Lua, Eixo e Insight. A engrenagem no alto abre os Ajustes.'],
-  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Plante uma intenção para a semana. Todo dia o MiRaj sugere um jeito simples de ajudá-la a crescer.'],
+  ['plan', '#v-plan .wseed', 'SEMENTE DA SEMANA', 'Plante uma intenção para a semana. Todo dia o MIRAJ sugere um jeito simples de ajudá-la a crescer.'],
   ['plan', '#v-plan .pracp', 'PRÁTICAS DE 5 MINUTOS', 'Três práticas curtas, novas todo dia. Toque numa quando fizer e ela sai da lista.'],
-  ['plan', '#v-plan #tForm', 'SUAS TAREFAS', 'Adicione uma tarefa com prioridade e energia. O MiRaj a coloca na melhor ordem. Ela fica até você marcá-la, e um pequeno OVNI agradece.'],
+  ['plan', '#v-plan #tForm', 'SUAS TAREFAS', 'Adicione uma tarefa com prioridade e energia. O MIRAJ a coloca na melhor ordem. Ela fica até você marcá-la, e um pequeno OVNI agradece.'],
   ['plan', '#v-plan .dtl', 'O DIA INTEIRO', 'Toque aqui para abrir sua agenda de hoje.'],
   ['moon', '#v-moon .cal', 'O CALENDÁRIO DA LUA', 'Cada dia com sua Lua. O dia de hoje brilha. Toque num dia para ler sua Lua, seu céu e sua mensagem.'],
   ['moon', '#noteT', 'INSIGHTS', 'Escreva o que você percebe e toque em Salvar. Suas notas viram páginas do seu Livro das Luas.'],
@@ -1112,8 +1113,8 @@ Object.assign(MJ.UI, {
 "Tap to expand": "Toque para abrir",
 "TAKE THE TOUR": "FAÇA O TOUR",
 "Take the tour": "Fazer o tour",
-"A short walk through each part of MiRaj and how to use it.": "Um passeio curto por cada parte do MiRaj e como usá-la.",
-"Welcome to MiRaj": "Boas-vindas ao MiRaj",
+"A short walk through each part of MIRAJ and how to use it.": "Um passeio curto por cada parte do MIRAJ e como usá-la.",
+"Welcome to MIRAJ": "Boas-vindas ao MIRAJ",
 "Would you like a short tour? It shows each part of the app and how to use it.": "Quer fazer um tour curto? Ele mostra cada parte do app e como usá-la.",
 "Later": "Depois",
 "Next": "Próximo",
@@ -1121,6 +1122,43 @@ Object.assign(MJ.UI, {
 "Done": "Concluir",
 "Skip": "Pular",
 "{0} of {1}": "{0} de {1}",
-"To use MiRaj on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.": "Para usar o MiRaj também no computador: salve um backup aqui e restaure lá (ou o contrário). Cada aparelho guarda a sua cópia até você mover um backup de novo."
+"To use MIRAJ on your computer too: save a backup here and restore it there (or the other way round). Each device keeps its own copy until you move a backup again.": "Para usar o MIRAJ também no computador: salve um backup aqui e restaure lá (ou o contrário). Cada aparelho guarda a sua cópia até você mover um backup de novo."
+});
+}
+
+if (window.MJ_LANG === 'pt') {
+MJ.PAUSES = ['Três tarefas feitas. Fique cinco minutos sem o celular: alongue, beba água, olhe para longe.',
+  'Três feitas. Deixe o celular de lado por alguns minutos e respire perto de uma janela.',
+  'Três tarefas feitas. Uma pequena pausa sem telas: caminhe, alongue ou só fique sentada.'];
+Object.assign(MJ.UI, {
+"Tap to open": "Toque para abrir",
+"Tap to write a new mission": "Toque para escrever uma nova missão",
+"MIRAJ notifications are on.": "As notificações do MIRAJ estão ligadas.",
+"On, waiting for your permission: tap to allow them.": "Ligadas, esperando sua permissão: toque para permitir.",
+"MIRAJ notifications are off.": "As notificações do MIRAJ estão desligadas.",
+"On from the start, for your task reminders and your agenda. On iPhone they arrive when MIRAJ is on the Home Screen (iOS 16.4 or later). You can turn them off here.": "Ligadas desde o início, para os lembretes das tarefas e sua agenda. No iPhone elas chegam quando o MIRAJ está na Tela de Início (iOS 16.4 ou mais novo). Você pode desligar aqui.",
+"Allow notifications": "Permitir notificações",
+"IDEA · ALSO IN YOUR CALENDAR": "IDEIA · TAMBÉM NO SEU CALENDÁRIO",
+"For reminders that ring even when MIRAJ is closed, add them to your iPhone Calendar too. Nothing leaves your phone.": "Para lembretes que tocam mesmo com o MIRAJ fechado, coloque-os também no Calendário do iPhone. Nada sai do seu celular.",
+"Your name, your days and what you want.": "Seu nome, seus dias e o que você quer.",
+"Save new data": "Salvar novos dados",
+"Moon and Cosmos": "Lua e Cosmos",
+"Moon and Cycle": "Lua e Ciclo",
+"MIRAJ will follow the energy of the Moon and connect with your astrology, so you can sync with the natural rhythm of Earth and Cosmos.": "O MIRAJ vai seguir a energia da Lua e se conectar com sua astrologia, para você entrar em sintonia com o ritmo natural da Terra e do Cosmos.",
+"MIRAJ will follow the Moon and your menstrual cycle, connecting with your astrology to sync your inner and outer world rhythm with the natural rhythm of Earth and Cosmos.": "O MIRAJ vai seguir a Lua e seu ciclo menstrual, conectando com sua astrologia para sintonizar o ritmo do seu mundo interno e externo com o ritmo natural da Terra e do Cosmos.",
+"Cycle of {0} days · bleeding {1} days": "Ciclo de {0} dias · sangramento de {1} dias",
+"Last Winter: {0}": "Último Inverno: {0}",
+"Places found": "Lugares encontrados",
+"Searching places…": "Procurando lugares…",
+"Tap your place to confirm it:": "Toque no seu lugar para confirmar:",
+"No place found. Check the spelling, or keep it as you typed it.": "Nenhum lugar encontrado. Confira a grafia ou deixe como você escreveu.",
+"Could not search places now. Your place is kept as you typed it.": "Não deu para procurar lugares agora. Seu lugar fica como você escreveu.",
+"✓ Confirmed: {0}": "✓ Confirmado: {0}",
+"THE MOON AND YOU": "A LUA E VOCÊ",
+"Your inner Moon": "Sua Lua interior",
+"Outside, the Moon’s month. Inside, you: one dot for each night of this Moon, fuller when your clarity was higher.": "Por fora, o mês da Lua. Por dentro, você: um ponto para cada noite desta Lua, mais cheio quando sua clareza foi maior.",
+"So far your clearest nights fall at the {0}.": "Até agora, suas noites mais claras caem na {0}.",
+"Check in at Axis each night to fill your inner circle.": "Faça o check-in no Eixo toda noite para preencher seu círculo interior.",
+"{0} nights of you": "{0} noites suas"
 });
 }

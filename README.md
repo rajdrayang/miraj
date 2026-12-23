@@ -1,6 +1,6 @@
-# MiRaj · Going Beyond
+# MIRAJ · Going Beyond
 
-A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights. Plan holds a seed of the week, a link to the whole day, task reminders (with notifications and Calendar) and a UFO that brings stars when a task is done. Today opens a transmission two days before each solstice, equinox and new year. Plan also holds three 5-minute practices that renew every day. Axis has a 1-minute breath with Tibetan bowls, three practices to slow down and the evening questions. A monthly reminder on Today asks for a backup. Your Journey gathers the wheel of the year, two circles (the Moon and your cycle), a Book of Moons with a year book after 13 Moons, and Quantum letters sealed until a chosen day.
+A personal lunar-living app for iPhone: the Moon of the moment, the planet of the day, a daily reflection, your day's flow, tasks in the order of the day, a nightly Axis check-in, a weekly review, Moon notes and insights. Plan holds a seed of the week, a link to the whole day, task reminders (with notifications and Calendar) and a UFO that brings stars when a task is done. Today opens a transmission two days before each solstice, equinox and new year. Plan also holds three 5-minute practices that renew every day. Axis has a 1-minute breath with Tibetan bowls, three practices to slow down and the evening questions. A monthly reminder on Today asks for a backup. Your Journey gathers the wheel of the year, two circles (the Moon and your cycle), a Book of Moons with a year book after 13 Moons, and Quantum letters sealed until a chosen day. The birth place is confirmed with a free place search (Open-Meteo): only the typed name is sent. MIRAJ notifications start on, and can be turned off in Settings. For Moon-only use, Your Journey shows the Moon and you: your nights of clarity as an inner circle.
 
 It is an installable web app (PWA). No build step: `app/` is the whole app.
 
@@ -27,7 +27,7 @@ The published code holds **no personal data**. Everything personal comes from tw
 
 ```json
 {
-  "app": "MiRaj", "kind": "profile", "version": 1, "updated": "YYYY-MM-DD",
+  "app": "MIRAJ", "kind": "profile", "version": 1, "updated": "YYYY-MM-DD",
   "name": "…",
   "cycle": {"starts": ["YYYY-MM-DD"], "len": 29, "bleed": 5},
   "location": {"name": "…", "lat": 0, "lon": 0},
@@ -55,4 +55,4 @@ python3 -m http.server 8000 --directory app
 
 `.github/workflows/pages.yml` deploys `app/` to GitHub Pages on every push to `main` that touches `app/`. In the repository settings, set Pages › Source to GitHub Actions.
 
-Install on iPhone: open the published address in Safari › Share › Add to Home Screen, then open MiRaj and load the profile.
+Install on iPhone: open the published address in Safari › Share › Add to Home Screen, then open MIRAJ and load the profile.
