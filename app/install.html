@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E4DEF6">
+<title>MIRAJ · Add to your Home Screen</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Cormorant Garamond';src:url(fonts/cormorant.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(fonts/cormorant-italic.woff2) format('woff2');font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:Jost;src:url(fonts/jost.woff2) format('woff2');font-weight:300 600;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format('woff2');font-weight:300 700;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:Manrope,system-ui,sans-serif;color:#0D1533;background:linear-gradient(180deg,#F3EEF9 0%,#E4DEF6 35%,#D3D7F2 70%,#C3CBEE 100%);background-attachment:fixed;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+.in{max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ht{background:linear-gradient(100deg,#2F3D7A 0%,#6A4FC8 35%,#B25FA6 60%,#3E8FA0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.brand{font:500 13px/1 Jost,sans-serif;letter-spacing:.32em;text-decoration:none}
+.lang{display:flex;gap:4px}
+.lang button,.tabs button{font:500 12px/1 Jost,sans-serif;letter-spacing:.14em;border:1px solid rgba(205,186,247,.9);background:rgba(255,255,255,.45);color:#454E93;border-radius:999px;padding:8px 12px;cursor:pointer}
+.lang button.on,.tabs button.on{background:linear-gradient(120deg,#6A4FC8,#3E8FA0);color:#fff;border-color:transparent}
+h1{font:300 32px/1.1 'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.06em;text-align:center;margin-top:6px}
+.lead{font:italic 400 19px/1.35 'Cormorant Garamond',serif;color:#454E93;text-align:center}
+.tabs{display:flex;gap:8px}
+.tabs button{font-size:13px;padding:10px 20px}
+/* the phone */
+.stage{position:relative;width:270px;height:556px;border-radius:44px;background:#0D1533;padding:10px;box-shadow:0 24px 60px rgba(36,48,110,.35),inset 0 0 0 2px #3a4680}
+.scr{position:relative;width:100%;height:100%;border-radius:35px;overflow:hidden;background:#F3EEF9}
+.notch{position:absolute;z-index:9;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#0D1533}
+.and .notch{width:12px;height:12px;border-radius:50%;top:10px}
+.layer{position:absolute;inset:0;transition:opacity .45s ease,transform .45s ease}
+.hide{opacity:0;pointer-events:none}
+/* the site inside the browser */
+.site{position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 18%,#ffffff 0%,#EDE6FA 40%,#D3D7F2 100%);display:flex;flex-direction:column;align-items:center;padding-top:86px;gap:10px}
+.site .moon{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff,#E9E2FB 45%,#B8B6E8 100%);box-shadow:0 0 30px rgba(178,95,166,.35)}
+.site .t{font:300 26px/1 'Cormorant Garamond',serif;letter-spacing:.3em}
+.site .l{width:150px;height:8px;border-radius:4px;background:rgba(106,79,200,.18)}
+.site .l.s{width:110px}
+.site .c{width:200px;height:70px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(205,186,247,.8);margin-top:8px}
+/* iPhone Safari bars */
+.sbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(248,247,252,.94);border-top:1px solid #e3e0ee;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:8px}
+.url{width:86%;height:30px;border-radius:10px;background:#E8E6F0;font:500 11.5px/30px Manrope,sans-serif;color:#454E93;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.icons{width:88%;display:flex;justify-content:space-between;color:#5B6BC4}
+.icons span{width:26px;height:26px;display:grid;place-items:center}
+.icons svg{width:20px;height:20px}
+/* share sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:64%;background:#F7F6FB;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(13,21,51,.25);padding:14px 12px;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.sheet.up{transform:none}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:#cfcbe0;margin:0 auto 12px}
+.sheet .apps{display:flex;gap:12px;margin-bottom:14px}
+.sheet .apps i{width:42px;height:42px;border-radius:11px;background:#dcd8ea}
+.rows{border-radius:12px;background:#fff;overflow:hidden}
+.rows div{display:flex;justify-content:space-between;align-items:center;padding:0 12px;height:40px;font:500 12.5px/1 Manrope,sans-serif;color:#0D1533;border-bottom:1px solid #eeecf5}
+.rows div:last-child{border:0}
+.rows b{font-weight:500;color:#6b6f8c}
+.rows .hl{background:#EFE9FF;transition:background .3s}
+.rows .hl.flash{background:#D9CCFF}
+/* add dialog (iPhone) */
+.dlg{position:absolute;inset:0;background:#F7F6FB;padding:44px 14px 0;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.dlg.up{transform:none}
+.dlg .bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font:500 12px/1.25 Manrope,sans-serif;color:#5B6BC4;margin-bottom:18px}
+.dlg .bar b{font-weight:700}
+.dlg .bar .tt{color:#0D1533;text-align:center;font-weight:600}
+.dlg .row{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:12px}
+.dlg .row img{width:52px;height:52px;border-radius:12px}
+.dlg .row .n{font:600 15px/1.2 Manrope,sans-serif}
+.dlg .row .u{font:400 11px/1.4 Manrope,sans-serif;color:#6b6f8c}
+/* Android Chrome bars */
+.cbar{position:absolute;left:0;right:0;top:0;height:78px;background:#fff;border-bottom:1px solid #e6e4ee;display:flex;align-items:flex-end;gap:8px;padding:0 10px 10px}
+.cbar .url{flex:1;width:auto;border-radius:16px;background:#EEEDF3;text-align:left}
+.cbar .dots{width:26px;height:30px;display:grid;place-items:center;color:#454E93}
+.and .site{padding-top:110px}
+.menu{position:absolute;top:52px;right:8px;width:178px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(13,21,51,.25);padding:6px 0;transform-origin:top right;transform:scale(.6);opacity:0;transition:transform .35s ease,opacity .35s ease}
+.menu.up{transform:none;opacity:1}
+.menu div{padding:0 14px;height:34px;display:flex;align-items:center;font:500 12.5px/1 Manrope,sans-serif;color:#0D1533}
+.menu .hl{background:#EFE9FF}.menu .hl.flash{background:#D9CCFF}
+.adlg{position:absolute;left:18px;right:18px;top:34%;background:#fff;border-radius:22px;padding:18px;box-shadow:0 14px 40px rgba(13,21,51,.3);transform:scale(.8);opacity:0;transition:transform .35s ease,opacity .35s ease}
+.adlg.up{transform:none;opacity:1}
+.adlg .tt{font:600 15px/1.3 Manrope,sans-serif;margin-bottom:12px}
+.adlg .row{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.adlg .row img{width:40px;height:40px;border-radius:50%}
+.adlg .row span{font:500 13px/1.3 Manrope,sans-serif}
+.adlg .btns{display:flex;justify-content:flex-end;gap:16px;font:600 13px/1 Manrope,sans-serif;color:#5B6BC4}
+.dim{position:absolute;inset:0;background:rgba(13,21,51,.3);opacity:0;transition:opacity .35s}
+.dim.up{opacity:1}
+/* home screen */
+.home{position:absolute;inset:0;background:radial-gradient(110% 70% at 30% 10%,#6A4FC8 0%,#2F3D7A 45%,#0D1533 100%);padding:58px 18px 0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:74px;gap:4px 10px;align-content:start}
+.home i{display:block;width:48px;height:48px;border-radius:13px;background:rgba(255,255,255,.18);margin:0 auto}
+.and .home i{border-radius:50%}
+.home .me{display:flex;flex-direction:column;align-items:center;gap:5px}
+.home .me img{width:48px;height:48px;border-radius:13px;box-shadow:0 0 0 rgba(255,255,255,0);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.and .home .me img{border-radius:50%}
+.home .me span{font:500 9.5px/1 Manrope,sans-serif;color:#fff;opacity:0;transition:opacity .4s .3s}
+.home .me.pop img{transform:none;animation:glow 1.6s ease-in-out .5s infinite}
+.home .me.pop span{opacity:1}
+@keyframes glow{50%{box-shadow:0 0 18px rgba(255,255,255,.85),0 0 30px rgba(205,186,247,.9)}}
+/* the finger */
+.tap{position:absolute;z-index:8;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(106,79,200,.9);box-shadow:0 4px 14px rgba(13,21,51,.3);opacity:0;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1),opacity .3s}
+.tap.on{opacity:1}
+.tap.press{animation:press .5s ease}
+.tap::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(106,79,200,.8);opacity:0}
+.tap.press::after{animation:ring .7s ease-out}
+@keyframes press{50%{transform:scale(.78)}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+/* caption and steps */
+.cap{min-height:74px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.num{font:500 11px/1 Jost,sans-serif;letter-spacing:.3em;color:#6A4FC8}
+.txt{font:500 16px/1.4 Manrope,sans-serif;color:#2F3D7A;max-width:340px}
+.dots{display:flex;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(106,79,200,.25)}
+.dots i.on{background:#6A4FC8;width:20px;border-radius:4px}
+.ctl{display:flex;gap:8px}
+.ctl button{font:500 13px/1 Manrope,sans-serif;border:1px solid rgba(205,186,247,.9);background:rgba(255,255,255,.55);color:#454E93;border-radius:999px;padding:9px 16px;cursor:pointer}
+.list{width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:22px;padding:16px 18px 16px 34px;font:400 14.5px/1.5 Manrope,sans-serif;color:#2F3D7A}
+.list li{margin:3px 0}
+.note{font:italic 400 16px/1.35 'Cormorant Garamond',serif;color:#454E93;text-align:center}
+.open{display:inline-block;margin-top:4px;padding:13px 24px;border-radius:999px;background:linear-gradient(120deg,#6A4FC8,#B25FA6 55%,#3E8FA0);color:#fff;font:600 15px/1 Manrope,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(106,79,200,.35)}
+body.cap-only .in>:not(.stage):not(.cap){display:none}
+@media (prefers-reduced-motion:reduce){.layer,.sheet,.dlg,.menu,.adlg,.tap,.home .me img{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="in">
+  <div class="top"><a class="brand ht" href="./">MIRAJ</a><div class="lang"><button data-l="en">EN</button><button data-l="pt">BR</button></div></div>
+  <h1 class="ht" id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="tabs"><button data-p="ios">iPhone</button><button data-p="and">Android</button></div>
+  <div class="stage" id="stage" aria-hidden="true"><div class="scr" id="scr"></div><div class="notch"></div></div>
+  <div class="cap" aria-live="polite"><div class="num" id="num"></div><div class="txt" id="txt"></div><div class="dots" id="dots"></div></div>
+  <div class="ctl"><button id="prev" aria-label="Previous">‹</button><button id="play"></button><button id="next" aria-label="Next">›</button></div>
+  <ol class="list" id="list"></ol>
+  <p class="note" id="note"></p>
+  <a class="open" href="./" id="open"></a>
+</div>
+<script>
+(() => {
+const q = new URLSearchParams(location.search);
+const host = q.get('h') || location.host || 'miraj';
+const TX = {
+  en: {h1: 'Add MIRAJ to your Home Screen', lead: 'It opens full screen, like an app, and works offline.', step: 'STEP {0} OF {1}', play: 'Pause', paused: 'Play', open: 'Open MIRAJ',
+    ios: ['Open {h} in Safari.', 'Tap the Share button at the bottom of the screen. If you don’t see it, tap ⋯ first.', 'Scroll down and tap Add to Home Screen.', 'Tap Add, at the top right.', 'Open MIRAJ from its new icon.'],
+    and: ['Open {h} in Chrome.', 'Tap the menu ⋮ at the top right.', 'Tap Add to Home screen (or Install app).', 'Tap Install (or Add).', 'Open MIRAJ from its new icon.'],
+    noteios: 'On iPhone, use Safari. Notifications need iOS 16.4 or later.', noteand: 'On Android, Chrome works best. Other browsers have a similar option in their menu.',
+    share: ['Copy', 'Add to Reading List', 'Add to Favourites', 'Add to Home Screen'], dlg: ['Cancel', 'Add to Home Screen', 'Add'],
+    menu: ['New tab', 'History', 'Bookmarks', 'Add to Home screen', 'Settings'], adlg: ['Install app', 'Cancel', 'Install']},
+  pt: {h1: 'Coloque o MIRAJ na sua Tela de Início', lead: 'Ele abre em tela cheia, como um app, e funciona sem internet.', step: 'PASSO {0} DE {1}', play: 'Pausar', paused: 'Tocar', open: 'Abrir o MIRAJ',
+    ios: ['Abra {h} no Safari.', 'Toque no botão Compartilhar, embaixo na tela. Se não aparecer, toque antes em ⋯.', 'Role para baixo e toque em Adicionar à Tela de Início.', 'Toque em Adicionar, no canto de cima.', 'Abra o MIRAJ pelo novo ícone.'],
+    and: ['Abra {h} no Chrome.', 'Toque no menu ⋮, no canto de cima à direita.', 'Toque em Adicionar à tela inicial (ou Instalar app).', 'Toque em Instalar (ou Adicionar).', 'Abra o MIRAJ pelo novo ícone.'],
+    noteios: 'No iPhone, use o Safari. As notificações precisam do iOS 16.4 ou mais recente.', noteand: 'No Android, o Chrome funciona melhor. Outros navegadores têm uma opção parecida no menu.',
+    share: ['Copiar', 'Adicionar à Lista de Leitura', 'Adicionar aos Favoritos', 'Adicionar à Tela de Início'], dlg: ['Cancelar', 'Adicionar à Tela de Início', 'Adicionar'],
+    menu: ['Nova guia', 'Histórico', 'Favoritos', 'Adicionar à tela inicial', 'Configurações'], adlg: ['Instalar app', 'Cancelar', 'Instalar']}
+};
+let lang = q.get('lang') || (() => { try { const d = JSON.parse(localStorage.getItem('miraj') || '{}'); if (d.S && d.S.lang) return d.S.lang; } catch (e) {} return /^pt/i.test(navigator.language) ? 'pt' : 'en'; })();
+if (!TX[lang]) lang = 'en';
+let plat = q.get('p') || (/android/i.test(navigator.userAgent) ? 'and' : 'ios');
+let i = 0, playing = q.get('play') !== '0', timer = 0;
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+const ICO = {back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg>', fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg>', book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>', tabs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="12" height="12" rx="2"/><path d="M8 4h10a2 2 0 012 2v10"/></svg>', plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'};
+const site = `<div class="site"><div class="moon"></div><div class="t ht">MIRAJ</div><div class="l"></div><div class="l s"></div><div class="c"></div><div class="c"></div></div>`;
+const homeGrid = n => Array.from({length: n}, () => '<i></i>').join('');
+function build() {
+  const t = TX[lang], scr = $('#scr');
+  $('#stage').className = 'stage ' + plat;
+  if (plat === 'ios') scr.innerHTML = `${site}
+    <div class="sbar"><div class="url">${esc(host)}</div><div class="icons"><span>${ICO.back}</span><span>${ICO.fwd}</span><span id="shareBtn">${SHARE}</span><span>${ICO.book}</span><span>${ICO.tabs}</span></div></div>
+    <div class="sheet" id="sheet"><div class="grab"></div><div class="apps"><i></i><i></i><i></i><i></i><i></i></div><div class="rows">${t.share.map((x, k) => `<div class="${k === 3 ? 'hl' : ''}" ${k === 3 ? 'id="addRow"' : ''}>${esc(x)}<b>${k === 3 ? ICO.plus.replace('<svg', '<svg width="18" height="18"') : ''}</b></div>`).join('')}</div></div>
+    <div class="dlg" id="dlg"><div class="bar"><span>${esc(t.dlg[0])}</span><span class="tt">${esc(t.dlg[1])}</span><b id="addBtn">${esc(t.dlg[2])}</b></div><div class="row"><img src="icons/icon-192.png" alt=""><div><div class="n">MIRAJ</div><div class="u">${esc(host)}</div></div></div></div>
+    <div class="layer home hide" id="home">${homeGrid(11)}<div class="me" id="me"><img src="icons/icon-192.png" alt=""><span>MIRAJ</span></div></div>
+    <div class="tap" id="tap"></div>`;
+  else scr.innerHTML = `${site}
+    <div class="cbar"><div class="url">${esc(host)}</div><div class="dots" id="dotsBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></div></div>
+    <div class="menu" id="menu">${t.menu.map((x, k) => `<div class="${k === 3 ? 'hl' : ''}" ${k === 3 ? 'id="addRow"' : ''}>${esc(x)}</div>`).join('')}</div>
+    <div class="dim" id="dim"></div>
+    <div class="adlg" id="adlg"><div class="tt">${esc(t.adlg[0])}</div><div class="row"><img src="icons/icon-192.png" alt=""><span>MIRAJ<br><small>${esc(host)}</small></span></div><div class="btns"><span>${esc(t.adlg[1])}</span><span id="addBtn">${esc(t.adlg[2])}</span></div></div>
+    <div class="layer home hide" id="home">${homeGrid(11)}<div class="me" id="me"><img src="icons/icon-192.png" alt=""><span>MIRAJ</span></div></div>
+    <div class="tap" id="tap"></div>`;
+  const L = t[plat];
+  $('#list').innerHTML = L.map(x => `<li>${esc(x.replace('{h}', host))}</li>`).join('');
+  $('#h1').textContent = t.h1; $('#lead').textContent = t.lead; $('#note').textContent = plat === 'ios' ? t.noteios : t.noteand; $('#open').textContent = t.open;
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  for (const b of document.querySelectorAll('[data-l]')) b.classList.toggle('on', b.dataset.l === lang);
+  for (const b of document.querySelectorAll('[data-p]')) b.classList.toggle('on', b.dataset.p === plat);
+  show(i, true);
+}
+/* move the finger to an element and press it */
+function tapAt(sel, delay = 650) {
+  const tap = $('#tap'), el = $(sel), sr = $('#scr').getBoundingClientRect();
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  tap.style.left = (r.left - sr.left + r.width / 2) + 'px'; tap.style.top = (r.top - sr.top + r.height / 2) + 'px'; tap.classList.add('on');
+  setTimeout(() => { tap.classList.remove('press'); void tap.offsetWidth; tap.classList.add('press'); el.classList && el.classList.add('flash'); }, delay);
+}
+function state(n) {
+  const ios = plat === 'ios', tap = $('#tap');
+  const set = (id, on) => { const e = $(id); if (e) e.classList.toggle('up', on); };
+  set('#sheet', ios && n === 2); set('#dlg', ios && n === 3);
+  set('#menu', !ios && n === 2); set('#dim', !ios && n === 3); set('#adlg', !ios && n === 3);
+  $('#home').classList.toggle('hide', n !== 4); $('#me').classList.toggle('pop', n === 4);
+  for (const e of document.querySelectorAll('.flash')) e.classList.remove('flash');
+  tap.classList.remove('on', 'press');
+  if (n === 0) { tap.style.left = '50%'; tap.style.top = '40%'; }
+  const go = () => {
+    if (n === 1) tapAt(ios ? '#shareBtn' : '#dotsBtn');
+    if (n === 2) tapAt('#addRow', 900);
+    if (n === 3) tapAt('#addBtn');
+    if (n === 4) tapAt('#me img', 1500);
+  };
+  setTimeout(go, n === 2 || n === 3 ? 550 : 150);
+}
+function show(n, now) {
+  const t = TX[lang], L = t[plat];
+  i = (n + L.length) % L.length;
+  $('#num').textContent = t.step.replace('{0}', i + 1).replace('{1}', L.length);
+  $('#txt').textContent = L[i].replace('{h}', host);
+  $('#dots').innerHTML = L.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+  $('#play').textContent = playing ? t.play : t.paused;
+  if (!now || i === 0) state(i); else state(i);
+  clearTimeout(timer); if (playing) timer = setTimeout(() => show(i + 1), i === 4 ? 3400 : 3000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.l) { lang = b.dataset.l; build(); }
+  else if (b.dataset.p) { plat = b.dataset.p; i = 0; build(); }
+  else if (b.id === 'next') show(i + 1); else if (b.id === 'prev') show(i - 1);
+  else if (b.id === 'play') { playing = !playing; show(i); }
+});
+if (q.get('only') === '1') document.body.classList.add('cap-only');
+window.addEventListener('load', build);
+})();
+</script>
+</body>
+</html>

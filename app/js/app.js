@@ -1301,7 +1301,7 @@ function renderSettings() {
       <input id="cloudP1" class="field secret" data-in="cloud" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Your secret phrase'))}"><input id="cloudP2" class="field secret" data-in="cloud" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Type it again'))}">
       <p class="ht small pchk" id="cloudChk" aria-live="polite">${chkHtml('', '')}</p>
       <div class="g2"><button class="btn" data-act="cloudOn">${T('Turn on')}</button><button class="seg" data-act="cloudAsk">${T('Restore from the cloud')}</button></div><span class="ht small saved" id="cloudMsg" role="status">${esc(ui.cloudMsg || '')}</span>`);
-  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MIRAJ is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MIRAJ then opens full screen and works offline.'}</p><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
+  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MIRAJ is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MIRAJ then opens full screen and works offline.'}</p><a class="ht link" href="install.html">${T('See how, step by step, on iPhone and Android')} ›</a><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
   h += '</div>';
   $('#v-settings').innerHTML = h;
 }
@@ -1989,7 +1989,7 @@ function wRender() {
       <p class="ht lead"><span>Where light meets reflection,</span><br><span>creation remembers itself.</span></p>
       <p class="ht p14"><span>All in this planet reflects tools for us to tune</span><br><span>into the highest frequencies and experiences,</span><br><span>our true nature.</span></p>
       <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p><p class="ht lab wWel">Welcome to MIRAJ</p></div>
-      <button class="btn" data-act="wNext">Start fresh</button><button class="seg" data-act="pick">I have a profile or a backup</button><button class="linkbtn wCloud" data-act="cloudAsk">${T('Restore from the cloud with my secret phrase')}</button>`;
+      <button class="btn" data-act="wNext">Start fresh</button><button class="seg" data-act="pick">I have a profile or a backup</button><a class="ht link wCloud" href="install.html">${T('How to add MIRAJ to your Home Screen')} ›</a><button class="linkbtn wCloud" data-act="cloudAsk">${T('Restore from the cloud with my secret phrase')}</button>`;
     return;
   }
   const head = `<div class="wSmall">${MERKABA}</div><div class="wProg" aria-label="${T('Step {0} of {1}', i, n)}">${L.slice(1).map((_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('')}</div>`;

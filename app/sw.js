@@ -1,7 +1,7 @@
 // MIRAJ service worker: keeps the app working offline.
 // Bump VERSION whenever any file in app/ changes, so the iPhone picks up the update.
-const VERSION='miraj-2026-12-23.51';
-const ASSETS=['./','index.html','manifest.webmanifest','js/texts.js','js/texts.pt.js','js/app.js','vendor/astronomy.browser.min.js',
+const VERSION='miraj-2026-12-23.52';
+const ASSETS=['./','index.html','install.html','manifest.webmanifest','js/texts.js','js/texts.pt.js','js/app.js','vendor/astronomy.browser.min.js',
   'fonts/cormorant.woff2','fonts/cormorant-italic.woff2','fonts/jost.woff2','fonts/manrope.woff2','fonts/symbols.woff2',
   'icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 // a new version takes over as soon as it is downloaded, instead of waiting for every MIRAJ window to close

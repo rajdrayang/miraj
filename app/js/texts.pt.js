@@ -1218,6 +1218,8 @@ Object.assign(MJ.UI, {
 "THE SKY NOW": "O CÉU AGORA",
 "The sky now": "O céu agora",
 "Tap to dive into your cosmos": "Toque para mergulhar no seu cosmos",
+"See how, step by step, on iPhone and Android": "Veja como, passo a passo, no iPhone e no Android",
+"How to add MIRAJ to your Home Screen": "Como colocar o MIRAJ na Tela de Início",
 "3 words or more": "3 palavras ou mais",
 "16 characters or more": "16 caracteres ou mais",
 "the same in both fields": "igual nos dois campos",
