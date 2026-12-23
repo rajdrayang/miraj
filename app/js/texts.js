@@ -596,21 +596,21 @@ MJ.RELAX = {
 /* The tour: a first walk through MIRAJ */
 MJ.TOUR = [
   ['today', '#v-today .herobox', 'TODAY', 'The Moon of this moment: its phase, its sign and a message for your day. Start here each morning.'],
-  ['today', '#v-today .cards > :nth-child(1)', 'REFLECTION', 'A phrase and a question for the day. Read it slowly and carry it with you.'],
-  ['today', '#v-today .cards > :nth-child(2)', 'PLANET OF THE DAY', 'Each weekday has its planet. See the energy it brings and what it favours today.'],
-  ['today', '#v-today .cards > :nth-child(3)', 'YOUR SKY × TODAY', 'How today’s planets meet your birth chart. Tap the link at the end to dive into the sky in 3D.'],
-  ['today', '#v-today .cards > :nth-child(4)', 'NEXT', 'What comes next in your day. Tap it to add to or change your agenda.'],
+  ['today', '#v-today .cards > section:has(.refl)', 'REFLECTION', 'A phrase and a question for the day. Read it slowly and carry it with you.'],
+  ['today', '#v-today .cards > section:has(.pg)', 'PLANET OF THE DAY', 'Each weekday has its planet. See the energy it brings and what it favours today.'],
+  ['today', '#v-today .cards > section:has(a.dive)', 'YOUR SKY × TODAY', 'How today’s planets meet your birth chart. Tap the link at the end to dive into the sky in 3D.'],
+  ['today', '#v-today .tnext', 'NEXT', 'What comes next in your day. Tap it to add to or change your agenda.'],
   ['today', '.helpbtn', 'HELP ON EVERY PAGE', 'Tap ? on any page to see what it holds and how to use it.'],
   ['today', 'nav', 'FIVE PLACES', 'Today, Plan, Moon, Axis and Insight. The gear at the top opens Settings.'],
-  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Each day MIRAJ suggests a small step to help it grow.'],
   ['plan', '#v-plan .pracp', '5-MINUTE PRACTICES', 'Three short practices chosen for today’s planet and Moon. Tap each one when it is done.'],
+  ['plan', '#v-plan .wseed', 'SEED OF THE WEEK', 'Plant one intention for the week. Each day MIRAJ suggests a small step to help it grow.'],
   ['plan', '#v-plan [data-fold=ntask]', 'NEW TASK', 'Tap to write a task with its priority, energy, goal and an optional reminder.'],
   ['plan', '#v-plan .tasks', 'YOUR TASKS', 'Your missions in the best order for the day. Tap one to tick it off: the UFO brings stars.'],
   ['plan', '#v-plan a[href="#day"]', 'THE WHOLE DAY', 'Open your agenda: the hours of your day, what you planned and what you want to add.'],
   ['moon', '#v-moon .cal', 'MOON CALENDAR', 'Every day with its Moon. Tap a day to read its Moon and write a note.'],
-  ['moon', '#v-moon .cards > :nth-child(1)', 'YOUR BODY', 'What the Moon favours for your body and energy today: what to focus on and what to avoid.'],
-  ['moon', '#v-moon .cards > :nth-child(2)', 'THE MOON TODAY', 'The phase, the sign and how much of the Moon is lit, with its meaning for the day.'],
-  ['moon', '#v-moon .cards > :nth-child(3)', 'MOON NOTES', 'Questions for the Moon of the day and a space for your insights. Tap Save when you finish.'],
+  ['moon', '#v-moon .cards > :nth-child(1)', 'THE MOON TODAY', 'The phase, the sign and how much of the Moon is lit, with its meaning for the day.'],
+  ['moon', '#v-moon .cards > :nth-child(2)', 'YOUR BODY', 'What the Moon favours for your body and energy today: what to focus on and what to avoid.'],
+  ['moon', '#v-moon .cards > section:has(#noteT)', 'MOON NOTES', 'Questions for the Moon of the day and a space for your insights. Tap Save when you finish.'],
   ['axis', '#v-axis .cards > :nth-child(1)', 'CLARITY', 'Each evening, rate how clear you felt, from 1 to 5. Your nights of clarity draw a circle in Your Journey.'],
   ['axis', '#v-axis .cards > :nth-child(2)', 'BREATHE WITH THE MOON', 'One minute of guided breathing with Tibetan bowls, in the rhythm of today’s Moon.'],
   ['axis', '#v-axis .relax', 'SLOW DOWN', 'Three practices to calm the body, the mind and the heart before sleep.'],
@@ -622,6 +622,16 @@ MJ.TOUR = [
   ['insight', '#v-insight a[href="#journey"]', 'YOUR JOURNEY', 'The wheel of the year, your circles, your Book of Moons and letters to your future self.'],
   ['settings', '#v-settings .cards > :first-child', 'SETTINGS', 'Language, notifications, about you, colours, your cloud copy and your backups all live here.']
 ];
+
+/* New and Full Moon rituals (Today, from the day before to the day after) */
+MJ.RITUAL = {
+  full: {intro: 'The Full Moon lights up what has grown. A time to celebrate, give thanks and let go.',
+    steps: ['Light a candle and sit where you can see the Moon, or imagine her above you.', 'Breathe slowly for a minute and feel what came to light this month.', 'Write three things you are grateful for.', 'Write what you are ready to release. Read it aloud, then tear the paper or burn it safely.', 'Leave a glass of water in the moonlight and drink it in the morning.'],
+    close: 'Close with a thank you to the Moon and to yourself.'},
+  new: {intro: 'The New Moon is a seed in the dark. A time to rest, listen and plant intentions.',
+    steps: ['Find a quiet moment in the evening and light a candle.', 'Clear one small space around you: a table, a drawer, your bag.', 'Write up to three intentions in the present tense, as if they were already true.', 'Choose one small first step for each and add it to your Plan.', 'Keep the paper where you will see it until the Full Moon.'],
+    close: 'Rest early tonight: the New Moon asks for gentleness.'}
+};
 
 /* a small pause after every three tasks done */
 MJ.PAUSES = ['Three tasks done. Take five minutes without your phone: stretch, drink water, look far away.',

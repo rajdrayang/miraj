@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.12 · 23 Dec 2026';
+const APP_VERSION = '1.13 · 23 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -378,6 +378,40 @@ function renderTop() {
   $('#date').textContent = up(fmt(now, {weekday: 'short', day: 'numeric', month: 'short'})).replace(',', '');
 }
 
+/* ---------- New and Full Moon rituals, and the Full Moon in your Sun sign ---------- */
+const sunSign = () => { const nt = natal(); return nt && typeof nt.Sun === 'number' ? signOf(nt.Sun) : isDate(me().birth) ? sunSignOf(pd(me().birth)) : null; };
+function ritualNear(d) {
+  ensureEv(add(d, -2), add(d, 5));
+  const ss = sunSign();
+  for (const e of ev) {
+    if (e.k !== 0 && e.k !== 2) continue;
+    const dd = dn(e.t) - dn(d), mine = e.s === ss;
+    if (dd >= -1 && dd <= (mine && e.k === 2 ? 3 : 1)) return Object.assign({dd, mine, full: e.k === 2}, e);
+  }
+  return null;
+}
+function ritualCard(d) {
+  const r = ritualNear(d); if (!r) return '';
+  const R = MJ.RITUAL[r.full ? 'full' : 'new'];
+  const when = r.dd === 0 ? T('TODAY') : r.dd === 1 ? T('TOMORROW') : r.dd === -1 ? T('YESTERDAY') : T('IN {0} DAYS', r.dd);
+  const name = T(r.full ? 'Full Moon in {0}' : 'New Moon in {0}', sgn(r.s));
+  const mine = r.mine ? `<p class="ht p14 ritme">✦ ${esc(T(r.full ? 'This Full Moon is in {0}, your Sun sign: your personal Full Moon of the year. A strong moment to release what no longer fits who you are becoming.' : 'This New Moon is in {0}, your Sun sign: your personal New Moon of the year. A strong moment to plant the intentions of your new year.', sgn(r.s)))}</p>` : '';
+  const info = esc(name + ' · ' + fmt(r.t, {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + hm(mins(r.t)));
+  return foldCard('rit', T(r.full ? 'FULL MOON RITUAL · {0}' : 'NEW MOON RITUAL · {0}', when), info, `${mine}<p class="ht it conn">${esc(R.intro)}</p><ol class="ht tl ritl">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ht p13">${esc(R.close)}</p>`, 'Tap to open the ritual');
+}
+/* reminders for the Full Moon in your Sun sign: three days before and on the day, at 9:00 */
+function ritualItems(from, days) {
+  const ss = sunSign(); if (!ss) return [];
+  ensureEv(add(from, -1), add(from, days + 4));
+  const L = [];
+  for (const e of ev) {
+    if (e.k !== 2 || e.s !== ss) continue;
+    const day0 = new Date(e.t.getFullYear(), e.t.getMonth(), e.t.getDate(), 9, 0).getTime(), pre = day0 - 3 * 864e5;
+    L.push({at: pre, t: T('Your personal Full Moon is coming'), b: T('In 3 days the Full Moon is in {0}, your Sun sign. Prepare your ritual.', sgn(e.s)), v: 'today', k: 'sfp' + e.d});
+    L.push({at: day0, t: T('Your personal Full Moon'), b: T('Today the Full Moon is in {0}, your Sun sign. Open MIRAJ for your ritual.', sgn(e.s)), v: 'today', k: 'sfm' + e.d});
+  }
+  return L;
+}
 function renderToday() {
   const m = mphase(now), c = cday(now), s = season(c), sg = msign(now), pNow = A.MoonPhase(now) / 360;
   const pct = Math.round((1 - Math.cos(2 * Math.PI * pNow)) / 2 * 100), ph = PH[m.idx], pl = PLANETS[now.getDay()], rf = reflection(now, m);
@@ -387,6 +421,8 @@ function renderToday() {
   <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
   // the turning points of the year: the day before and on the day, always first
   try { h += wheelToday(now); } catch (e) { console.error(e); }
+  // New and Full Moon rituals
+  try { h += ritualCard(now); } catch (e) { console.error(e); }
   // 28-day review ready
   if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve.</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
   // Sunday: the day of action and organisation
@@ -433,7 +469,7 @@ function renderToday() {
     ${three.length ? `<div class="nowrow"><span class="ht tbig">${hm(three[0].abs)}</span><span class="ht nowt">${esc(three[0].x)}${extra(three[0]) ? ` <span class="w4">· ${esc(extra(three[0]))}</span>` : ''}</span></div>${divider}
     ${three.slice(1).map(x => `<div class="nextrow"><span class="ht tsm">${hm(x.abs)}</span><span class="ht">${esc(x.x)}${x.day === 1 ? `<span class="w4"> · ${T('tomorrow')}</span>` : ''}</span></div>`).join('')}
     <a class="ht link" href="#day">See the whole day ›</a>`
-    : `<p class="ht p14">Nothing on your agenda yet. Add what you want to do today, with times.</p><a class="ht link" href="#day">Plan your day ›</a>`}`);
+    : `<p class="ht p14">Nothing on your agenda yet. Add what you want to do today, with times.</p><a class="ht link" href="#day">Plan your day ›</a>`}`, 'tnext');
   h += '</div>';
   $('#v-today').innerHTML = h;
 }
@@ -579,9 +615,9 @@ function renderPlan() {
   const lead = s ? T('{0} and {1}: {2}.', ssn(s), wax, SEA[s].plan) : T('The order of your day, with {0}.', wax);
   const today0 = ymd(now), L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).filter(t => !t.done || !t.doneAt || ymd(new Date(t.doneAt)) >= today0).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
-  // the seed of the week first, the practices, a new task, then the tasks and the suggested order
-  h += weekSeedCard();
+  // the practices first, the seed of the week, a new task, then the tasks and the suggested order
   h += pracCard();
+  h += weekSeedCard();
   const seg = (k, v, l) => `<button class="seg${ui[k] === v ? ' on' : ''}" data-act="${k}" data-v="${esc(v)}" aria-pressed="${ui[k] === v}">${esc(l)}</button>`;
   h += foldCard('ntask', 'NEW TASK', '', `<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
@@ -652,14 +688,16 @@ function renderMoon() {
   h += '<div class="cards">';
   // for those who follow their cycle with the Moon
   const c = cday(sd);
-  if (!c && !cyc()) h += moonBodyCard(sd, smp, ssg, sp, today);
-  if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab(T('YOUR BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
+  let bodyH = '';
+  if (!c && !cyc()) bodyH = moonBodyCard(sd, smp, ssg, sp, today);
+  if (c) { const s = season(c), o = SEA[s]; bodyH = card(`<div class="rowsb">${lab(T('YOUR BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p>
     <div class="fa"><div><div class="ht lab2">FOCUS ON</div><ul class="ht tl">${o.best.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="ht lab2">AVOID</div><ul class="ht tl av">${o.avoid.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`); }
   h += card(`<div class="row1">${miniMoon(sp, 54, {grad: true, ring: true})}<div class="grow"><div class="ht lab">${today ? T('TODAY') : up(fmt(sd, {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', ''))}</div><div class="ht ttl h3">${esc(T('{0} in {1}', MJ.MTITLE[smp.idx], sgn(ssg)))}</div><div class="ht lab2">${T('{0}% LIT', pct)} · ${up(eln(ELEM[ssg]))}</div></div></div>
     <p class="ht p14">${esc(MJ.PHE[smp.idx])}</p>${divider}
     ${lab(T('THE MOON IN {0}', up(sgn(ssg))), 'h3')}<p class="ht p14">${esc(MJ.MSIGN[ssg])}</p>
     ${sky.length ? `${divider}${lab('THE SKY ' + (today ? 'TODAY' : 'THAT DAY'), 'h3')}${sky.map(x => `<div class="skyrow"><span class="glow sg" aria-hidden="true">${MJ.TP[x.pl].g}</span><div><div class="ht b14">${esc(T('Moon {0} {1} in {2}', x.asp.w, pln(x.pl), sgn(x.sign)))}</div><p class="ht p13">${esc(x.asp.hard ? MJ.MA[x.pl].hard : MJ.MA[x.pl].flow)}</p></div></div>`).join('')}` : ''}
     ${divider}${lab('MESSAGE OF THE DAY', 'h3')}<p class="ht it msg">${esc(msg)}</p>${wishOfDay(sd) ? `<div class="ht lab2">${esc(T('FOR MORE {0}', up(wantN(wishOfDay(sd)))))}</div><p class="ht p14">${esc(MJ.WANT_TIPS[wishOfDay(sd)][mod(dn(sd), 4)])}</p>` : ''}`);
+  h += bodyH; // the day's Moon first, then your body
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
   if (dn(d) <= dn(now)) h += echoCard(d);
   // the Moon note: the question and the answers only
@@ -1227,8 +1265,6 @@ function renderSettings() {
   const savedAt = meta.meSaved && !ui.meDirty ? T('Saved ✓ {0}', hm(mins(new Date(meta.meSaved)))) : '';
   h += foldCard('about', 'ABOUT YOU', aInfo, `<p class="ht p13">Your answers tune the daily advice, messages and play. They stay on this iPhone.</p>${aboutForm('s')}
     <div class="saverow"><button class="btn" data-act="meSave">${T('Save new data')}</button><span class="ht small savedok" id="meMsg" role="status">${savedAt}</span></div>`);
-  h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', T('Moon and Cosmos'))}${seg('mode', 'cycle', cyc() ? 'cycle' : '', T('Moon and Cycle'))}</div>
-    <p class="ht p13">${T(cyc() ? MODE_TXT.cycle : MODE_TXT.moon)}</p>`);
   if (cyc()) {
     const lastW = S.starts.filter(isDate).sort().pop();
     const cInfo = esc(T('Cycle of {0} days · bleeding {1} days', S.len, S.bleed)) + (lastW ? ' · ' + esc(T('Last Winter: {0}', fmt(pd(lastW), {day: 'numeric', month: 'short'}))) : '');
@@ -1236,6 +1272,10 @@ function renderSettings() {
     <div class="ht ql">Winter starts you marked</div>${S.starts.length ? `<div class="chips">${S.starts.slice().sort().reverse().map(x => `<span class="chip">${esc(fmt(pd(x), {day: 'numeric', month: 'short', year: 'numeric'}))}<button class="x" data-act="unstart" data-d="${x}" aria-label="${esc(T('Remove {0}', fmt(pd(x), {day: 'numeric', month: 'long'})))}">×</button></span>`).join('')}</div>` : '<p class="ht p13">None yet.</p>'}
     <p class="ht p13">Add a new one on the Moon tab: Mark Winter start, then tap the day.</p>`);
   }
+  h += card(`${lab('HOW YOU USE MIRAJ')}<div class="g2">${seg('mode', 'moon', cyc() ? '' : 'moon', T('Moon and Cosmos'))}${seg('mode', 'cycle', cyc() ? 'cycle' : '', T('Moon and Cycle'))}</div>
+    <p class="ht p13">${T(cyc() ? MODE_TXT.cycle : MODE_TXT.moon)}</p>`);
+  h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g3">${seg('hemi', 'auto', S.hemi || 'auto', T('Auto'))}${seg('hemi', 'N', S.hemi, T('Northern sky'))}${seg('hemi', 'S', S.hemi, T('Southern sky'))}</div>
+    ${S.hemi === 'N' || S.hemi === 'S' ? '' : `<p class="ht p13">${esc(T('Auto follows your place: {0}.', T(southAuto() ? 'Southern sky' : 'Northern sky')))}</p>`}`);
   const rd = +S.rday || 0;
   h += card(`${lab('WEEKLY REVIEW DAY')}<div class="g7">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button class="seg${rd === i ? ' on' : ''}" data-act="rday" data-v="${i}" aria-pressed="${rd === i}" aria-label="${WD[i]}">${WD3(i)}</button>`).join('')}</div>
     <p class="ht p13">The day you review your week and set the agenda of the next. Sunday is suggested: the Day of the Sun, for action and organisation.</p>`);
@@ -1244,16 +1284,6 @@ function renderSettings() {
     <button class="seg" data-act="geo">Use this iPhone’s location</button><span class="ht small saved" id="geoMsg" role="status"></span>
     ${lab('COLOURS', 'h3')}<div class="g2">${seg('theme', 'crystal', ocean() ? 'ocean' : 'crystal', T('Crystal'))}${seg('theme', 'ocean', ocean() ? 'ocean' : 'crystal', T('Ocean'))}</div><p class="ht p13">${T('Crystal: lilac and pink. Ocean: blues and teal.')}</p>
     ${lab('TIME ZONE', 'h3')}<p class="ht p13">${esc(T('Following this iPhone: {0} ({1}). When you travel, the Moon and your day follow the phone’s clock.', tz, tzs))}</p>`);
-  h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g3">${seg('hemi', 'auto', S.hemi || 'auto', T('Auto'))}${seg('hemi', 'N', S.hemi, T('Northern sky'))}${seg('hemi', 'S', S.hemi, T('Southern sky'))}</div>
-    ${S.hemi === 'N' || S.hemi === 'S' ? '' : `<p class="ht p13">${esc(T('Auto follows your place: {0}.', T(southAuto() ? 'Southern sky' : 'Northern sky')))}</p>`}`);
-  const cl = cloud();
-  h += foldCard('cloud', 'CLOUD COPY', esc(cl ? (cl.at ? T('On. Last saved {0}.', fmt(new Date(cl.at), {day: 'numeric', month: 'long'}) + ' ' + hm(mins(new Date(cl.at)))) : T('On.')) : T('Off. Keep a locked copy with a secret phrase.')),
-    cl ? `<p class="ht p13">${T('Your MIRAJ is saved in the cloud, locked with your secret phrase, a few seconds after each change. On a new device, choose Restore from the cloud and type the same phrase.')}</p>
-      <div class="g2"><button class="btn" data-act="cloudPut">${T('Save now')}</button><button class="seg" data-act="cloudOff">${T('Turn off')}</button></div><span class="ht small saved" id="cloudMsg" role="status"></span>`
-    : `<p class="ht p13">${T('Choose a secret phrase. Your data is locked with it on this device before it leaves, so nobody else can read it, not even the people who made MIRAJ. On a new device, type the same phrase to bring everything back.')}</p>
-      <p class="ht p13">${T('If you forget the phrase, the copy cannot be opened. Use at least 3 words and keep the phrase somewhere safe.')}</p>
-      <input id="cloudP1" class="field" type="password" autocomplete="new-password" autocapitalize="none" placeholder="${esc(T('Your secret phrase'))}"><input id="cloudP2" class="field" type="password" autocomplete="new-password" autocapitalize="none" placeholder="${esc(T('Type it again'))}">
-      <div class="g2"><button class="btn" data-act="cloudOn">${T('Turn on')}</button><button class="seg" data-act="cloudAsk">${T('Restore from the cloud')}</button></div><span class="ht small saved" id="cloudMsg" role="status"></span>`);
   h += card(`${lab('YOUR DATA')}<p class="ht p14">${esc(T('On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.', nT, nA, nW, nN))} ${meta.lastBackup ? esc(T('Last backup: {0}.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'}))) : T('No backup saved yet.')}</p>
     <p class="ht p13">Save a backup now and then: if MIRAJ is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
@@ -1261,6 +1291,16 @@ function renderSettings() {
   h += card(`${lab('YOUR PROFILE')}<p class="ht p14">${P ? esc(T(P.name ? 'Loaded for {0}. Phrases updated {1}.' : 'Loaded. Phrases updated {1}.', P.name, P.updated && isDate(P.updated) ? fmt(pd(P.updated), {day: 'numeric', month: 'long', year: 'numeric'}) : '–')) : 'Your profile brings your birth chart, routine, places, dates and your phrases of the day. It is a private file: it never goes into the app’s public code.'}</p>
     <p class="ht p13">${P ? 'When you receive a new profile file (new phrases, a new routine), load it here. Your logs stay as they are.' : 'Save the file you received to Files, then tap below and pick it.'}</p>
     <button class="btn" data-act="pick">${P ? 'Load a new profile' : 'Load my profile'}</button>`);
+  const cl = cloud();
+  const clAt = cl && cl.at ? fmt(new Date(cl.at), {day: 'numeric', month: 'long'}) + ' ' + hm(mins(new Date(cl.at))) : '';
+  h += foldCard('cloud', 'CLOUD COPY', esc(cl ? (clAt ? T('On ✓ Last saved {0}.', clAt) : T('On ✓')) : T('Off. Keep a locked copy with a secret phrase.')),
+    cl ? `<p class="ht cloudon">☁ ${T('Your cloud copy is on ✓')}</p>${clAt ? `<p class="ht p13">${esc(T('Last saved {0}.', clAt))}</p>` : ''}<p class="ht p13">${T('Your MIRAJ is saved in the cloud, locked with your secret phrase, a few seconds after each change. On a new device, choose Restore from the cloud and type the same phrase.')}</p>
+      <div class="g2"><button class="btn" data-act="cloudPut">${T('Save now')}</button><button class="seg" data-act="cloudOff">${T('Turn off')}</button></div><span class="ht small saved" id="cloudMsg" role="status">${esc(ui.cloudMsg || '')}</span>`
+    : `<p class="ht p13">${T('Choose a secret phrase. Your data is locked with it on this device before it leaves, so nobody else can read it, not even the people who made MIRAJ. On a new device, type the same phrase to bring everything back.')}</p>
+      <p class="ht p13">${T('If you forget the phrase, the copy cannot be opened. Use at least 3 words and keep the phrase somewhere safe.')}</p>
+      <input id="cloudP1" class="field secret" data-in="cloud" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Your secret phrase'))}"><input id="cloudP2" class="field secret" data-in="cloud" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Type it again'))}">
+      <p class="ht small pchk" id="cloudChk" aria-live="polite">${chkHtml('', '')}</p>
+      <div class="g2"><button class="btn" data-act="cloudOn">${T('Turn on')}</button><button class="seg" data-act="cloudAsk">${T('Restore from the cloud')}</button></div><span class="ht small saved" id="cloudMsg" role="status">${esc(ui.cloudMsg || '')}</span>`);
   h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MIRAJ is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MIRAJ then opens full screen and works offline.'}</p><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
   h += '</div>';
   $('#v-settings').innerHTML = h;
@@ -1725,6 +1765,7 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'ag' && ui.ag) { const r = ui.ag.rows[+el.dataset.i]; if (r) r[el.dataset.f] = el.value; }
   else if (el.dataset.me) { S.me = Object.assign({}, me(), {[el.dataset.me]: el.value.trim()}); if (el.dataset.me === 'place') { delete S.me.placeGeo; placeSearch(el); } ui.meDirty = true; const mm = $('#meMsg'); if (mm) mm.textContent = ''; save(); const c = el.dataset.me.endsWith('Note') && document.querySelector(`#${el.closest('#welcome') ? 'welcome' : 'v-settings'} [data-cnt="${el.dataset.me.slice(0, -4)}"]`); if (c) c.textContent = el.value.length + '/50'; }
   else if (el.dataset.w) W[el.dataset.w] = el.value;
+  else if (el.dataset.in === 'cloud') { const c = $('#cloudChk'); if (c) c.innerHTML = chkHtml($('#cloudP1').value, $('#cloudP2').value); }
   else if (el.dataset.in === 'ax') { const a = axRec(); a[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'wk') { const w = wkRec(); w[el.dataset.f] = el.value; save(); }
   else if (el.dataset.in === 'seed') { const k = el.dataset.k, r = seeds[k] || (seeds[k] = {}); r[el.dataset.f] = el.value; save(); }
@@ -1780,6 +1821,7 @@ function ntfTick() {
   const t0 = Date.now(), sent = meta.ntf || (meta.ntf = {}), out = [], viaServer = pushOn();
   if (!viaServer) for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MIRAJ plan.'), 'plan']); }
   if (S.ntfAg && !viaServer) { const d = new Date(), mm = mins(d); for (const x of agenda(d)) { const key = 'a' + ymd(d) + x.t + hash(x.x); if (x.t <= mm && mm - x.t <= 10 && !sent[key]) out.push([key, x.x, x.n || T('From your agenda today.'), 'day']); } }
+  if (!viaServer) for (const x of ritualItems(new Date(), 1)) if (x.at <= t0 && t0 - x.at < 6 * 36e5 && !sent[x.k]) out.push([x.k, x.t, x.b, x.v]);
   if (backupDue() && !sent['bk' + ymd(new Date())] && new Date().getHours() >= 9) out.push(['bk' + ymd(new Date()), T('Time for your monthly backup'), T('Open MIRAJ › Today to save it.'), 'today']);
   if (!out.length) return;
   for (const [key, title, body, v] of out) { sent[key] = t0; notify(title, body, v, key); }
@@ -1798,6 +1840,7 @@ function pushItems() {
   const t0 = Date.now(), L = [];
   for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(); if (at > t0 && at < t0 + 35 * 864e5) L.push({at, t: T('Reminder: {0}', t.title), b: t.goal || T('A task from your MIRAJ plan.'), v: 'plan', k: 't' + id + t.rem}); }
   if (S.ntfAg) for (let i = 0; i < 7; i++) { const d = add(new Date(), i), d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); for (const x of agenda(d)) { const at = d0 + x.t * 6e4; if (at > t0) L.push({at, t: x.x, b: x.n || T('From your agenda today.'), v: 'day', k: 'a' + ymd(d) + x.t + hash(x.x)}); } }
+  for (const x of ritualItems(new Date(), 10)) if (x.at > t0 && x.at < t0 + 10 * 864e5) L.push(x);
   return L.sort((a, b) => a.at - b.at).slice(0, 300);
 }
 let pushBusy = false;
@@ -1820,7 +1863,9 @@ async function pushSync(force) {
   try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); } catch (e) {}
 }
 
-const say = (id, txt) => { const e = $(id); if (e) e.textContent = txt; };
+const say = (id, txt, tst) => { if (id === '#cloudMsg') ui.cloudMsg = txt; const e = $(id); if (e) e.textContent = txt; if (tst) toast(txt); };
+const phraseChk = (a, b) => { const p = phraseNorm(a); return [[p.split(' ').filter(Boolean).length >= 3, '3 words or more'], [p.length >= 16, '16 characters or more'], [!!p && phraseNorm(b) === p, 'the same in both fields']]; };
+const chkHtml = (a, b) => phraseChk(a, b).map(([ok, x]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(T(x))}</span>`).join('');
 /* the cloud copy: locked on this device with the person's secret phrase before it leaves */
 var VKEY = 'miraj-cloud';
 const cloud = () => { try { return JSON.parse(localStorage.getItem(VKEY) || 'null'); } catch (e) { return null; } };
@@ -1844,28 +1889,29 @@ async function cloudPut(show) {
     ok = r.ok; if (ok) { c.at = new Date().toISOString(); localStorage.setItem(VKEY, JSON.stringify(c)); }
   } catch (e) {}
   cloudBusy = false;
-  if (show) { if (ok) { if (view === 'settings') renderSettings(); say('#cloudMsg', T('Saved in the cloud ✓')); } else say('#cloudMsg', T('Could not reach the cloud. Try again in a moment.')); }
+  if (show) { if (ok) { if (view === 'settings') renderSettings(); say('#cloudMsg', T('Saved in the cloud ✓'), 1); } else say('#cloudMsg', T('Could not reach the cloud. Try again in a moment.'), 1); }
   return ok;
 }
 async function cloudOn() {
   const a = $('#cloudP1'), b = $('#cloudP2'), p = a ? a.value : '';
-  if (phraseNorm(p).length < 16 || phraseNorm(p).split(' ').length < 3) { say('#cloudMsg', T('Choose a phrase of at least 3 words and 16 letters.')); return; }
-  if (!b || phraseNorm(b.value) !== phraseNorm(p)) { say('#cloudMsg', T('The two phrases are not the same.')); return; }
+  const ck = phraseChk(p, b ? b.value : '');
+  if (!ck[0][0] || !ck[1][0]) { say('#cloudMsg', T('Choose a phrase of at least 3 words and 16 characters.'), 1); return; }
+  if (!ck[2][0]) { say('#cloudMsg', T('The two phrases are not the same.'), 1); return; }
   say('#cloudMsg', T('Locking your copy…'));
   const k = await cloudKeys(p);
   localStorage.setItem(VKEY, JSON.stringify({id: k.id, k: k.k, at: null}));
-  if (await cloudPut()) { renderSettings(); say('#cloudMsg', T('Cloud copy on ✓ Keep your phrase safe: without it the copy cannot be opened.')); }
-  else { localStorage.removeItem(VKEY); say('#cloudMsg', T('Could not reach the cloud. Try again in a moment.')); }
+  if (await cloudPut()) { ui.cloudMsg = ''; renderSettings(); say('#cloudMsg', T('Cloud copy on ✓ Keep your phrase safe: without it the copy cannot be opened.'), 1); }
+  else { localStorage.removeItem(VKEY); say('#cloudMsg', T('Could not reach the cloud. Try again in a moment.'), 1); }
 }
 async function cloudOff() {
   const c = cloud(); if (!c) return;
   if (!confirm(T('Turn off the cloud copy and delete it from the cloud? Your data stays on this device.'))) return;
   try { await fetch(API + '/vault/' + c.id, {method: 'DELETE'}); } catch (e) {}
-  localStorage.removeItem(VKEY); renderSettings(); say('#cloudMsg', T('Cloud copy turned off and deleted.'));
+  localStorage.removeItem(VKEY); ui.cloudMsg = ''; renderSettings(); say('#cloudMsg', T('Cloud copy turned off and deleted.'), 1);
 }
 function cloudAsk() {
   veil(`<div class="glow sgl" aria-hidden="true">☁</div><div class="ht lab">${T('RESTORE FROM THE CLOUD')}</div><p class="ht p14">${T('Type the secret phrase you chose when you turned on the cloud copy.')}</p>
-    <input id="cloudPR" class="field" type="password" autocomplete="current-password" autocapitalize="none" placeholder="${esc(T('Your secret phrase'))}">
+    <input id="cloudPR" class="field secret" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Your secret phrase'))}">
     <div class="g2"><button class="btn" data-act="cloudGet">${T('Restore')}</button><button class="seg" data-act="veilX">${T('Close')}</button></div><span class="ht small saved" id="cloudRMsg" role="status"></span>`, 'help');
   const f = $('#cloudPR'); if (f) f.focus();
 }
