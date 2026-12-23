@@ -1362,13 +1362,14 @@ function renderSky() {
   SK.pts = skyPoints(); if (!SK.sel) SK.sel = PLANETS[now.getDay()].key;
   const sun = SK.pts.pl.find(p => p.k === 'Sun'); if (!SK.at) { SK.yaw = -(sun.alt > 0 ? sun.az : SK.pts.pl[1].az) * Math.PI / 180; SK.at = 1; }
   const L = SK.pts.L;
-  let h = pageHead('THE SKY NOW', 'The sky now', 'Turn the sky with your finger. Tap a planet.') + '<div class="cards">';
+  const back = `<a class="ht link skyback" href="#today">‹ ${T('Back to Today')}</a>`;
+  let h = back + pageHead('TODAY · YOUR COSMOS', 'The sky now', 'Turn the sky with your finger. Tap a planet.') + '<div class="cards">';
   h += card(`<div class="skywrap"><canvas id="skyCv" role="img" aria-label="${esc(T('The sky from your place, now'))}: ${esc(SK.pts.pl.filter(p => p.alt >= 0).map(p => pln(p.k)).join(', '))}"></canvas></div>
     <div class="chips skych">${SK.pts.pl.map(p => `<button class="chip${SK.sel === p.k ? ' on' : ''}" data-act="skySel" data-k="${p.k}" aria-pressed="${SK.sel === p.k}">${GLY[p.k]} ${esc(pln(p.k))}</button>`).join('')}</div>
     <p class="ht small">${esc(T('Seen from {0}, {1}.', L.name || T('your place'), fmt(now, {day: 'numeric', month: 'short'}) + ' · ' + hm(mins(now))))}</p>
     <div class="skypanel" id="skyPanel">${skyPanel()}</div>`);
   h += card(`${lab('YOUR CHART × TODAY’S SKY')}<p class="ht p13">${T('Inside, your birth planets. Around them, today’s planets. Lines show where they meet.')}</p><div id="chartBox">${chartSvg()}</div>`);
-  h += '</div>';
+  h += '</div>' + back;
   $('#v-sky').innerHTML = h;
   const cv = $('#skyCv'); let px = 0, py = 0, moved = 0;
   cv.onpointerdown = e => { SK.drag = true; px = e.clientX; py = e.clientY; moved = 0; cv.setPointerCapture(e.pointerId); };

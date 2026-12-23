@@ -1218,6 +1218,8 @@ Object.assign(MJ.UI, {
 "THE SKY NOW": "O CÉU AGORA",
 "The sky now": "O céu agora",
 "Tap to dive into your cosmos": "Toque para mergulhar no seu cosmos",
+"Back to Today": "Voltar para Hoje",
+"TODAY · YOUR COSMOS": "HOJE · SEU COSMOS",
 "Turn today’s sky in 3D and see your chart with today’s planets.": "Gire o céu de hoje em 3D e veja o seu mapa com os planetas de hoje.",
 "Turn the sky with your finger. Tap a planet.": "Gire o céu com o dedo. Toque num planeta.",
 "Seen from {0}, {1}.": "Visto de {0}, {1}.",
