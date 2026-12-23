@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.11 · 23 Dec 2026';
+const APP_VERSION = '1.12 · 23 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -58,7 +58,7 @@ function applyTheme() {
 }
 if (S.ntfAg === undefined) S.ntfAg = true;
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); if (typeof cloudSoon === 'function') cloudSoon(); return true; }
   catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
 }
 if (!S.mode && (S.starts.length || P)) S.mode = 'cycle';
@@ -1209,10 +1209,10 @@ function renderSettings() {
   const ro = remOpts(), rr = remRange(), nRem = buildReminders(rr.from, REM_DAYS).length, titles = routineTitles();
   const tog = (k, l) => `<button class="chip${ro[k] ? ' on' : ''}" data-act="remopt" data-k="${k}" aria-pressed="${!!ro[k]}">${l}</button>`;
   const nInfo = S.ntf && ntfOk() ? T('MIRAJ notifications are on.') : S.ntf ? T('On, waiting for your permission: tap to allow them.') : T('MIRAJ notifications are off.');
-  h += foldCard('ntf', 'NOTIFICATIONS', esc(nInfo), `${lab('MIRAJ NOTIFICATIONS', 'h3')}<p class="ht p13">${T('On from the start, for your task reminders and your agenda. On iPhone they arrive when MIRAJ is on the Home Screen (iOS 16.4 or later). You can turn them off here.')}</p>
+  h += foldCard('ntf', 'NOTIFICATIONS', esc(nInfo), `${lab('MIRAJ NOTIFICATIONS', 'h3')}<p class="ht p13">${T('On from the start, for your task reminders and your agenda. On iPhone they arrive when MIRAJ is on the Home Screen (iOS 16.4 or later), even when the app is closed. You can turn them off here.')}</p><p class="ht p13">${T('To ring on time, the titles and times of your reminders for the next days go to the MIRAJ server. Nothing else leaves your phone.')}</p>
     ${ntfOk() ? `<div class="chips"><button class="chip${S.ntf ? ' on' : ''}" data-act="ntfOn" aria-pressed="${!!S.ntf}">${T('Task reminders')}</button>${S.ntf ? `<button class="chip${S.ntfAg ? ' on' : ''}" data-act="ntfAg" aria-pressed="${!!S.ntfAg}">${T('My agenda')}</button>` : ''}</div>` : ''}
     <button class="seg" data-act="ntfOn">${!ntfOk() ? T('Allow notifications') : S.ntf ? T('Turn off notifications') : T('Turn on notifications')}</button><span class="ht small saved" id="ntfMsg" role="status"></span>
-    ${divider}${lab('IDEA · ALSO IN YOUR CALENDAR', 'h3')}<p class="ht p13">${T('For reminders that ring even when MIRAJ is closed, add them to your iPhone Calendar too. Nothing leaves your phone.')}</p>
+    ${divider}${lab('IDEA · ALSO IN YOUR CALENDAR', 'h3')}<p class="ht p13">${T('You can also add your reminders to your iPhone Calendar. Nothing leaves your phone.')}</p>
     <div class="ht ql">Remind me of</div><div class="chips">${tog('routine', 'My routine')}${tog('tasks', 'Task reminders')}${tog('moon', 'Moon phases')}${cyc() ? tog('seasons', 'Body seasons') : ''}${tog('dates', 'Fixed dates')}</div>
     ${ro.routine && titles.length ? `<details class="remd"><summary class="ht ql">${T('Choose routine items ({0} of {1})', titles.length - titles.filter(t => ro.skip.includes(t)).length, titles.length)}</summary><div class="chips">${titles.map(t => `<button class="chip${ro.skip.includes(t) ? '' : ' on'}" data-act="remskip" data-t="${esc(t)}" aria-pressed="${!ro.skip.includes(t)}">${esc(t)}</button>`).join('')}</div></details>` : ''}
     <p class="ht p13">${T(cyc() ? 'Routine items ring at their time. Moon phases, body seasons and fixed dates ring at 08:00 on the day; fixed dates also one week before.' : 'Routine items ring at their time. Moon phases and fixed dates ring at 08:00 on the day; fixed dates also one week before.')}</p>
@@ -1245,6 +1245,14 @@ function renderSettings() {
     ${lab('TIME ZONE', 'h3')}<p class="ht p13">${esc(T('Following this iPhone: {0} ({1}). When you travel, the Moon and your day follow the phone’s clock.', tz, tzs))}</p>`);
   h += card(`${lab('MOON VIEW')}<p class="ht p13">South of the equator, the Moon’s lit side shows on the opposite side: a waxing Moon is lit on the left.</p><div class="g3">${seg('hemi', 'auto', S.hemi || 'auto', T('Auto'))}${seg('hemi', 'N', S.hemi, T('Northern sky'))}${seg('hemi', 'S', S.hemi, T('Southern sky'))}</div>
     ${S.hemi === 'N' || S.hemi === 'S' ? '' : `<p class="ht p13">${esc(T('Auto follows your place: {0}.', T(southAuto() ? 'Southern sky' : 'Northern sky')))}</p>`}`);
+  const cl = cloud();
+  h += foldCard('cloud', 'CLOUD COPY', esc(cl ? (cl.at ? T('On. Last saved {0}.', fmt(new Date(cl.at), {day: 'numeric', month: 'long'}) + ' ' + hm(mins(new Date(cl.at)))) : T('On.')) : T('Off. Keep a locked copy with a secret phrase.')),
+    cl ? `<p class="ht p13">${T('Your MIRAJ is saved in the cloud, locked with your secret phrase, a few seconds after each change. On a new device, choose Restore from the cloud and type the same phrase.')}</p>
+      <div class="g2"><button class="btn" data-act="cloudPut">${T('Save now')}</button><button class="seg" data-act="cloudOff">${T('Turn off')}</button></div><span class="ht small saved" id="cloudMsg" role="status"></span>`
+    : `<p class="ht p13">${T('Choose a secret phrase. Your data is locked with it on this device before it leaves, so nobody else can read it, not even the people who made MIRAJ. On a new device, type the same phrase to bring everything back.')}</p>
+      <p class="ht p13">${T('If you forget the phrase, the copy cannot be opened. Use at least 3 words and keep the phrase somewhere safe.')}</p>
+      <input id="cloudP1" class="field" type="password" autocomplete="new-password" autocapitalize="none" placeholder="${esc(T('Your secret phrase'))}"><input id="cloudP2" class="field" type="password" autocomplete="new-password" autocapitalize="none" placeholder="${esc(T('Type it again'))}">
+      <div class="g2"><button class="btn" data-act="cloudOn">${T('Turn on')}</button><button class="seg" data-act="cloudAsk">${T('Restore from the cloud')}</button></div><span class="ht small saved" id="cloudMsg" role="status"></span>`);
   h += card(`${lab('YOUR DATA')}<p class="ht p14">${esc(T('On this iPhone: {0} tasks, {1} nights, {2} weeks, {3} Moon notes.', nT, nA, nW, nN))} ${meta.lastBackup ? esc(T('Last backup: {0}.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long', year: 'numeric'}))) : T('No backup saved yet.')}</p>
     <p class="ht p13">Save a backup now and then: if MIRAJ is removed from the Home Screen, its data goes with it. A backup is one small file you can keep in Files or iCloud Drive.</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="pick">Restore a backup</button></div><span class="ht small saved" id="dataMsg" role="status"></span>
@@ -1553,8 +1561,9 @@ function backupCard() {
   return card(`${lab('YOUR MONTHLY BACKUP')}<p class="ht p14">${meta.lastBackup ? esc(T('Your last backup was on {0}. Save a new one to keep your notes, seeds and letters safe.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long'}))) : T('Your notes, seeds and letters live only on this iPhone. Save a backup to keep them safe.')}</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="bkLater">${T('In a week')}</button></div>`);
 }
+const backupData = (stamp = new Date()) => ({app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null});
 async function backup() {
-  const stamp = new Date(), data = {app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null};
+  const stamp = new Date(), data = backupData(stamp);
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
   let done = false;
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'MIRAJ backup'}); done = true; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -1622,6 +1631,11 @@ const ACT = {
   yearSave: () => yearSave(),
   bkLater: () => { meta.bkLater = ymd(add(now, 7)); save(); render(); },
   ntfOn: () => ntfToggle(),
+  cloudOn: () => cloudOn(),
+  cloudOff: () => cloudOff(),
+  cloudPut: () => cloudPut(true),
+  cloudAsk: () => cloudAsk(),
+  cloudGet: () => cloudGet(),
   ntfAg: () => { S.ntfAg = !S.ntfAg; save(); renderSettings(); },
   del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast(T('Task deleted.'), T('Undo'), () => { tasks[id] = t; save(); renderPlan(); }); },
   clearDone: () => { const gone = Object.entries(tasks).filter(([, t]) => t.done); for (const [id] of gone) delete tasks[id]; save(); renderPlan(); toast(T(gone.length === 1 ? '{0} done task cleared.' : '{0} done tasks cleared.', gone.length), T('Undo'), () => { for (const [id, t] of gone) tasks[id] = t; save(); renderPlan(); }); },
@@ -1756,19 +1770,124 @@ async function ntfToggle() {
   if (S.ntf && ntfOk()) { S.ntf = false; save(); renderSettings(); return; }
   let p = Notification.permission;
   if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
-  if (p === 'granted') { S.ntf = true; save(); renderSettings(); notify('MIRAJ', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }
+  if (p === 'granted') { S.ntf = true; save(); renderSettings(); pushSync(true); notify('MIRAJ', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }
   else flash('#ntfMsg', T('Notifications are blocked. Allow them in iPhone Settings › Notifications › MIRAJ.'));
 }
 function ntfTick() {
+  pushSync();
   if (!S.ntf || !ntfOk()) return;
-  const t0 = Date.now(), sent = meta.ntf || (meta.ntf = {}), out = [];
-  for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MIRAJ plan.'), 'plan']); }
-  if (S.ntfAg) { const d = new Date(), mm = mins(d); for (const x of agenda(d)) { const key = 'a' + ymd(d) + x.t + hash(x.x); if (x.t <= mm && mm - x.t <= 10 && !sent[key]) out.push([key, x.x, x.n || T('From your agenda today.'), 'day']); } }
+  const t0 = Date.now(), sent = meta.ntf || (meta.ntf = {}), out = [], viaServer = pushOn();
+  if (!viaServer) for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(), key = 't' + id + t.rem; if (at <= t0 && t0 - at < 6 * 36e5 && !sent[key]) out.push([key, T('Reminder: {0}', t.title), t.goal || T('A task from your MIRAJ plan.'), 'plan']); }
+  if (S.ntfAg && !viaServer) { const d = new Date(), mm = mins(d); for (const x of agenda(d)) { const key = 'a' + ymd(d) + x.t + hash(x.x); if (x.t <= mm && mm - x.t <= 10 && !sent[key]) out.push([key, x.x, x.n || T('From your agenda today.'), 'day']); } }
   if (backupDue() && !sent['bk' + ymd(new Date())] && new Date().getHours() >= 9) out.push(['bk' + ymd(new Date()), T('Time for your monthly backup'), T('Open MIRAJ › Today to save it.'), 'today']);
   if (!out.length) return;
   for (const [key, title, body, v] of out) { sent[key] = t0; notify(title, body, v, key); }
   for (const k of Object.keys(sent)) if (t0 - sent[k] > 3 * 864e5) delete sent[k];
   save();
+}
+/* ---------- the MIRAJ server: reminders that arrive with the app closed, and the locked cloud copy ---------- */
+const API = 'https://miraj-api.rajdrayang.workers.dev';
+const VAPID = 'BA06-lKPmFdRzcx2EOAMeP_7JhEUxfx4EAHVMyfNXtnSrWJUyilaEWuvAlifX-2T5I32A3Mpay1XjL7dJitGp_Q';
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0));
+const pushCan = () => 'serviceWorker' in navigator && 'PushManager' in window && ntfOk();
+const pushOn = () => !!(meta.push && meta.push.ok && S.ntf && pushCan());
+/* what the server should ring: task reminders and, if chosen, the agenda of the next 7 days */
+function pushItems() {
+  const t0 = Date.now(), L = [];
+  for (const [id, t] of Object.entries(tasks)) if (t && !t.done && t.rem) { const at = new Date(t.rem).getTime(); if (at > t0 && at < t0 + 35 * 864e5) L.push({at, t: T('Reminder: {0}', t.title), b: t.goal || T('A task from your MIRAJ plan.'), v: 'plan', k: 't' + id + t.rem}); }
+  if (S.ntfAg) for (let i = 0; i < 7; i++) { const d = add(new Date(), i), d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); for (const x of agenda(d)) { const at = d0 + x.t * 6e4; if (at > t0) L.push({at, t: x.x, b: x.n || T('From your agenda today.'), v: 'day', k: 'a' + ymd(d) + x.t + hash(x.x)}); } }
+  return L.sort((a, b) => a.at - b.at).slice(0, 300);
+}
+let pushBusy = false;
+async function pushSync(force) {
+  if (pushBusy || !navigator.onLine) return;
+  const p = meta.push || {};
+  if (!S.ntf || !pushCan()) { if (p.id && p.ok) { pushBusy = true; try { await fetch(API + '/push/' + p.id, {method: 'DELETE'}); p.ok = false; meta.push = p; save(); } catch (e) {} pushBusy = false; } return; }
+  const items = pushItems(), h = hash(JSON.stringify(items) + S.lang);
+  if (!force && p.ok && p.h === h && Date.now() - (p.at || 0) < 12 * 36e5) return;
+  pushBusy = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(VAPID)});
+    const id = p.id || b64u(crypto.getRandomValues(new Uint8Array(18)));
+    const r = await fetch(API + '/push/' + id, {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({sub: sub.toJSON(), items, lang: S.lang})});
+    meta.push = r.ok ? {id, ok: true, h, at: Date.now()} : {id, ok: false};
+  } catch (e) { meta.push = Object.assign(p, {ok: false}); }
+  pushBusy = false;
+  try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); } catch (e) {}
+}
+
+const say = (id, txt) => { const e = $(id); if (e) e.textContent = txt; };
+/* the cloud copy: locked on this device with the person's secret phrase before it leaves */
+var VKEY = 'miraj-cloud';
+const cloud = () => { try { return JSON.parse(localStorage.getItem(VKEY) || 'null'); } catch (e) { return null; } };
+const phraseNorm = x => String(x || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+async function cloudKeys(phrase) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(phraseNorm(phrase)), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('miraj-cloud-v1'), iterations: 310000}, base, 512));
+  return {k: b64u(bits.slice(0, 32)), id: [...bits.slice(32)].map(x => x.toString(16).padStart(2, '0')).join('')};
+}
+const aesKey = (k, use) => crypto.subtle.importKey('raw', unb64u(k), 'AES-GCM', false, [use]);
+var cloudT = 0, cloudBusy = false;
+function cloudSoon() { const c = cloud(); if (!c) return; clearTimeout(cloudT); cloudT = setTimeout(() => cloudPut(), 15000); }
+async function cloudPut(show) {
+  const c = cloud(); if (!c || cloudBusy) return false;
+  if (!navigator.onLine) { if (show) say('#cloudMsg', T('You are offline. The copy will be saved when you are back online.')); return false; }
+  cloudBusy = true; let ok = false;
+  try {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aesKey(c.k, 'encrypt'), new TextEncoder().encode(JSON.stringify(backupData())));
+    const r = await fetch(API + '/vault/' + c.id, {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({v: 1, iv: b64u(iv), ct: b64u(ct)})});
+    ok = r.ok; if (ok) { c.at = new Date().toISOString(); localStorage.setItem(VKEY, JSON.stringify(c)); }
+  } catch (e) {}
+  cloudBusy = false;
+  if (show) { if (ok) { if (view === 'settings') renderSettings(); say('#cloudMsg', T('Saved in the cloud ✓')); } else say('#cloudMsg', T('Could not reach the cloud. Try again in a moment.')); }
+  return ok;
+}
+async function cloudOn() {
+  const a = $('#cloudP1'), b = $('#cloudP2'), p = a ? a.value : '';
+  if (phraseNorm(p).length < 16 || phraseNorm(p).split(' ').length < 3) { say('#cloudMsg', T('Choose a phrase of at least 3 words and 16 letters.')); return; }
+  if (!b || phraseNorm(b.value) !== phraseNorm(p)) { say('#cloudMsg', T('The two phrases are not the same.')); return; }
+  say('#cloudMsg', T('Locking your copy…'));
+  const k = await cloudKeys(p);
+  localStorage.setItem(VKEY, JSON.stringify({id: k.id, k: k.k, at: null}));
+  if (await cloudPut()) { renderSettings(); say('#cloudMsg', T('Cloud copy on ✓ Keep your phrase safe: without it the copy cannot be opened.')); }
+  else { localStorage.removeItem(VKEY); say('#cloudMsg', T('Could not reach the cloud. Try again in a moment.')); }
+}
+async function cloudOff() {
+  const c = cloud(); if (!c) return;
+  if (!confirm(T('Turn off the cloud copy and delete it from the cloud? Your data stays on this device.'))) return;
+  try { await fetch(API + '/vault/' + c.id, {method: 'DELETE'}); } catch (e) {}
+  localStorage.removeItem(VKEY); renderSettings(); say('#cloudMsg', T('Cloud copy turned off and deleted.'));
+}
+function cloudAsk() {
+  veil(`<div class="glow sgl" aria-hidden="true">☁</div><div class="ht lab">${T('RESTORE FROM THE CLOUD')}</div><p class="ht p14">${T('Type the secret phrase you chose when you turned on the cloud copy.')}</p>
+    <input id="cloudPR" class="field" type="password" autocomplete="current-password" autocapitalize="none" placeholder="${esc(T('Your secret phrase'))}">
+    <div class="g2"><button class="btn" data-act="cloudGet">${T('Restore')}</button><button class="seg" data-act="veilX">${T('Close')}</button></div><span class="ht small saved" id="cloudRMsg" role="status"></span>`, 'help');
+  const f = $('#cloudPR'); if (f) f.focus();
+}
+async function cloudGet() {
+  const f = $('#cloudPR'), p = f ? f.value : '';
+  if (!phraseNorm(p)) { say('#cloudRMsg', T('Type your secret phrase.')); return; }
+  if (!navigator.onLine) { say('#cloudRMsg', T('You are offline. Connect to the internet and try again.')); return; }
+  say('#cloudRMsg', T('Opening your copy…'));
+  let j = null, why = 'Could not reach the cloud. Try again in a moment.';
+  try {
+    const k = await cloudKeys(p), r = await fetch(API + '/vault/' + k.id);
+    if (r.status === 404) why = 'No cloud copy was found for this phrase. Check each word and try again.';
+    else if (r.ok) {
+      const o = await r.json();
+      try { j = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(o.iv)}, await aesKey(k.k, 'decrypt'), unb64u(o.ct)))); } catch (e) { why = 'This copy could not be opened with this phrase.'; }
+      if (j) localStorage.setItem(VKEY, JSON.stringify({id: k.id, k: k.k, at: o.at || null}));
+    }
+  } catch (e) {}
+  if (!j) { say('#cloudRMsg', T(why)); return; }
+  const lang0 = S.lang;
+  useBackup(j); save(); veilClose();
+  if (S.lang !== lang0) { location.reload(); return; }
+  $('#welcome').hidden = true; all(); toast(T('Your MIRAJ is back ✓'));
 }
 function tick() {
   updReload(); ntfTick();
@@ -1781,7 +1900,7 @@ function tick() {
   if (newDay || wasN !== N || ((view === 'today' || view === 'day') && !ui.ag)) render();
 }
 setInterval(tick, 20000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) updReload(); else tick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { updReload(); pushSync(); if (cloud() && cloudT) { clearTimeout(cloudT); cloudT = 0; cloudPut(); } } else tick(); });
 document.addEventListener('focusout', () => setTimeout(updReload, 400));
 
 /* ---------- first run ---------- */
@@ -1823,7 +1942,7 @@ function wRender() {
       <p class="ht lead"><span>Where light meets reflection,</span><br><span>creation remembers itself.</span></p>
       <p class="ht p14"><span>All in this planet reflects tools for us to tune</span><br><span>into the highest frequencies and experiences,</span><br><span>our true nature.</span></p>
       <p class="ht p14">Align yourself with your inner universe and naturally the universe aligns with you.</p><p class="ht lab wWel">Welcome to MIRAJ</p></div>
-      <button class="btn" data-act="wNext">Start fresh</button><button class="seg" data-act="pick">I have a profile or a backup</button>`;
+      <button class="btn" data-act="wNext">Start fresh</button><button class="seg" data-act="pick">I have a profile or a backup</button><button class="linkbtn wCloud" data-act="cloudAsk">${T('Restore from the cloud with my secret phrase')}</button>`;
     return;
   }
   const head = `<div class="wSmall">${MERKABA}</div><div class="wProg" aria-label="${T('Step {0} of {1}', i, n)}">${L.slice(1).map((_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('')}</div>`;
