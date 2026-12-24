@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.14 · 24 Dec 2026';
+const APP_VERSION = '1.15 · 24 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -273,9 +273,11 @@ function skyLinks(t) {
 
 /* ---------- the crystal Moon and the serpent ---------- */
 function heroSvg(p, c, idp) {
-  const moonOnly = !cyc(), cx = 195, cy = 150, R = 82, n = moonOnly ? 30 : S.len, f1 = v => v.toFixed(1);
-  if (moonOnly) c = Math.min(30, Math.floor(p * 29.53) + 1);
-  const dcol = d => moonOnly ? '#CDBAF7' : scol(d);
+  // the serpent follows the calendar month: one point per day, day 1 at the top, clockwise like a clock
+  const moonOnly = !cyc(), cx = 195, cy = 150, R = 82, f1 = v => v.toFixed(1);
+  const Y = now.getFullYear(), Mo = now.getMonth(), n = new Date(Y, Mo + 1, 0).getDate();
+  c = now.getDate();
+  const dcol = d => moonOnly ? '#CDBAF7' : scol(cday(new Date(Y, Mo, d, 12)));
   const ring = (k, r, off) => Array.from({length: k}, (_, i) => { const a = (i + off) / k * 2 * Math.PI; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
   const r1 = ring(8, R * .36, .25), r2 = ring(16, R * .7, 0), r3 = ring(32, R, .5);
   const pal = ['#FFFFFF','#F7EDFB','#E9DDFB','#DCE6FD','#FBE3F0','#E2F7F2','#D9DBF8','#FFFFFF','#EEE6FF','#E6F3FF'];
@@ -323,7 +325,7 @@ function heroSvg(p, c, idp) {
       <circle cx="20" cy="-1.3" r=".45" fill="#2F3D7A"/><circle cx="20" cy="1.3" r=".45" fill="#2F3D7A"/><path d="M8 -2 l1 -1.6 1 1.6 -1 1.6z" fill="#FFFFFF"/></g>`;
   }
   const pct = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
-  const label = T('The Moon as a crystal, {0}% lit', pct) + (c ? (moonOnly ? T(', circled by a glowing serpent that grows through the lunar month; its head is on Moon day {0}', c) : T(', circled by a glowing serpent that grows through your cycle; its head is on cycle day {0} and it closes the circle on day {1}', c, n)) : '');
+  const label = T('The Moon as a crystal, {0}% lit', pct) + T(', circled by a glowing serpent that grows through the month; its head is on day {0} of {1}', c, n);
   return `<svg class="hero" viewBox="0 0 390 300" role="img" aria-label="${esc(label)}">
     <defs><clipPath id="${idp}Lit"><path d="${litPath(p, R, cx, cy)}"${flip(cx)}/></clipPath></defs>
     <circle cx="195" cy="150" r="128" fill="url(#mjGlow)" opacity="${N ? .55 : .9}"/>
