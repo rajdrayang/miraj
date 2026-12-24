@@ -432,8 +432,8 @@ function ritualCard(d) {
   const mine = r.mine ? `<p class="ht p14 ritme">✦ ${esc(T(r.full ? 'This Full Moon is in {0}, your Sun sign: your personal Full Moon of the year. A strong moment to release what no longer fits who you are becoming.' : 'This New Moon is in {0}, your Sun sign: your personal New Moon of the year. A strong moment to plant the intentions of your new year.', sgn(r.s)))}</p>` : '';
   return `<details class="glass card fold ritc" data-fold="rit"${ui.fold.rit ? ' open' : ''}><div class="shine" aria-hidden="true"></div><summary>${icon}
     <span class="ht ttl ritt">${esc(T(head, r.dd))}</span>${r.mine ? `<span class="ht lab2">${T(r.full ? 'YOUR PERSONAL FULL MOON' : 'YOUR PERSONAL NEW MOON')}</span>` : ''}
-    <span class="ht it refl">${esc(R.intro)}</span><span class="ht small">${when}</span><span class="ht it wtap">${T('Tap to explore the ritual')}</span></summary>
-    <div class="wbody">${mine}<ol class="ht tl ritl">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ht p13">${esc(R.close)}</p></div></details>`;
+    <span class="ht it refl">${esc(R.intro)}</span><span class="ht it wtap">${T('Tap to explore the ritual')}</span></summary>
+    <div class="wbody"><p class="ht small ritwhen">${when}</p>${mine}<ol class="ht tl ritl">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ht p13">${esc(R.close)}</p></div></details>`;
 }
 /* reminders for the Full Moon in your Sun sign: three days before and on the day, at 9:00 */
 function ritualItems(from, days) {
@@ -457,7 +457,8 @@ function renderToday() {
   <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p></div><div class="cards">`;
   // the turning points of the year: the day before and on the day, always first
   try { h += wheelToday(now); } catch (e) { console.error(e); }
-  // New and Full Moon rituals
+  // Reflection, then the New and Full Moon rituals
+  h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
   try { h += ritualCard(now); } catch (e) { console.error(e); }
   // 28-day review ready
   if (insDay() > 28) h += `<a class="glass card rowc wk" href="#insight"><div class="shine" aria-hidden="true"></div><div class="sunorb" aria-hidden="true">✦</div><div><div class="ht ttl h3">Your 28 days are complete</div><div class="ht p13">See what happened in these four weeks, and what to expand, change or improve.</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
@@ -466,8 +467,6 @@ function renderToday() {
     const set = (weekly[ymd(now)] || {}).agDays || [];
     h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Organise your week</div><div class="ht p13">${set.length ? T('Next week’s agenda: {0} of 7 days set. Tap to finish your weekly review.', set.length) : T('Today is for action and organisation: review the week and set the agenda of the next one.')}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
   }
-  // Reflection
-  h += card(`${MERKABA}${lab('REFLECTION')}<p class="ht it refl">${esc(rf.phrase)}</p><p class="ht refq">${esc(rf.q)}</p>`, 'center');
   // a sealed letter that opens today, the turning points of the year, and an echo of an earlier Moon
   h += backupCard() + letterToday() + echoCard(now);
   // Day of the planet
@@ -567,19 +566,19 @@ const axDay = () => mins(now) < 240 ? add(now, -1) : now;
 function renderAxis() {
   const d = axDay(), k = ymd(d), a = axis[k] || {}, m = mphase(d), pl = PLANETS[d.getDay()], c = cday(d), s = season(c), clar = a.clarity || 0;
   let h = pageHead('AXIS · NIGHTLY CHECK-IN', 'Tonight’s Axis', 'Observing inside to expand outside') + '<div class="cards">';
-  h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="${T('Clarity {0}, {1}', n, MJ.CLAR[n - 1])}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
-    <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
   h += breathCard();
   // three practices to slow down: body, speech, mind
   const RL = MJ.RELAX, ri = mod(dn(d), 7);
   h += card(`${lab('SLOW DOWN · THREE PRACTICES')}${[['BODY', '✦', RL.body], ['SPEECH', '☽', RL.speech], ['MIND', '✧', RL.mind]].map(([l, g, L]) => `<div class="wprac"><span class="glow pi" aria-hidden="true">${g}</span><span class="pt"><span class="ht lab">${T(l)}</span><span class="ht p14">${esc(L[mod(ri + l.length, L.length)])}</span></span></div>`).join('')}`, 'relax');
+  h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="${T('Clarity {0}, {1}', n, MJ.CLAR[n - 1])}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
+    <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
   // tonight's questions: once saved, the box folds to a short summary
   if (a.qsaved && !ui.axEdit) h += card(`<div class="rowsb">${lab('TONIGHT’S QUESTIONS')}<span class="ht savedok">${esc(T('Saved ✓ {0}', hm(mins(new Date(a.qsaved)))))}</span></div>
     ${MJ.AXQ.filter(([f]) => (a[f] || '').trim()).map(([f, q]) => `<p class="ht small">${esc(q)}</p><p class="ht p14 clip2">${esc(a[f])}</p>`).join('')}<button class="linkbtn" data-act="axEdit">${T('Edit')}</button>`, 'axdone');
   else h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
-  const sun = isReview(d);
-  h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? T('Today is your review day: look back at the week and set the next one.') : T('{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week.', WD[+S.rday || 0])}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
+  const sun = isReview(d), toRev = mod((+S.rday || 0) - d.getDay(), 7);
+  if (toRev <= 2) h += `<a class="glass card rowc wk" href="#weekly"><div class="shine" aria-hidden="true"></div><div class="ship">${SHIP}</div><div><div class="ht ttl h3">Weekly review</div><div class="ht p13">${sun ? T('Today is your review day: look back at the week and set the next one.') : T('{0} is your day of action and organisation: habits, how you felt, lessons and the agenda of the next week.', WD[+S.rday || 0])}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
   h += '</div>';
   $('#v-axis').innerHTML = h;
 }
@@ -850,11 +849,12 @@ function renderInsight() {
   h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${T('{0} of 3 done', Math.min(n, 3))}">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
     ${n >= 3 ? `<p class="ht it msg">${esc(rw)}</p><p class="ht p13">${T('You did {0} things today. Take your reward: you earned it.', n)}</p><button class="${j.rw ? 'seg' : 'btn'}" data-act="reward" aria-pressed="${!!j.rw}">${j.rw ? 'Reward taken ✓' : 'I took my reward'}</button>`
       : `<p class="ht p14">${T(3 - n === 1 ? 'Finish {0} more thing today to unlock a reward: a task in Plan, a practice in Axis, or a play above.' : 'Finish {0} more things today to unlock a reward: a task in Plan, a practice in Axis, or a play above.', 3 - n)}</p>`}`);
+  h += journeyLink();
   const L = 2 * Math.PI * 34, pct = Math.min(day, 28) / 28;
   h += card(`${lab('YOUR 28-DAY CYCLE')}<div class="cyc"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="34" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="7"/><circle cx="44" cy="44" r="34" fill="none" stroke="url(#mjRingG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(pct * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" text-anchor="middle" class="svgt2">${day}/28</text></svg>
     <p class="ht p14">${esc(T('Every 28 days, MIRAJ shows what happened in these weeks, and what to expand, change or improve. Your review opens on {0}.', fmt(add(end, 1), {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '')))}</p></div>
     <details class="remd"><summary class="ht ql">Your patterns so far</summary>${patterns(ymd(st), null).replace(/<section class="glass card[^"]*">/g, '<div class="sub">').replace(/<\/section>/g, '</div>').replace(/<div class="shine" aria-hidden="true"><\/div>/g, '')}</details>`);
-  h += journeyLink() + '</div>';
+  h += '</div>';
   $('#v-insight').innerHTML = h;
 }
 
@@ -1357,7 +1357,11 @@ function skyPoints() {
   for (let i = 0; i <= 72; i++) { const l = i * 5 * Math.PI / 180, ra = norm(Math.atan2(Math.sin(l) * Math.cos(eps), Math.cos(l)) * 180 / Math.PI) / 15, dec = Math.asin(Math.sin(eps) * Math.sin(l)) * 180 / Math.PI, h = A.Horizon(t, ob, ra, dec, null); ecl.push(v(h.altitude, h.azimuth)); }
   let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const stars = Array.from({length: 150}, () => { const y = rnd() * 2 - 1, a = rnd() * 6.283, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a), rnd()]; });
-  return {pl, ecl, stars, L};
+  // the 12 zodiac constellations, from their real stars
+  const cons = Object.entries(MJ.CONST).map(([k, c]) => { const st = c.s.map(([ra, dec]) => { const h = A.Horizon(t, ob, ra, dec, null); return v(h.altitude, h.azimuth); });
+    const m = st.reduce((a, q) => [a[0] + q[0], a[1] + q[1], a[2] + q[2]], [0, 0, 0]), n = Math.hypot(...m) || 1, c0 = m.map(x => x / n);
+    return {k, st, l: c.l, c: c0, alt: Math.asin(c0[1]) * 180 / Math.PI}; });
+  return {pl, ecl, stars, L, cons};
 }
 function skyDraw() {
   const cv = $('#skyCv'); if (!cv || !SK.pts) return;
@@ -1384,6 +1388,21 @@ function skyDraw() {
   // stars
   for (const s of SK.pts.stars) { const [x, y, z] = P3(s); if (z < 0) continue; g.globalAlpha = .25 + s[3] * .6 * (z + .2); g.fillStyle = N ? '#FFFFFF' : '#8F7FE0'; g.beginPath(); g.arc(x, y, .6 + s[3] * 1.1, 0, 7); g.fill(); }
   g.globalAlpha = 1;
+  // constellations: lines, stars and names
+  SK.chit = [];
+  for (const c of SK.pts.cons) {
+    const sel = SK.sel === 'c:' + c.k, P_ = c.st.map(P3), [lx, ly, lz] = P3(c.c);
+    const vis = lz > -.15; if (!vis && !sel) continue;
+    const fade = lz < 0 ? .35 : 1;
+    g.lineWidth = sel ? 1.6 : .9; g.strokeStyle = C(sel ? 'rgba(229,139,208,.95)' : N ? 'rgba(205,186,247,.55)' : 'rgba(106,79,200,.35)'); g.globalAlpha = fade;
+    g.beginPath(); for (const [a, b] of c.l) { g.moveTo(P_[a][0], P_[a][1]); g.lineTo(P_[b][0], P_[b][1]); } g.stroke();
+    g.fillStyle = sel ? '#FFFFFF' : N ? '#F4F1FF' : '#6A4FC8';
+    for (const [x, y] of P_) { if (sel) { const gl = g.createRadialGradient(x, y, 0, x, y, 6); gl.addColorStop(0, 'rgba(255,255,255,.95)'); gl.addColorStop(1, 'rgba(229,139,208,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; }
+      g.beginPath(); g.arc(x, y, sel ? 2 : 1.4, 0, 7); g.fill(); }
+    g.font = `${sel ? 600 : 500} 10px Jost, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C(sel ? '#E58BD0' : N ? 'rgba(244,241,255,.8)' : 'rgba(69,78,147,.75)');
+    g.fillText(ZGLY[MJ.SIGNS.indexOf(c.k)] + ' ' + up(sgn(c.k)), lx, ly - 12);
+    g.globalAlpha = 1; if (lz > -.15) SK.chit.push(['c:' + c.k, lx, ly - 6]);
+  }
   // cardinal points
   g.font = '600 12px Jost, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]].forEach((p, i) => { const [x, y, z] = P3(p.map(v => v * 1.08)); g.globalAlpha = z < 0 ? .35 : 1; g.fillStyle = ink; g.fillText(MJ.CARD4[i], x, y); });
@@ -1409,6 +1428,10 @@ function skyLoop() {
 function skyPanel() {
   const k = SK.sel, nt = natal();
   if (!k) return `<p class="ht p13">${T('Tap a planet in the sky or in your chart.')}</p>`;
+  if (k.startsWith('c:')) { const q = k.slice(2), c = MJ.CONST[q], p = SK.pts.cons.find(x => x.k === q);
+    return `<div class="row1"><span class="glow sg" aria-hidden="true">${ZGLY[MJ.SIGNS.indexOf(q)]}</span><h3 class="ht ttl h3">${esc(T('The constellation of {0}', sgn(q)))}</h3></div>
+    <p class="ht small">${esc(p.alt >= 0 ? T('Now {0}° above the horizon.', Math.round(p.alt)) : T('Now below the horizon.'))}</p>
+    <div class="ht lab2">${T('MEANING')}</div><p class="ht p14">${esc(c.mean)}</p><div class="ht lab2">${T('MYTH')}</div><p class="ht it msg">${esc(c.myth)}</p>`; }
   if (k.startsWith('n:')) { const q = k.slice(2), l = nt[q], Np = MJ.NP[q]; return `<div class="row1"><span class="glow sg" aria-hidden="true">${GLY[q]}</span><h3 class="ht ttl h3">${esc(T('YOUR NATAL {0}', up(SKYP.includes(q) ? pln(q) : Np.name)))}</h3></div><p class="ht p14">${esc(T('In {0}, in your house {1}: {2}.', sgn(signOf(l)), houseOf(l, nt), MJ.HOUSES[houseOf(l, nt) - 1]))}</p><p class="ht p13">${esc(Np.theme)}</p>`; }
   const p = SK.pts.pl.find(x => x.k === k), Tp = MJ.TP[k], hs = nt ? houseOf(p.lon, nt) : null;
   let h = `<div class="row1"><span class="glow sg" aria-hidden="true">${GLY[k]}</span><h3 class="ht ttl h3">${esc(T('{0} in {1}', pln(k), sgn(signOf(p.lon))))}</h3></div>
@@ -1448,9 +1471,10 @@ function renderSky() {
   const sun = SK.pts.pl.find(p => p.k === 'Sun'); if (!SK.at) { SK.yaw = -(sun.alt > 0 ? sun.az : SK.pts.pl[1].az) * Math.PI / 180; SK.at = 1; }
   const L = SK.pts.L;
   const back = `<a class="ht link skyback" href="#today">‹ ${T('Back to Today')}</a>`;
-  let h = back + pageHead('TODAY · YOUR COSMOS', 'The sky now', 'Turn the sky with your finger. Tap a planet.') + '<div class="cards">';
+  let h = back + pageHead('TODAY · YOUR COSMOS', 'The sky now', 'Turn the sky with your finger. Tap a planet or a constellation.') + '<div class="cards">';
   h += card(`<div class="skywrap"><canvas id="skyCv" role="img" aria-label="${esc(T('The sky from your place, now'))}: ${esc(SK.pts.pl.filter(p => p.alt >= 0).map(p => pln(p.k)).join(', '))}"></canvas></div>
     <div class="chips skych">${SK.pts.pl.map(p => `<button class="chip${SK.sel === p.k ? ' on' : ''}" data-act="skySel" data-k="${p.k}" aria-pressed="${SK.sel === p.k}">${GLY[p.k]} ${esc(pln(p.k))}</button>`).join('')}</div>
+    <div class="ht lab2 skyclab">${T('CONSTELLATIONS')}</div><div class="chips skych skycc">${MJ.SIGNS.map((q, i) => `<button class="chip${SK.sel === 'c:' + q ? ' on' : ''}" data-act="skySel" data-k="c:${q}" aria-pressed="${SK.sel === 'c:' + q}" aria-label="${esc(T('The constellation of {0}', sgn(q)))}">${ZGLY[i]}</button>`).join('')}</div>
     <p class="ht small">${esc(T('Seen from {0}, {1}.', L.name || T('your place'), fmt(now, {day: 'numeric', month: 'short'}) + ' · ' + hm(mins(now))))}</p>
     <div class="skypanel" id="skyPanel">${skyPanel()}</div>`);
   h += card(`${lab('YOUR CHART × TODAY’S SKY')}<p class="ht p13">${T('Inside, your birth planets. Around them, today’s planets. Lines show where they meet.')}</p><div id="chartBox">${chartSvg()}</div>`);
@@ -1462,14 +1486,16 @@ function renderSky() {
   cv.onpointerup = e => {
     SK.drag = false; if (moved > 8) return;
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    const hit = (SK.hit || []).map(([k, hx, hy]) => [k, Math.hypot(hx - x, hy - y)]).sort((a, b) => a[1] - b[1])[0];
-    if (hit && hit[1] < 26) skySelect(hit[0]);
+    const near = L => (L || []).map(([k, hx, hy]) => [k, Math.hypot(hx - x, hy - y)]).sort((a, b) => a[1] - b[1])[0];
+    const hit = near(SK.hit), ch = near(SK.chit);
+    if (hit && hit[1] < 26) skySelect(hit[0]); else if (ch && ch[1] < 40) skySelect(ch[0]);
   };
   SK.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   skyDraw(); if (!SK.run && !SK.still) SK.run = requestAnimationFrame(skyLoop);
 }
-function skySelect(k) {
-  SK.sel = k; $('#skyPanel').innerHTML = skyPanel(); $('#chartBox').innerHTML = chartSvg();
+function skySelect(k, turn) {
+  SK.sel = k;
+  if (turn && k.startsWith('c:')) { const c = SK.pts.cons.find(x => x.k === k.slice(2)); if (c) { SK.yaw = Math.atan2(c.c[0], c.c[2]); SK.pitch = Math.max(-.2, Math.min(1.35, Math.atan2(c.c[1], Math.hypot(c.c[0], c.c[2])))); } } $('#skyPanel').innerHTML = skyPanel(); $('#chartBox').innerHTML = chartSvg();
   document.querySelectorAll('.skych .chip').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   skyDraw();
 }
@@ -1663,7 +1689,7 @@ const axRec = () => { const k = ymd(axDay()); return axis[k] || (axis[k] = {}); 
 const markSet = k => { const w = weekly[ymd(sunday(add(pd(k), -1)))] || (weekly[ymd(sunday(add(pd(k), -1)))] = {habits: {}, rates: {}}); w.agDays = [...new Set([...(w.agDays || []), k])]; };
 const wkRec = () => { const k = ymd(sunday(now)); return weekly[k] || (weekly[k] = {habits: {}, rates: {}}); };
 const ACT = {
-  skySel: b => skySelect(b.dataset.k),
+  skySel: b => skySelect(b.dataset.k, true),
   sky: b => { const i = +b.dataset.i; ui.sky = ui.sky === i ? -1 : i; renderToday(); const el = document.querySelector(`[data-act=sky][data-i="${i}"]`); if (el) el.focus({preventScroll: true}); },
   clar: b => { const a = axRec(); a.clarity = +b.dataset.n; a.saved = new Date().toISOString(); save(); renderAxis(); },
   prac: b => { const k = ymd(now), a = axis[k] || (axis[k] = {}), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = true; save(); renderPlan(); toast(T('Practice done.'), T('Undo'), () => { a.prac[i] = false; save(); renderPlan(); }); },

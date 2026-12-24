@@ -1167,15 +1167,15 @@ MJ.TOUR = [
   ['moon', '#v-moon .cards > :nth-child(1)', 'A LUA HOJE', 'A fase, o signo e quanto da Lua está iluminado, com o significado para o dia.'],
   ['moon', '#v-moon .cards > :nth-child(2)', 'SEU CORPO', 'O que a Lua favorece hoje para o seu corpo e a sua energia: onde focar e o que evitar.'],
   ['moon', '#v-moon .cards > section:has(#noteT)', 'NOTAS DA LUA', 'Perguntas para a Lua do dia e um espaço para os seus insights. Toque em Salvar ao terminar.'],
-  ['axis', '#v-axis .cards > :nth-child(1)', 'CLAREZA', 'Toda noite, dê uma nota de 1 a 5 para a sua clareza. Suas noites de clareza desenham um círculo na Sua Jornada.'],
-  ['axis', '#v-axis .cards > :nth-child(2)', 'RESPIRE COM A LUA', 'Um minuto de respiração guiada com tigelas tibetanas, no ritmo da Lua de hoje.'],
+  ['axis', '#v-axis .cards > :nth-child(1)', 'RESPIRE COM A LUA', 'Um minuto de respiração guiada com tigelas tibetanas, no ritmo da Lua de hoje.'],
   ['axis', '#v-axis .relax', 'DESACELERAR', 'Três práticas para acalmar o corpo, a mente e o coração antes de dormir.'],
+  ['axis', '#v-axis .cards > section:has(.orbs)', 'CLAREZA', 'Toda noite, dê uma nota de 1 a 5 para a sua clareza. Suas noites de clareza desenham um círculo na Sua Jornada.'],
   ['axis', '#v-axis .cards > :nth-child(4)', 'PERGUNTAS DA NOITE', 'Três perguntas para fechar o dia. Escreva as respostas e toque em Salvar.'],
   ['axis', '#v-axis a[href="#weekly"]', 'REVISÃO SEMANAL', 'Uma vez por semana: seus hábitos, o que funcionou e o que você quer para a próxima semana.'],
   ['insight', '#v-insight .cards > :nth-child(1)', 'JOGO DE HOJE', 'Quatro pequenos jogos de presença, alegria e gratidão. Marque cada um enquanto brinca.'],
   ['insight', '#v-insight .cards > :nth-child(2)', 'RECOMPENSA DE HOJE', 'Termine três coisas hoje para desbloquear uma pequena recompensa.'],
-  ['insight', '#v-insight .cards > :nth-child(3)', 'SEU CICLO DE 28 DIAS', 'A cada 28 dias, o MIRAJ mostra o que você viveu nesse tempo.'],
   ['insight', '#v-insight a[href="#journey"]', 'SUA JORNADA', 'A roda do ano, os seus círculos, o seu Livro das Luas e cartas para o seu eu do futuro.'],
+  ['insight', '#v-insight .cards > section:has(.cyc)', 'SEU CICLO DE 28 DIAS', 'A cada 28 dias, o MIRAJ mostra o que você viveu nesse tempo.'],
   ['settings', '#v-settings .cards > :first-child', 'AJUSTES', 'Idioma, notificações, sobre você, cores, a sua cópia na nuvem e os seus backups ficam aqui.']
 ];
 MJ.HELP = {
@@ -1325,3 +1325,20 @@ MJ.RITUAL = {
     close: 'Descanse cedo esta noite: a Lua Nova pede delicadeza.'}
 };
 }
+
+if (window.MJ_LANG === 'pt') {
+  const C = MJ.CONST, P_ = (k, mean, myth) => { C[k].mean = mean; C[k].myth = myth; };
+  P_('Aries', 'O Carneiro: a primeira faísca do zodíaco. Coragem, começos, a vontade de ir na frente.', 'O carneiro de ouro enviado para salvar Frixo e Hele. Ele os levou voando sobre o mar; seu velo de ouro foi depois buscado por Jasão e os Argonautas.');
+  P_('Taurus', 'O Touro: força estável, o corpo, a beleza e o que cresce devagar.', 'Zeus virou um touro branco para levar Europa pelo mar até Creta. No seu ombro brilham as Plêiades, as sete irmãs.');
+  P_('Gemini', 'Os Gêmeos: curiosidade, palavras, o encontro de dois lados de um mesmo ser.', 'Castor e Pólux, um mortal e um divino. Quando Castor morreu, Pólux dividiu com ele a imortalidade, e os irmãos vivem metade no céu, metade abaixo.');
+  P_('Cancer', 'O Caranguejo: o lar, o sentir, o coração macio dentro de uma casca forte.', 'O caranguejo enviado por Hera para deter Héracles na luta com a Hidra. Pequeno e corajoso, foi posto entre as estrelas, com o aglomerado da Colmeia no coração.');
+  P_('Leo', 'O Leão: o coração, a criatividade, a alegria e a coragem de brilhar.', 'O leão de Nemeia, cuja pele nenhuma arma atravessava, foi o primeiro trabalho de Héracles. Zeus o colocou no céu em honra à sua força.');
+  P_('Virgo', 'A Virgem: o cuidado, a habilidade, a colheita guardada em mãos atentas.', 'Vista como Deméter ou sua filha Perséfone, segurando a espiga de trigo, a estrela Spica. Também Astreia, a última deusa a deixar a Terra.');
+  P_('Libra', 'A Balança: equilíbrio, beleza, justiça e a arte de se relacionar.', 'Antes eram as garras do Escorpião; os romanos as tornaram a balança de Astreia, deusa da justiça, que pesa o dia e a noite em equilíbrio.');
+  P_('Scorpio', 'O Escorpião: profundidade, intensidade, finais que deixam nascer o novo.', 'O escorpião enviado por Gaia contra o caçador Órion. Eles ficaram em lados opostos do céu: quando o Escorpião nasce, Órion se põe.');
+  P_('Sagittarius', 'O Arqueiro: a busca de sentido, a fé, as viagens e os horizontes amplos.', 'O centauro sábio, ligado a Quíron, mestre de heróis. Sua flecha aponta para o coração do Escorpião e para o centro da nossa galáxia.');
+  P_('Capricorn', 'A Cabra-Marinha: paciência, maestria, subir a montanha passo a passo.', 'Pã pulou no Nilo para fugir do monstro Tifão; a metade dentro da água virou peixe. Zeus colocou essa cabra-marinha no céu.');
+  P_('Aquarius', 'O Aguadeiro: visão, amizade, os dons que derramamos para todos.', 'Ganimedes, o jovem copeiro dos deuses, derramando as águas da vida do seu jarro no rio de estrelas.');
+  P_('Pisces', 'Os Peixes: sonhos, compaixão, o mar onde tudo é um.', 'Afrodite e seu filho Eros viraram peixes para fugir de Tifão, presos por um cordão para nunca se perderem no rio.');
+}
+Object.assign(MJ.UI || {}, {"MEANING": "SIGNIFICADO", "MYTH": "MITO", "CONSTELLATIONS": "CONSTELAÇÕES", "The constellation of {0}": "A constelação de {0}", "Now {0}° above the horizon.": "Agora {0}° acima do horizonte.", "Now below the horizon.": "Agora abaixo do horizonte.", "Turn the sky with your finger. Tap a planet or a constellation.": "Gire o céu com o dedo. Toque num planeta ou numa constelação."});

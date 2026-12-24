@@ -611,15 +611,15 @@ MJ.TOUR = [
   ['moon', '#v-moon .cards > :nth-child(1)', 'THE MOON TODAY', 'The phase, the sign and how much of the Moon is lit, with its meaning for the day.'],
   ['moon', '#v-moon .cards > :nth-child(2)', 'YOUR BODY', 'What the Moon favours for your body and energy today: what to focus on and what to avoid.'],
   ['moon', '#v-moon .cards > section:has(#noteT)', 'MOON NOTES', 'Questions for the Moon of the day and a space for your insights. Tap Save when you finish.'],
-  ['axis', '#v-axis .cards > :nth-child(1)', 'CLARITY', 'Each evening, rate how clear you felt, from 1 to 5. Your nights of clarity draw a circle in Your Journey.'],
-  ['axis', '#v-axis .cards > :nth-child(2)', 'BREATHE WITH THE MOON', 'One minute of guided breathing with Tibetan bowls, in the rhythm of today’s Moon.'],
+  ['axis', '#v-axis .cards > :nth-child(1)', 'BREATHE WITH THE MOON', 'One minute of guided breathing with Tibetan bowls, in the rhythm of today’s Moon.'],
   ['axis', '#v-axis .relax', 'SLOW DOWN', 'Three practices to calm the body, the mind and the heart before sleep.'],
+  ['axis', '#v-axis .cards > section:has(.orbs)', 'CLARITY', 'Each evening, rate how clear you felt, from 1 to 5. Your nights of clarity draw a circle in Your Journey.'],
   ['axis', '#v-axis .cards > :nth-child(4)', 'EVENING QUESTIONS', 'Three questions to close the day. Write your answers and tap Save.'],
   ['axis', '#v-axis a[href="#weekly"]', 'WEEKLY REVIEW', 'Once a week: your habits, what worked and what you want for the week ahead.'],
   ['insight', '#v-insight .cards > :nth-child(1)', 'TODAY’S GAME', 'Four small games of presence, joy and appreciation. Tick each one as you play.'],
   ['insight', '#v-insight .cards > :nth-child(2)', 'TODAY’S REWARD', 'Finish three things today to unlock a small reward.'],
-  ['insight', '#v-insight .cards > :nth-child(3)', 'YOUR 28-DAY CYCLE', 'Every 28 days, MIRAJ shows what you lived in that time.'],
   ['insight', '#v-insight a[href="#journey"]', 'YOUR JOURNEY', 'The wheel of the year, your circles, your Book of Moons and letters to your future self.'],
+  ['insight', '#v-insight .cards > section:has(.cyc)', 'YOUR 28-DAY CYCLE', 'Every 28 days, MIRAJ shows what you lived in that time.'],
   ['settings', '#v-settings .cards > :first-child', 'SETTINGS', 'Language, notifications, about you, colours, your cloud copy and your backups all live here.']
 ];
 
@@ -655,3 +655,43 @@ MJ.HELP = {
 MJ.HOUSES = ['yourself, your body and the way you begin', 'money, your values and what you own', 'words, learning, siblings and short trips', 'home, family and your roots', 'joy, creativity, romance and play', 'daily work, health and service', 'partners and close agreements', 'shared resources, depth and change', 'travel, study and what you believe', 'career, purpose and your public life', 'friends, groups and your hopes', 'rest, the unseen and inner retreat'];
 MJ.DIR8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 MJ.CARD4 = ['N', 'E', 'S', 'W'];
+
+/* The 12 zodiac constellations: main stars [RA hours, Dec degrees], the lines between them, meaning and myth. */
+MJ.CONST = {
+  Aries: {s: [[2.833, 27.26], [2.120, 23.46], [1.911, 20.81], [1.892, 19.29]], l: [[0, 1], [1, 2], [2, 3]],
+    mean: 'The Ram: the first spark of the zodiac. Courage, beginnings, the will to go first.',
+    myth: 'The golden ram sent to save Phrixus and Helle. It flew them over the sea; its golden fleece was later sought by Jason and the Argonauts.'},
+  Taurus: {s: [[5.627, 21.14], [4.599, 16.51], [4.330, 15.63], [4.382, 17.54], [4.477, 19.18], [5.438, 28.61], [4.011, 12.49], [3.791, 24.11]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6]],
+    mean: 'The Bull: steady strength, the body, beauty and what we grow slowly.',
+    myth: 'Zeus became a white bull to carry Europa across the sea to Crete. On its shoulder shine the Pleiades, the seven sisters.'},
+  Gemini: {s: [[7.577, 31.89], [6.732, 25.13], [6.383, 22.51], [6.248, 22.51], [7.755, 28.03], [7.335, 21.98], [7.068, 20.57], [6.629, 16.40]], l: [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [0, 4]],
+    mean: 'The Twins: curiosity, words, the meeting of two sides of one self.',
+    myth: 'Castor and Pollux, one mortal and one divine. When Castor died, Pollux shared his immortality, so the brothers live half in the sky, half below.'},
+  Cancer: {s: [[8.778, 28.76], [8.721, 21.47], [8.745, 18.15], [8.975, 11.86], [8.275, 9.19]], l: [[0, 1], [1, 2], [2, 3], [2, 4]],
+    mean: 'The Crab: home, feeling, the soft heart inside a strong shell.',
+    myth: 'The crab sent by Hera to stop Heracles at the Hydra. Small and brave, it was set among the stars, holding the Beehive cluster in its heart.'},
+  Leo: {s: [[10.140, 11.97], [10.122, 16.76], [10.333, 19.84], [10.278, 23.42], [9.879, 26.01], [9.764, 23.77], [11.235, 20.52], [11.818, 14.57], [11.237, 15.43]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7], [7, 8], [8, 0]],
+    mean: 'The Lion: the heart, creativity, joy and the courage to shine.',
+    myth: 'The Nemean lion, whose skin no weapon could pierce, was the first labour of Heracles. Zeus placed it in the sky to honour its strength.'},
+  Virgo: {s: [[11.845, 1.76], [12.332, -0.67], [12.694, -1.45], [12.927, 3.40], [13.036, 10.96], [13.420, -11.16], [13.578, -0.60], [14.267, -6.00]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [3, 6], [6, 7]],
+    mean: 'The Maiden: care, skill, the harvest held in careful hands.',
+    myth: 'Often seen as Demeter or her daughter Persephone, holding the ear of wheat, the star Spica. Also Astraea, the last goddess to leave the Earth.'},
+  Libra: {s: [[14.848, -16.04], [15.283, -9.38], [15.592, -14.79], [15.068, -25.28], [15.617, -28.13]], l: [[0, 1], [1, 2], [2, 0], [0, 3], [2, 4]],
+    mean: 'The Scales: balance, beauty, fairness and the art of relating.',
+    myth: 'Once the claws of the Scorpion, the Romans made them the scales of Astraea, goddess of justice, weighing day and night in balance.'},
+  Scorpio: {s: [[16.091, -19.81], [16.006, -22.62], [15.981, -26.11], [16.353, -25.59], [16.490, -26.43], [16.598, -28.22], [16.836, -34.29], [16.864, -38.05], [16.910, -42.36], [17.203, -43.24], [17.622, -43.00], [17.793, -40.13], [17.708, -39.03], [17.560, -37.10], [17.513, -37.30]], l: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]],
+    mean: 'The Scorpion: depth, intensity, endings that let something new be born.',
+    myth: 'The scorpion sent by Gaia against the hunter Orion. They were placed on opposite sides of the sky: when Scorpio rises, Orion sets.'},
+  Sagittarius: {s: [[18.097, -30.42], [18.350, -29.83], [18.403, -34.38], [18.466, -25.42], [18.761, -26.99], [18.921, -26.30], [19.116, -27.67], [19.044, -29.88]], l: [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 4], [7, 2], [1, 4]],
+    mean: 'The Archer: the search for meaning, faith, travel and wide horizons.',
+    myth: 'The wise centaur, often linked to Chiron, teacher of heroes. His arrow points to the heart of the Scorpion and to the centre of our galaxy.'},
+  Capricorn: {s: [[20.300, -12.54], [20.350, -14.78], [20.768, -25.27], [20.864, -26.92], [21.444, -22.41], [21.784, -16.13], [21.668, -16.66], [21.371, -16.83], [21.099, -17.23]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]],
+    mean: 'The Sea-Goat: patience, mastery, climbing the mountain step by step.',
+    myth: 'Pan leapt into the Nile to escape the monster Typhon; the half in the water became a fish. Zeus set this sea-goat in the sky.'},
+  Aquarius: {s: [[20.795, -9.50], [21.526, -5.57], [22.096, -0.32], [22.361, -1.39], [22.481, -0.02], [22.589, -0.12], [22.877, -7.58], [22.911, -15.82]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [3, 6], [6, 7]],
+    mean: 'The Water-Bearer: vision, friendship, the gifts we pour for everyone.',
+    myth: 'Ganymede, the young cup-bearer of the gods, pouring the waters of life from his jar into the river of stars.'},
+  Pisces: {s: [[23.286, 3.28], [23.449, 1.26], [23.700, 1.78], [23.666, 5.63], [23.466, 6.38], [23.988, 6.86], [0.811, 7.59], [1.049, 7.89], [1.229, 7.58], [1.503, 6.14], [1.690, 5.49], [2.034, 2.76], [1.757, 9.16], [1.525, 15.35]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [3, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]],
+    mean: 'The Fishes: dreams, compassion, the sea where everything is one.',
+    myth: 'Aphrodite and her son Eros became fish to escape Typhon, tied by a cord so they would never lose each other in the river.'}
+};
