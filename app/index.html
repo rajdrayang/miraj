@@ -230,6 +230,13 @@ nav a:nth-child(2) svg{animation-delay:.7s}nav a:nth-child(3) svg{animation-dela
 .field.secret{-webkit-text-security:disc}
 .pchk{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0}.pchk span{opacity:.75}.pchk span.ok{opacity:1;font-weight:600}
 .cloudon{font-size:16px;font-weight:600;margin:0}
+details.ritc summary{flex-direction:column;align-items:center;text-align:center;gap:6px}details.ritc summary::-webkit-details-marker{display:none}
+.ritmoon{width:96px;height:96px;animation:ritGlow 3.6s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,.9)) drop-shadow(0 0 18px rgba(150,120,230,.55))}
+.ritmoon.full{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px rgba(178,140,240,.85)) drop-shadow(0 0 40px rgba(229,139,208,.55))}
+@keyframes ritGlow{50%{transform:scale(1.07);filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 30px rgba(178,140,240,1)) drop-shadow(0 0 50px rgba(229,139,208,.7))}}
+.ritt{font-size:26px;line-height:1.15}
+details.ritc .wbody{text-align:left}
+@media (prefers-reduced-motion:reduce){.ritmoon{animation:none}}
 .wCloud{align-self:center;margin-top:2px}
 .linkbtn{border:0;background:none;padding:0 0 0 4px;font-size:13.5px;font-weight:600;color:#6A4FC8;text-decoration:underline;min-height:32px}
 .night .linkbtn{color:#F5D6E7}

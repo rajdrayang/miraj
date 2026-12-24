@@ -46,6 +46,36 @@ h1{font:300 32px/1.1 'Cormorant Garamond',serif;text-transform:uppercase;letter-
 .icons{width:88%;display:flex;justify-content:space-between;color:#5B6BC4}
 .icons span{width:26px;height:26px;display:grid;place-items:center}
 .icons svg{width:20px;height:20px}
+/* iPhone Safari (iOS 26): a floating bar, a menu by the address, a share sheet with View More */
+.pill{position:absolute;left:10px;right:10px;bottom:16px;height:44px;display:flex;gap:7px;align-items:center}
+.pill .b{width:40px;height:40px;border-radius:50%;background:rgba(240,238,248,.92);box-shadow:0 2px 10px rgba(13,21,51,.18);display:grid;place-items:center;color:#454E93}
+.pill .b svg{width:18px;height:18px}
+.pill .a{flex:1;height:40px;border-radius:20px;background:rgba(240,238,248,.92);box-shadow:0 2px 10px rgba(13,21,51,.18);display:flex;align-items:center;gap:6px;padding:0 10px;font:500 11.5px/1 Manrope,sans-serif;color:#2F3D7A;white-space:nowrap;overflow:hidden}
+.pill .a .mb{width:22px;height:22px;display:grid;place-items:center;flex:none}
+.pill .a .h{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.imenu{position:absolute;left:24px;right:44px;bottom:70px;background:rgba(44,50,86,.96);border-radius:20px;padding:6px 0;box-shadow:0 12px 34px rgba(13,21,51,.4);transform-origin:bottom left;transform:scale(.6);opacity:0;transition:transform .35s ease,opacity .35s ease}
+.imenu.up{transform:none;opacity:1}
+.imenu div{display:flex;align-items:center;gap:10px;padding:0 14px;height:36px;font:500 12.5px/1 Manrope,sans-serif;color:#F4F2FF}
+.imenu div svg{width:16px;height:16px;flex:none}
+.imenu .sep{height:1px;padding:0;margin:4px 14px;background:rgba(255,255,255,.15)}
+.imenu .hl{background:rgba(205,186,247,.22)}.imenu .hl.flash{background:rgba(205,186,247,.45)}
+.isheet{position:absolute;left:0;right:0;bottom:0;top:22%;background:#2A2F52;border-radius:22px 22px 0 0;padding:14px 12px;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1);color:#F4F2FF;overflow:hidden}
+.isheet.up{transform:none}.isheet.big{top:4%}
+.isheet .hd{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.isheet .hd img{width:40px;height:40px;border-radius:10px;background:#fff;padding:5px}
+.isheet .hd b{display:block;font:600 12.5px/1.3 Manrope,sans-serif}.isheet .hd small{font:400 10.5px/1.3 Manrope,sans-serif;color:#B7B3E0}
+.isheet .ppl,.isheet .apps2{display:flex;gap:10px;margin-bottom:12px}
+.isheet .ppl i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16)}
+.isheet .apps2 i{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.22)}
+.isheet .acts{display:flex;justify-content:space-between;margin-bottom:12px}
+.isheet .acts span{display:flex;flex-direction:column;align-items:center;gap:5px;width:52px;font:500 8.5px/1.2 Manrope,sans-serif;text-align:center;color:#E4E1FA}
+.isheet .acts span i{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-style:normal;font-size:15px}
+.isheet .acts span.hl i{background:rgba(205,186,247,.45)}
+.isheet .more{border-radius:14px;background:rgba(255,255,255,.1);opacity:0;transition:opacity .4s .2s}
+.isheet.big .more{opacity:1}.isheet.big .ppl{display:none}
+.isheet .more div{display:flex;align-items:center;gap:10px;padding:0 12px;height:36px;font:500 12px/1 Manrope,sans-serif;border-bottom:1px solid rgba(255,255,255,.08)}
+.isheet .more div:last-child{border:0}
+.isheet .more .hl{background:rgba(205,186,247,.25)}.isheet .more .hl.flash{background:rgba(205,186,247,.5)}
 /* share sheet */
 .sheet{position:absolute;left:0;right:0;bottom:0;height:64%;background:#F7F6FB;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(13,21,51,.25);padding:14px 12px;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 .sheet.up{transform:none}
@@ -141,50 +171,58 @@ const q = new URLSearchParams(location.search);
 const host = q.get('h') || location.host || 'miraj';
 const TX = {
   en: {h1: 'Add MIRAJ to your Home Screen', lead: 'It opens full screen, like an app, and works offline.', step: 'STEP {0} OF {1}', play: 'Pause', paused: 'Play', open: 'Open MIRAJ',
-    ios: ['Open {h} in Safari.', 'Tap the Share button at the bottom of the screen. If you don’t see it, tap ⋯ first.', 'Scroll down and tap Add to Home Screen.', 'Tap Add, at the top right.', 'Open MIRAJ from its new icon.'],
+    ios: ['Open {h} in Safari.', 'Tap the ☰ button next to the address, at the bottom.', 'Tap Share.', 'Tap View More.', 'Tap Add to Home Screen.', 'Tap Add, at the top right.', 'Open MIRAJ from its new icon.'],
     and: ['Open {h} in Chrome.', 'Tap the menu ⋮ at the top right.', 'Tap Add to Home screen (or Install app).', 'Tap Install (or Add).', 'Open MIRAJ from its new icon.'],
-    noteios: 'On iPhone, use Safari. Notifications need iOS 16.4 or later.', noteand: 'On Android, Chrome works best. Other browsers have a similar option in their menu.',
-    share: ['Copy', 'Add to Reading List', 'Add to Favourites', 'Add to Home Screen'], dlg: ['Cancel', 'Add to Home Screen', 'Add'],
+    noteios: 'On iPhone, use Safari. On older iPhones, the Share button is right in the bottom bar. Notifications need iOS 16.4 or later.', noteand: 'On Android, Chrome works best. Other browsers have a similar option in their menu.',
+    imenu: ['Translate Website…', 'Share', 'Add to Bookmarks', 'Find on Page'], acts: ['Copy', 'Add to Bookmarks', 'Add to Reading List', 'View More'],
+    more: ['Add Bookmark to…', 'Add to Favourites', 'Add to Quick Note', 'Find on Page', 'Add to Home Screen'], dlg: ['Cancel', 'Add to Home Screen', 'Add'],
     menu: ['New tab', 'History', 'Bookmarks', 'Add to Home screen', 'Settings'], adlg: ['Install app', 'Cancel', 'Install']},
   pt: {h1: 'Coloque o MIRAJ na sua Tela de Início', lead: 'Ele abre em tela cheia, como um app, e funciona sem internet.', step: 'PASSO {0} DE {1}', play: 'Pausar', paused: 'Tocar', open: 'Abrir o MIRAJ',
-    ios: ['Abra {h} no Safari.', 'Toque no botão Compartilhar, embaixo na tela. Se não aparecer, toque antes em ⋯.', 'Role para baixo e toque em Adicionar à Tela de Início.', 'Toque em Adicionar, no canto de cima.', 'Abra o MIRAJ pelo novo ícone.'],
+    ios: ['Abra {h} no Safari.', 'Toque no botão ☰ ao lado do endereço, embaixo.', 'Toque em Compartilhar.', 'Toque em Ver Mais.', 'Toque em Adicionar à Tela de Início.', 'Toque em Adicionar, no canto de cima.', 'Abra o MIRAJ pelo novo ícone.'],
     and: ['Abra {h} no Chrome.', 'Toque no menu ⋮, no canto de cima à direita.', 'Toque em Adicionar à tela inicial (ou Instalar app).', 'Toque em Instalar (ou Adicionar).', 'Abra o MIRAJ pelo novo ícone.'],
-    noteios: 'No iPhone, use o Safari. As notificações precisam do iOS 16.4 ou mais recente.', noteand: 'No Android, o Chrome funciona melhor. Outros navegadores têm uma opção parecida no menu.',
-    share: ['Copiar', 'Adicionar à Lista de Leitura', 'Adicionar aos Favoritos', 'Adicionar à Tela de Início'], dlg: ['Cancelar', 'Adicionar à Tela de Início', 'Adicionar'],
+    noteios: 'No iPhone, use o Safari. Em iPhones mais antigos, o botão Compartilhar fica direto na barra de baixo. As notificações precisam do iOS 16.4 ou mais recente.', noteand: 'No Android, o Chrome funciona melhor. Outros navegadores têm uma opção parecida no menu.',
+    imenu: ['Traduzir Site…', 'Compartilhar', 'Adicionar aos Favoritos', 'Buscar na Página'], acts: ['Copiar', 'Favoritos', 'Lista de Leitura', 'Ver Mais'],
+    more: ['Adicionar Favorito a…', 'Adicionar aos Favoritos', 'Adicionar à Nota Rápida', 'Buscar na Página', 'Adicionar à Tela de Início'], dlg: ['Cancelar', 'Adicionar à Tela de Início', 'Adicionar'],
     menu: ['Nova guia', 'Histórico', 'Favoritos', 'Adicionar à tela inicial', 'Configurações'], adlg: ['Instalar app', 'Cancelar', 'Instalar']}
 };
+const STEPS = {ios: ['open', 'menu', 'share', 'more', 'add', 'confirm', 'home'], and: ['open', 'menu', 'add', 'confirm', 'home']};
 let lang = q.get('lang') || (() => { try { const d = JSON.parse(localStorage.getItem('miraj') || '{}'); if (d.S && d.S.lang) return d.S.lang; } catch (e) {} return /^pt/i.test(navigator.language) ? 'pt' : 'en'; })();
 if (!TX[lang]) lang = 'en';
 let plat = q.get('p') || (/android/i.test(navigator.userAgent) ? 'and' : 'ios');
+if (!STEPS[plat]) plat = 'ios';
 let i = 0, playing = q.get('play') !== '0', timer = 0;
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
-const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
-const ICO = {back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg>', fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg>', book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>', tabs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="12" height="12" rx="2"/><path d="M8 4h10a2 2 0 012 2v10"/></svg>', plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'};
+const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICO = {back: SV('<path d="M15 5l-7 7 7 7"/>'), tabs: SV('<rect x="4" y="7" width="12" height="12" rx="2"/><path d="M8 4h10a2 2 0 012 2v10"/>'), lines: SV('<path d="M5 7h14M5 12h14M5 17h9"/>'), reload: SV('<path d="M19 12a7 7 0 11-2-4.9M19 4v4h-4"/>'),
+  share: SV('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>'), trans: SV('<path d="M4 5h8M8 5v2c0 4-2 7-4 8M6 10c1 2 3 4 6 5M13 19l3-8 3 8M14 17h4"/>'), book: SV('<path d="M6 4h12v16l-6-4-6 4z"/>'), find: SV('<rect x="5" y="3" width="11" height="16" rx="2"/><circle cx="15" cy="16" r="3"/><path d="M17 18l3 3"/>'),
+  plus: SV('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>'), star: SV('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'), note: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15c2-4 3 2 5-2s2 1 3 0"/>')};
 const site = `<div class="site"><div class="moon"></div><div class="t ht">MIRAJ</div><div class="l"></div><div class="l s"></div><div class="c"></div><div class="c"></div></div>`;
 const homeGrid = n => Array.from({length: n}, () => '<i></i>').join('');
+const home = `<div class="layer home hide" id="home">${homeGrid(11)}<div class="me" id="me"><img src="icons/icon-192.png" alt=""><span>MIRAJ</span></div></div><div class="tap" id="tap"></div>`;
 function build() {
   const t = TX[lang], scr = $('#scr');
   $('#stage').className = 'stage ' + plat;
   if (plat === 'ios') scr.innerHTML = `${site}
-    <div class="sbar"><div class="url">${esc(host)}</div><div class="icons"><span>${ICO.back}</span><span>${ICO.fwd}</span><span id="shareBtn">${SHARE}</span><span>${ICO.book}</span><span>${ICO.tabs}</span></div></div>
-    <div class="sheet" id="sheet"><div class="grab"></div><div class="apps"><i></i><i></i><i></i><i></i><i></i></div><div class="rows">${t.share.map((x, k) => `<div class="${k === 3 ? 'hl' : ''}" ${k === 3 ? 'id="addRow"' : ''}>${esc(x)}<b>${k === 3 ? ICO.plus.replace('<svg', '<svg width="18" height="18"') : ''}</b></div>`).join('')}</div></div>
+    <div class="pill"><span class="b">${ICO.back}</span><span class="a"><span class="mb" id="menuBtn">${ICO.lines}</span><span class="h">${esc(host)}</span><span class="mb">${ICO.reload}</span></span><span class="b">${ICO.tabs}</span></div>
+    <div class="imenu" id="imenu"><div>${ICO.trans}${esc(t.imenu[0])}</div><div class="sep"></div><div class="hl" id="shareRow">${ICO.share}${esc(t.imenu[1])}</div><div>${ICO.book}${esc(t.imenu[2])}</div><div class="sep"></div><div>${ICO.find}${esc(t.imenu[3])}</div></div>
+    <div class="isheet" id="isheet"><div class="hd"><img src="icons/icon-192.png" alt=""><span><b>MIRAJ</b><small>${esc(host)}</small></span></div>
+      <div class="ppl"><i></i><i></i><i></i><i></i><i></i></div><div class="apps2"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="acts">${t.acts.map((x, k) => `<span class="${k === 3 ? 'hl' : ''}" ${k === 3 ? 'id="moreBtn"' : ''}><i>${k === 3 ? '⌄' : ['⧉', '☆', '◎'][k]}</i>${esc(x)}</span>`).join('')}</div>
+      <div class="more">${t.more.map((x, k) => `<div class="${k === 4 ? 'hl' : ''}" ${k === 4 ? 'id="addRow"' : ''}>${[ICO.book, ICO.star, ICO.note, ICO.find, ICO.plus][k].replace('<svg', '<svg width="16" height="16"')}${esc(x)}</div>`).join('')}</div></div>
     <div class="dlg" id="dlg"><div class="bar"><span>${esc(t.dlg[0])}</span><span class="tt">${esc(t.dlg[1])}</span><b id="addBtn">${esc(t.dlg[2])}</b></div><div class="row"><img src="icons/icon-192.png" alt=""><div><div class="n">MIRAJ</div><div class="u">${esc(host)}</div></div></div></div>
-    <div class="layer home hide" id="home">${homeGrid(11)}<div class="me" id="me"><img src="icons/icon-192.png" alt=""><span>MIRAJ</span></div></div>
-    <div class="tap" id="tap"></div>`;
+    ${home}`;
   else scr.innerHTML = `${site}
     <div class="cbar"><div class="url">${esc(host)}</div><div class="dots" id="dotsBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></div></div>
     <div class="menu" id="menu">${t.menu.map((x, k) => `<div class="${k === 3 ? 'hl' : ''}" ${k === 3 ? 'id="addRow"' : ''}>${esc(x)}</div>`).join('')}</div>
     <div class="dim" id="dim"></div>
     <div class="adlg" id="adlg"><div class="tt">${esc(t.adlg[0])}</div><div class="row"><img src="icons/icon-192.png" alt=""><span>MIRAJ<br><small>${esc(host)}</small></span></div><div class="btns"><span>${esc(t.adlg[1])}</span><span id="addBtn">${esc(t.adlg[2])}</span></div></div>
-    <div class="layer home hide" id="home">${homeGrid(11)}<div class="me" id="me"><img src="icons/icon-192.png" alt=""><span>MIRAJ</span></div></div>
-    <div class="tap" id="tap"></div>`;
-  const L = t[plat];
-  $('#list').innerHTML = L.map(x => `<li>${esc(x.replace('{h}', host))}</li>`).join('');
+    ${home}`;
+  $('#list').innerHTML = t[plat].map(x => `<li>${esc(x.replace('{h}', host))}</li>`).join('');
   $('#h1').textContent = t.h1; $('#lead').textContent = t.lead; $('#note').textContent = plat === 'ios' ? t.noteios : t.noteand; $('#open').textContent = t.open;
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
   for (const b of document.querySelectorAll('[data-l]')) b.classList.toggle('on', b.dataset.l === lang);
   for (const b of document.querySelectorAll('[data-p]')) b.classList.toggle('on', b.dataset.p === plat);
-  show(i, true);
+  show(i);
 }
 /* move the finger to an element and press it */
 function tapAt(sel, delay = 650) {
@@ -192,34 +230,29 @@ function tapAt(sel, delay = 650) {
   if (!el) return;
   const r = el.getBoundingClientRect();
   tap.style.left = (r.left - sr.left + r.width / 2) + 'px'; tap.style.top = (r.top - sr.top + r.height / 2) + 'px'; tap.classList.add('on');
-  setTimeout(() => { tap.classList.remove('press'); void tap.offsetWidth; tap.classList.add('press'); el.classList && el.classList.add('flash'); }, delay);
+  setTimeout(() => { tap.classList.remove('press'); void tap.offsetWidth; tap.classList.add('press'); el.classList.add('flash'); }, delay);
 }
 function state(n) {
-  const ios = plat === 'ios', tap = $('#tap');
-  const set = (id, on) => { const e = $(id); if (e) e.classList.toggle('up', on); };
-  set('#sheet', ios && n === 2); set('#dlg', ios && n === 3);
-  set('#menu', !ios && n === 2); set('#dim', !ios && n === 3); set('#adlg', !ios && n === 3);
-  $('#home').classList.toggle('hide', n !== 4); $('#me').classList.toggle('pop', n === 4);
+  const st = STEPS[plat][n], ios = plat === 'ios', tap = $('#tap');
+  const set = (id, cls, on) => { const e = $(id); if (e) e.classList.toggle(cls, on); };
+  if (ios) { set('#imenu', 'up', st === 'share'); set('#isheet', 'up', st === 'more' || st === 'add'); set('#isheet', 'big', st === 'add'); set('#dlg', 'up', st === 'confirm'); }
+  else { set('#menu', 'up', st === 'add'); set('#dim', 'up', st === 'confirm'); set('#adlg', 'up', st === 'confirm'); }
+  $('#home').classList.toggle('hide', st !== 'home'); $('#me').classList.toggle('pop', st === 'home');
   for (const e of document.querySelectorAll('.flash')) e.classList.remove('flash');
   tap.classList.remove('on', 'press');
-  if (n === 0) { tap.style.left = '50%'; tap.style.top = '40%'; }
-  const go = () => {
-    if (n === 1) tapAt(ios ? '#shareBtn' : '#dotsBtn');
-    if (n === 2) tapAt('#addRow', 900);
-    if (n === 3) tapAt('#addBtn');
-    if (n === 4) tapAt('#me img', 1500);
-  };
-  setTimeout(go, n === 2 || n === 3 ? 550 : 150);
+  if (st === 'open') { tap.style.left = '50%'; tap.style.top = '40%'; }
+  const target = {menu: ios ? '#menuBtn' : '#dotsBtn', share: '#shareRow', more: '#moreBtn', add: '#addRow', confirm: '#addBtn', home: '#me img'}[st];
+  if (target) setTimeout(() => tapAt(target, st === 'home' ? 1500 : st === 'add' ? 900 : 650), st === 'menu' || st === 'home' ? 150 : 550);
 }
-function show(n, now) {
+function show(n) {
   const t = TX[lang], L = t[plat];
   i = (n + L.length) % L.length;
   $('#num').textContent = t.step.replace('{0}', i + 1).replace('{1}', L.length);
   $('#txt').textContent = L[i].replace('{h}', host);
   $('#dots').innerHTML = L.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
   $('#play').textContent = playing ? t.play : t.paused;
-  if (!now || i === 0) state(i); else state(i);
-  clearTimeout(timer); if (playing) timer = setTimeout(() => show(i + 1), i === 4 ? 3400 : 3000);
+  state(i);
+  clearTimeout(timer); if (playing) timer = setTimeout(() => show(i + 1), i === L.length - 1 ? 3400 : 3000);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

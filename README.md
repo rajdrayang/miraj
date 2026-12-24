@@ -25,6 +25,7 @@ The published code holds **no personal data**. Everything personal comes from tw
 - `app/fonts/`: self-hosted fonts (SIL OFL)
 - `app/manifest.webmanifest`, `app/icons/`: Home Screen name and icon
 - `app/install.html`: an animated step-by-step guide to add MIRAJ to the Home Screen on iPhone (Safari) and Android (Chrome), in English and Portuguese. Linked from the welcome screen and Settings › Install. `?lang=pt|en`, `?p=ios|and`, `?only=1` (phone and caption only, for recording) and `?h=` (the address to show) are optional.
+- Portuguese in the masculine: when someone chooses Masculine in the first steps, `MASC` in `app/js/app.js` turns the feminine phrases about the person (pronta, grata, você mesma…) into the masculine. It changes whole phrases only, so words about other things stay as they are.
 - `server/worker.js`: the MIRAJ server (push reminders every minute by Cron Trigger, and the locked cloud copies). Its push signing key is a Cloudflare secret (`VAPID_JWK`), never in this repository; `VAPID_PUBLIC` and the KV binding `KV` are set on the Worker.
 
 ## Profile format

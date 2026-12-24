@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.13 · 23 Dec 2026';
+const APP_VERSION = '1.14 · 24 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -61,6 +61,36 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify({S, P, tasks, axis, weekly, notes, meta, dayplan, joy, seeds, letters})); if (typeof cloudSoon === 'function') cloudSoon(); return true; }
   catch (e) { toast('Could not save on this iPhone. Storage may be full.'); return false; }
 }
+/* Portuguese in the masculine, for those who chose Masculine in the first steps.
+   Whole phrases only, so words about other things (a mente clara, a mesma frase) stay as they are. */
+const MASC = [
+  [/\bsi mesma\b/g, 'si mesmo'], [/criação se lembra de si mesmo/g, 'criação se lembra de si mesma'], [/\bvocê mesma\b/g, 'você mesmo'], [/\bVocê mesma\b/g, 'Você mesmo'],
+  [/\b([Ee])stou pronta\b/g, '$1stou pronto'], [/\b([Vv])ocê está pronta\b/g, '$1ocê está pronto'], [/\bse sentir pronta\b/g, 'se sentir pronto'],
+  [/\bé grata\b/g, 'é grato'], [/\bdiga obrigada\b/g, 'diga obrigado'],
+  [/\bme senti mais clara\b/g, 'me senti mais claro'], [/\bme deixou mais clara ou mais confusa\b/g, 'me deixou mais claro ou mais confuso'], [/^Mais clara na fase/g, 'Mais claro na fase'],
+  [/\beu fico calma\b/g, 'eu fico calmo'],
+  [/\b([Ff])ique ereta\b/g, '$1ique ereto'], [/\b([Ss])ente-se ereta\b/g, '$1ente-se ereto'], [/\b([Ss])ente-se quieta\b/g, '$1ente-se quieto'], [/\b([Ff])ique quieta\b/g, '$1ique quieto'],
+  [/\bfique sentada\b/g, 'fique sentado'], [/\b([Ff])ique descalça\b/g, '$1ique descalço'],
+  [/\b([Ss])eja vista\b/g, '$1eja visto'], [/\b([Ss])er vista\b/g, '$1er visto'], [/\bestiver cansada\b/g, 'estiver cansado'],
+  [/\bsentir segura\b/g, 'sentir seguro'], [/\bsentir bonita\b/g, 'sentir bonito'], [/\bcomo uma rainha\b/g, 'como um rei'],
+  [/^Corajosa · sensível · focada$/g, 'Corajoso · sensível · focado'], [/\bnão está atrasada\b/g, 'não está atrasado'],
+  [/\bsua melhor amiga\b/g, 'seu melhor amigo'], [/\bcom uma amiga\b/g, 'com um amigo'], [/\buma mentora ou amiga\b/g, 'um mentor ou amigo']
+];
+const mascOrig = new WeakMap();
+function mascWalk(o, on, seen = new Set()) {
+  if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (typeof v === 'string') {
+      const orig = mascOrig.get(o) && mascOrig.get(o)[k];
+      const base = orig != null ? orig : v;
+      let nv = base; if (on) for (const [re, to] of MASC) nv = nv.replace(re, to);
+      if (nv !== v) { if (orig == null) { if (!mascOrig.has(o)) mascOrig.set(o, {}); mascOrig.get(o)[k] = v; } o[k] = nv; }
+    } else if (v && typeof v === 'object') mascWalk(v, on, seen);
+  }
+}
+const masc = () => { if (PT) mascWalk(MJ, (S.me || {}).gender === 'm'); };
+masc();
 if (!S.mode && (S.starts.length || P)) S.mode = 'cycle';
 const cyc = () => S.mode !== 'moon';
 const me = () => S.me || {};
@@ -393,11 +423,17 @@ function ritualNear(d) {
 function ritualCard(d) {
   const r = ritualNear(d); if (!r) return '';
   const R = MJ.RITUAL[r.full ? 'full' : 'new'];
-  const when = r.dd === 0 ? T('TODAY') : r.dd === 1 ? T('TOMORROW') : r.dd === -1 ? T('YESTERDAY') : T('IN {0} DAYS', r.dd);
-  const name = T(r.full ? 'Full Moon in {0}' : 'New Moon in {0}', sgn(r.s));
+  const head = r.full ? (r.dd === 0 ? 'Today is Full Moon' : r.dd === 1 ? 'Tomorrow is Full Moon' : r.dd === -1 ? 'Yesterday was Full Moon' : 'Full Moon in {0} days')
+    : (r.dd === 0 ? 'Today is New Moon' : r.dd === 1 ? 'Tomorrow is New Moon' : 'Yesterday was New Moon');
+  const icon = r.full
+    ? `<svg class="ritmoon full" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="ritF" cx="40%" cy="36%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FBF4FF"/><stop offset="1" stop-color="#E4D8FA"/></radialGradient><radialGradient id="ritG"><stop offset=".45" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#E9D8FF" stop-opacity="0"/></radialGradient></defs><circle cx="40" cy="40" r="39" fill="url(#ritG)"/><circle cx="40" cy="40" r="22" fill="url(#ritF)" stroke="#FFFFFF" stroke-width="1"/><circle cx="33" cy="35" r="3.2" fill="#E6DCF8" opacity=".7"/><circle cx="46" cy="46" r="4.2" fill="#E6DCF8" opacity=".55"/><circle cx="45" cy="31" r="2" fill="#E6DCF8" opacity=".6"/></svg>`
+    : `<svg class="ritmoon new" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="ritN" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#3B4A8C"/><stop offset="1" stop-color="#151D45"/></radialGradient><radialGradient id="ritNG"><stop offset=".5" stop-color="#CDBAF7" stop-opacity=".55"/><stop offset="1" stop-color="#CDBAF7" stop-opacity="0"/></radialGradient></defs><circle cx="40" cy="40" r="36" fill="url(#ritNG)"/><circle cx="40" cy="40" r="22" fill="url(#ritN)" stroke="#E9DDFB" stroke-width="1.2"/><path d="M52 24 a22 22 0 0 1 0 32" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></svg>`;
+  const when = esc(T(r.full ? 'Full Moon in {0}' : 'New Moon in {0}', sgn(r.s)) + ' · ' + fmt(r.t, {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + hm(mins(r.t)));
   const mine = r.mine ? `<p class="ht p14 ritme">✦ ${esc(T(r.full ? 'This Full Moon is in {0}, your Sun sign: your personal Full Moon of the year. A strong moment to release what no longer fits who you are becoming.' : 'This New Moon is in {0}, your Sun sign: your personal New Moon of the year. A strong moment to plant the intentions of your new year.', sgn(r.s)))}</p>` : '';
-  const info = esc(name + ' · ' + fmt(r.t, {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + hm(mins(r.t)));
-  return foldCard('rit', T(r.full ? 'FULL MOON RITUAL · {0}' : 'NEW MOON RITUAL · {0}', when), info, `${mine}<p class="ht it conn">${esc(R.intro)}</p><ol class="ht tl ritl">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ht p13">${esc(R.close)}</p>`, 'Tap to open the ritual');
+  return `<details class="glass card fold ritc" data-fold="rit"${ui.fold.rit ? ' open' : ''}><div class="shine" aria-hidden="true"></div><summary>${icon}
+    <span class="ht ttl ritt">${esc(T(head, r.dd))}</span>${r.mine ? `<span class="ht lab2">${T(r.full ? 'YOUR PERSONAL FULL MOON' : 'YOUR PERSONAL NEW MOON')}</span>` : ''}
+    <span class="ht it refl">${esc(R.intro)}</span><span class="ht small">${when}</span><span class="ht it wtap">${T('Tap to explore the ritual')}</span></summary>
+    <div class="wbody">${mine}<ol class="ht tl ritl">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ht p13">${esc(R.close)}</p></div></details>`;
 }
 /* reminders for the Full Moon in your Sun sign: three days before and on the day, at 9:00 */
 function ritualItems(from, days) {
@@ -1301,7 +1337,7 @@ function renderSettings() {
       <input id="cloudP1" class="field secret" data-in="cloud" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Your secret phrase'))}"><input id="cloudP2" class="field secret" data-in="cloud" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(T('Type it again'))}">
       <p class="ht small pchk" id="cloudChk" aria-live="polite">${chkHtml('', '')}</p>
       <div class="g2"><button class="btn" data-act="cloudOn">${T('Turn on')}</button><button class="seg" data-act="cloudAsk">${T('Restore from the cloud')}</button></div><span class="ht small saved" id="cloudMsg" role="status">${esc(ui.cloudMsg || '')}</span>`);
-  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MIRAJ is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap Share, then Add to Home Screen. MIRAJ then opens full screen and works offline.'}</p><a class="ht link" href="install.html">${T('See how, step by step, on iPhone and Android')} ›</a><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
+  h += card(`${lab('INSTALL ON IPHONE')}<p class="ht p13">${standalone() ? 'MIRAJ is installed on your Home Screen and works offline.' : 'Open this page in Safari, tap ☰ next to the address, then Share, View More and Add to Home Screen. MIRAJ then opens full screen and works offline.'}</p><a class="ht link" href="install.html">${T('See how, step by step, on iPhone and Android')} ›</a><p class="ht small">${T('Version {0}', APP_VERSION)}</p>`);
   h += '</div>';
   $('#v-settings').innerHTML = h;
 }
@@ -1696,7 +1732,7 @@ const ACT = {
   feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },
   mode: b => { S.mode = b.dataset.v; if (S.mode === 'cycle' && !S.starts.length) { save(); location.hash = 'moon'; ui.mark = true; all(); toast('Tap the day your last period began.'); return; } save(); all(); },
   rday: b => { S.rday = +b.dataset.v; ui.agDay = null; save(); renderSettings(); },
-  wYou: b => { S.me = Object.assign({}, me(), {gender: b.dataset.v}); S.theme = b.dataset.v === 'm' ? 'ocean' : 'crystal'; save(); applyTheme(); wRender(); },
+  wYou: b => { S.me = Object.assign({}, me(), {gender: b.dataset.v}); S.theme = b.dataset.v === 'm' ? 'ocean' : 'crystal'; save(); masc(); applyTheme(); wRender(); },
   placePick: b => {
     const p = PL.res[+b.dataset.i]; if (!p) return;
     S.me = Object.assign({}, me(), {place: p.name, placeGeo: p}); save(); ui.meDirty = true;
@@ -1949,6 +1985,8 @@ function tick() {
 setInterval(tick, 20000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { updReload(); pushSync(); if (cloud() && cloudT) { clearTimeout(cloudT); cloudT = 0; cloudPut(); } } else tick(); });
 document.addEventListener('focusout', () => setTimeout(updReload, 400));
+// the iPhone can keep MIRAJ paused for days: redraw the Moon and the serpent as soon as it comes back
+window.addEventListener('pageshow', () => tick()); window.addEventListener('focus', () => tick());
 
 /* ---------- first run ---------- */
 function starHero() {
