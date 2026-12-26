@@ -3,10 +3,11 @@
    which it needs to send a notification at the right moment.
    Cloud copies are encrypted on the phone with the person's secret phrase:
    this server only ever sees a locked package it cannot open.
+   Suggestions sent from the app are kept for a year under fb: keys, to be read in the Cloudflare dashboard.
    Secrets (set in Cloudflare, never in this file): VAPID_JWK (the private push key).
    Plain values: VAPID_PUBLIC. Binding: KV (a Workers KV namespace). */
 
-const CORS = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400'};
+const CORS = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,PUT,POST,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400'};
 const J = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {'content-type': 'application/json', ...CORS}});
 const te = new TextEncoder();
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -22,6 +23,7 @@ export default {
     if (p === '/vapid') return J({key: env.VAPID_PUBLIC});
     let m = p.match(/^\/push\/([A-Za-z0-9_-]{16,64})$/);
     if (m) return push(req, env, m[1]);
+    if (p === '/feedback') return feedback(req, env);
     m = p.match(/^\/vault\/([a-f0-9]{64})$/);
     if (m) return vault(req, env, m[1]);
     return J({error: 'not found'}, 404);
@@ -122,3 +124,18 @@ async function vault(req, env, id) {
   await env.KV.put(k, JSON.stringify({v: 1, iv: o.iv, ct: o.ct, at: new Date().toISOString()}));
   return J({ok: true});
 }
+
+/* ---------- a suggestion from the app: kept for a year, read in the Cloudflare dashboard (KV, keys fb:) ---------- */
+async function feedback(req, env) {
+  if (req.method !== 'POST') return J({error: 'method'}, 405);
+  let b; try { b = await req.json(); } catch (e) { return J({error: 'json'}, 400); }
+  const t = str(b && b.t, 2000).trim(); if (t.length < 3) return J({error: 'empty'}, 400);
+  // at most 5 suggestions an hour from one place, to keep the box clean
+  const ip = req.headers.get('cf-connecting-ip') || 'x', rk = 'fbr:' + (await sha(ip)).slice(0, 16), n = +(await env.KV.get(rk)) || 0;
+  if (n >= 5) return J({error: 'later'}, 429);
+  await env.KV.put(rk, String(n + 1), {expirationTtl: 3600});
+  const at = new Date().toISOString(), k = 'fb:' + at + ':' + Math.random().toString(36).slice(2, 6);
+  await env.KV.put(k, JSON.stringify({at, t, c: str(b.c, 160).trim(), v: str(b.v, 40), lang: str(b.lang, 5)}), {expirationTtl: 365 * 864e2});
+  return J({ok: true});
+}
+const sha = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(x)))].map(v => v.toString(16).padStart(2, '0')).join('');

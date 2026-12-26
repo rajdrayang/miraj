@@ -239,6 +239,27 @@ details.ritc summary{flex-direction:column;align-items:center;text-align:center;
 details.ritc .wbody{text-align:left}
 @media (prefers-reduced-motion:reduce){.ritmoon{animation:none}}
 .skyclab{margin:10px 0 4px}.skycc .chip{min-width:38px;padding:6px 0;justify-content:center;font-size:16px}
+.sgrp{margin:4px 0 2px}.sgrp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:16px 6px 12px;border-bottom:1px solid rgba(205,186,247,.45)}.sgrp>summary::-webkit-details-marker{display:none}
+.sgrp .grow{display:flex;flex-direction:column;gap:4px;flex:1}.sgt{font-size:22px;letter-spacing:.12em}.sgrp .chev{font-size:22px;transition:transform .3s}.sgrp[open] .chev{transform:rotate(90deg)}
+.sgrpb{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.habhd,.habl{display:grid;grid-template-columns:minmax(60px,1fr) repeat(7,30px) 18px;align-items:center;gap:2px}
+.habhd{margin-top:8px;font:500 10px/1 Jost,sans-serif;letter-spacing:.08em;text-align:center;opacity:.75}.habhd .td{font-weight:700;opacity:1}
+.habl{padding:6px 0;border-top:1px solid var(--line)}.habl .habn{font-size:14px}.habl .habv{font-size:13px;text-align:right;opacity:.8}
+.hday{width:30px;height:40px;border:0;background:none;display:grid;place-items:center;padding:0;cursor:pointer}
+.hday span{width:22px;height:22px;border-radius:50%;border:1px solid rgba(143,127,224,.55);display:grid;place-items:center;font-size:11px;color:#fff;transition:background .25s,transform .25s}
+.hday.td span{border-width:2px}.hday.on span{background:linear-gradient(135deg,#8F7FE0,#E58BD0);border-color:transparent;transform:scale(1.05)}
+.hday:disabled span{opacity:.3}
+.spark{position:fixed;z-index:999;width:0;height:0;pointer-events:none}
+.spark i{position:absolute;left:0;top:0;font-style:normal;font-size:13px;transform:translate(-50%,-50%);text-shadow:0 0 6px rgba(255,255,255,.9),0 0 12px rgba(229,139,208,.7);animation:spk .95s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
+@keyframes spk{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(40deg)}}
+.myc{color:#9A6A1E}html.night .myc{color:#FFE7A8}
+.dayrow{display:flex;align-items:center;gap:10px;margin:6px 0}.dayrow .chip{flex:1}.dtime{width:112px;flex:none;padding:8px 10px}
+.herotap{display:block;width:calc(100% + 32px);border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}.herotap:active .hero{transform:scale(.985)}.herotap .hero{transition:transform .2s}
+.predl{margin-top:6px;opacity:.9}
+.cell.pred{box-shadow:inset 0 0 0 2px rgba(229,139,208,.8);border-style:dashed}.cell.ovu::after{content:'';position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#7CCFC0}
+.legend i.prd{width:10px;height:10px;border-radius:4px;border:2px dashed rgba(229,139,208,.9);background:none!important}.legend i.ovd{width:7px;height:7px;background:#7CCFC0!important;border-radius:50%}
+.fwc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}.fwc .fwoff{align-self:center;margin-top:2px}
+.fwdots{display:flex;gap:6px;margin:2px 0 4px}.fwdots i{flex:1;height:4px;border-radius:2px;background:rgba(143,127,224,.22)}.fwdots i.on{background:linear-gradient(90deg,#8F7FE0,#E58BD0)}.fwdots i.now{box-shadow:0 0 0 1px #E58BD0}
 .wCloud{align-self:center;margin-top:2px}
 .linkbtn{border:0;background:none;padding:0 0 0 4px;font-size:13.5px;font-weight:600;color:#6A4FC8;text-decoration:underline;min-height:32px}
 .night .linkbtn{color:#F5D6E7}
@@ -299,7 +320,7 @@ input.field::-webkit-date-and-time-value{text-align:left}
 .chip:not(.on),.seg:not(.on){border-color:rgba(150,128,220,.5)}
 .night .chip:not(.on),.night .seg:not(.on){border-color:rgba(205,186,247,.4)}
 .chips.sm .chip{min-height:26px;padding:0 10px;font-size:12.5px}
-.chip .x{border:0;background:none;color:inherit;font-size:16px;width:32px;height:32px;margin-right:-8px}
+.chip .x{border:0;background:none;color:inherit;font-size:18px;width:40px;height:40px;margin:-6px -12px -6px -4px}
 .markrow{display:flex;align-items:center;gap:10px;margin:14px 0 0}
 .markbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;font-size:13px;font-weight:600;color:#2F3D7A;border:1px solid #fff;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.6));box-shadow:0 6px 16px rgba(69,78,147,.16),inset 0 1px 0 #fff}
 .markbtn.on,.night .markbtn.on{color:#fff;border-color:#fff;background:linear-gradient(120deg,#687CC8,#6A4FC8);box-shadow:0 6px 16px rgba(104,124,200,.4)}
