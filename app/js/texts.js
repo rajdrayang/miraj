@@ -610,7 +610,7 @@ MJ.TOUR = [
   ['moon', '#v-moon .cal', 'MOON CALENDAR', 'Every day with its Moon. Tap a day to read its Moon and write a note.'],
   ['moon', '#v-moon .cards > :nth-child(1)', 'THE MOON TODAY', 'The phase, the sign and how much of the Moon is lit, with its meaning for the day.'],
   ['moon', '#v-moon .cards > :nth-child(2)', 'YOUR BODY', 'What the Moon favours for your body and energy today: what to focus on and what to avoid.'],
-  ['moon', '#v-moon .cards > section:has(#noteT)', 'MOON NOTES', 'Questions for the Moon of the day and a space for your insights. Tap Save when you finish.'],
+  ['moon', '#v-moon .cards > section:has(#noteT), #v-moon .cards > section.axdone', 'MOON NOTES', 'Questions for the Moon of the day and a space for your insights. Tap Save when you finish.'],
   ['axis', '#v-axis .cards > :nth-child(1)', 'BREATHE WITH THE MOON', 'One minute of guided breathing with Tibetan bowls, in the rhythm of today’s Moon.'],
   ['axis', '#v-axis .relax', 'SLOW DOWN', 'Three practices to calm the body, the mind and the heart before sleep.'],
   ['axis', '#v-axis .cards > section:has(.orbs)', 'CLARITY', 'Each evening, rate how clear you felt, from 1 to 5. Your nights of clarity draw a circle in Your Journey.'],
@@ -695,3 +695,15 @@ MJ.CONST = {
     mean: 'The Fishes: dreams, compassion, the sea where everything is one.',
     myth: 'Aphrodite and her son Eros became fish to escape Typhon, tied by a cord so they would never lose each other in the river.'}
 };
+
+/* Rewards: [kind, text, golden]. Three closed stars are offered; one opens. Golden ones are rare. */
+MJ.RWD = [
+  ['rest', 'A nap, with no alarm and no guilt'], ['rest', 'An early night with a good book'], ['rest', 'Twenty minutes of rest, doing nothing at all'], ['rest', 'A long shower, or a warm bath with candles'], ['rest', 'Legs up the wall for ten minutes, eyes closed'],
+  ['senses', 'Your favourite drink, slowly, in your favourite cup'], ['senses', 'Light a scent you love: incense, a candle or an oil'], ['senses', 'A song you love, at full volume'], ['senses', 'A slow massage for your hands and feet, with oil'], ['senses', 'A face mask and ten minutes of silence'],
+  ['nature', 'Watch the sunset, or the Moon rising'], ['nature', 'Ten minutes with bare feet on grass or sand'], ['nature', 'A walk with no destination'], ['nature', 'Buy or pick a flower for yourself'], ['nature', 'Sit in the sun with your eyes closed'],
+  ['play', 'Dance to three songs in your living room'], ['play', 'Twenty minutes of something that makes you laugh'], ['play', 'Play something you loved as a child'], ['play', 'Sing out loud in the car or in the shower'], ['play', 'Colour, draw or doodle for fifteen minutes'],
+  ['treat', 'A treat you love, without guilt'], ['treat', 'Order or cook your favourite dish tonight'], ['treat', 'Something small you have been wanting, within a budget you choose'], ['treat', 'Fresh fruit, beautifully cut, just for you'], ['treat', 'Dress up for no reason at all'],
+  ['connect', 'Call someone who makes you laugh'], ['connect', 'Send a voice message to someone you miss'], ['connect', 'Plan a date with someone dear, or just with you'], ['connect', 'A long hug: a pet, a person or a soft blanket'], ['connect', 'Write a thank-you note to yourself'],
+  ['dream', 'Make a wish list for the next Moon'], ['dream', 'Look at photos of a place you love'], ['dream', 'Plan a small adventure for this week'], ['dream', 'Ten minutes making a board of your dreams'], ['dream', 'Read a chapter of something just for pleasure'],
+  ['gold', 'A whole free evening: no tasks, only what you love', 1], ['gold', 'A special outing on your next free day', 1], ['gold', 'A massage, a spa or a beauty treat, booked for you', 1], ['gold', 'A new book, plant or crystal that calls you', 1], ['gold', 'A slow morning in bed, with breakfast', 1]];
+MJ.RWK = {rest: 'REST', senses: 'SENSES', nature: 'NATURE', play: 'PLAY', treat: 'TREAT', connect: 'CONNECTION', dream: 'DREAM', gold: 'GOLDEN REWARD'};

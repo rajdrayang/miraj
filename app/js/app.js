@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.16 · 26 Dec 2026';
+const APP_VERSION = '1.17 · 29 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -413,6 +413,8 @@ const foldCard = (key, label, info, body, tap = 'Tap to expand') => `<details cl
 const MODE_TXT = {moon: 'MIRAJ will follow the energy of the Moon and connect with your astrology, so you can sync with the natural rhythm of Earth and Cosmos.', cycle: 'MIRAJ will follow the Moon and your menstrual cycle, connecting with your astrology to sync your inner and outer world rhythm with the natural rhythm of Earth and Cosmos.'};
 const lab = (t, tag = 'h2', extra = '') => `<${tag} class="ht lab"${extra}>${esc(T(t))}</${tag}>`;
 const divider = '<div class="div" aria-hidden="true"></div>';
+/* a box that folds to a calm confirmation once saved */
+const savedHead = (title, at, fresh) => `<div class="svdh${fresh ? ' fresh' : ''}"><span class="svdi" aria-hidden="true">✦</span><div><div class="ht ttl h3">${esc(T(title))}</div><div class="ht small">${esc(T('Saved ✓ {0}', hm(mins(new Date(at)))))}</div></div></div>`;
 const pageHead = (label, title, lead) => `<div class="phead"><div class="ht lab">${esc(T(label))}</div><h1 class="ht ttl h1">${esc(T(title))}</h1>${lead ? `<p class="ht lead">${esc(T(lead))}</p>` : ''}</div>`;
 function statusRow() {
   const m = mphase(now), c = cday(now), s = season(c);
@@ -624,7 +626,7 @@ function renderAxis() {
   h += card(`${lab('CLARITY TODAY')}<div class="orbs" role="group" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(n => `<button data-act="clar" data-n="${n}" aria-pressed="${n === clar}" aria-label="${T('Clarity {0}, {1}', n, MJ.CLAR[n - 1])}"><span class="orb${n <= clar ? ' on' : ''}" style="--s:${30 + n * 3}px;--g:${6 + n * 3}px"></span><span class="ht small">${n}</span></button>`).join('')}</div>
     <div class="ht it clarw">${clar ? MJ.CLAR[clar - 1] : 'Tap an orb'}</div>`);
   // tonight's questions: once saved, the box folds to a short summary
-  if (a.qsaved && !ui.axEdit) h += card(`<div class="rowsb">${lab('TONIGHT’S QUESTIONS')}<span class="ht savedok">${esc(T('Saved ✓ {0}', hm(mins(new Date(a.qsaved)))))}</span></div>
+  if (a.qsaved && !ui.axEdit) h += card(`${savedHead('Tonight’s Axis is saved', a.qsaved, ui.fresh === 'ax')}
     ${MJ.AXQ.filter(([f]) => (a[f] || '').trim()).map(([f, q]) => `<p class="ht small">${esc(q)}</p><p class="ht p14 clip2">${esc(a[f])}</p>`).join('')}<button class="linkbtn" data-act="axEdit">${T('Edit')}</button>`, 'axdone');
   else h += card(MJ.AXQ.map(([f, q, ph]) => `<label for="ax-${f}" class="ht ql">${esc(q)}</label><textarea id="ax-${f}" class="field" rows="2" data-in="ax" data-f="${f}" placeholder="${esc(ph)}">${esc(a[f] || '')}</textarea>`).join('') +
     `<button class="btn" data-act="axSave">Save tonight</button><span class="ht small saved" id="axMsg" role="status"></span>`);
@@ -793,10 +795,13 @@ function renderMoon() {
   const d = ui.sel, k = ymd(d), mp = mphase(d), sg = msign(d), nt = notes[k] || {t: '', f: []};
   if (dn(d) <= dn(now)) h += echoCard(d);
   // the Moon note: the question and the answers only
-  h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
+  if (nt.ok && !ui.noteEdit && hasNote(nt)) h += card(`${savedHead(today ? 'Today’s insights and feelings are saved' : 'Insights and feelings saved', nt.ok, ui.fresh === 'note')}
+    ${(nt.f || []).length ? `<div class="chips svdf">${nt.f.map(f => `<span class="chip on">${esc(feelN(f))}</span>`).join('')}</div>` : ''}${(nt.t || '').trim() ? `<p class="ht p14 clip2">${esc(nt.t)}</p>` : ''}
+    <button class="linkbtn" data-act="noteEdit">${T('Edit')}</button>`, 'axdone');
+  else h += card(`<p class="ht it prompt">${esc(MJ.PROMPT_P[mp.idx] + ' ' + MJ.PROMPT_E[ELEM[sg]])}</p>
     <div class="ht ql">What else did I feel?</div><div class="chips">${MJ.FEEL.map(f => `<button class="chip${(nt.f || []).includes(f) ? ' on' : ''}" data-act="feel" data-f="${f}" aria-pressed="${(nt.f || []).includes(f)}">${esc(feelN(f))}</button>`).join('')}</div>
     <label for="noteT" class="ht ql">Insights</label><textarea id="noteT" class="field" rows="4" data-in="note" placeholder="What did my feelings show me today?">${esc(nt.t || '')}</textarea>
-    <div class="saverow"><button class="seg" data-act="noteSave">${T('Save')}</button><span class="ht savedok" id="noteMsg" role="status">${nt.ok && (nt.t || '').trim() ? esc(T('Saved ✓ {0}', hm(mins(new Date(nt.ok))))) : ''}</span></div>`);
+    <div class="saverow"><button class="btn" data-act="noteSave">${T('Save today’s insights')}</button><span class="ht savedok" id="noteMsg" role="status">${nt.ok && (nt.t || '').trim() ? esc(T('Saved ✓ {0}', hm(mins(new Date(nt.ok))))) : ''}</span></div>`);
 
   h += '</div>';
   $('#v-moon').innerHTML = h;
@@ -881,6 +886,20 @@ function patterns(from, to) {
   return h;
 }
 
+/* three different rewards for today, none of the last 24, one in tune with the Moon, sometimes a golden one */
+function rwOffer(j) {
+  if (Array.isArray(j.rwo) && j.rwo.length === 3 && j.rwo.every(i => MJ.RWD[i])) return j.rwo;
+  const seen = new Set(meta.rwSeen || []), idx = mphase(now).idx;
+  const moonK = idx === 0 || idx >= 6 ? ['rest', 'senses', 'dream'] : idx === 4 ? ['play', 'connect', 'treat'] : ['nature', 'play', 'dream', 'connect'];
+  const free = k => MJ.RWD.map((r, i) => [r, i]).filter(([r, i]) => r[0] === k && !seen.has(i)).map(([, i]) => i);
+  const any = k => MJ.RWD.map((r, i) => [r, i]).filter(([r]) => r[0] === k).map(([, i]) => i);
+  const rnd = L => L[Math.floor(Math.random() * L.length)];
+  const kinds = ['rest', 'senses', 'nature', 'play', 'treat', 'connect', 'dream'].sort(() => Math.random() - .5);
+  const first = rnd(moonK), order = [first, ...kinds.filter(k => k !== first)].slice(0, 3);
+  if (Math.random() < 1 / 6) order[2] = 'gold';
+  const out = order.map(k => rnd(free(k).length ? free(k) : any(k))).sort(() => Math.random() - .5);
+  j.rwo = out; save(); return out;
+}
 function renderInsight() {
   const st = insStart(), day = insDay(), end = add(st, 27), k = ymd(now), j = joy[k] || {}, pd_ = j.p || [];
   let h;
@@ -899,13 +918,18 @@ function renderInsight() {
   const pick = (L, o) => L[mod(dn(now) * 3 + o, L.length)];
   const way = (me().ways || []).filter(x => MJ.WAY_PLAY[x]), wy = way.length ? way[mod(dn(now), way.length)] : null;
   const items = [wy ? [T('{0} · YOUR WAY', up(wayN(wy))), '☽', pick(MJ.WAY_PLAY[wy], 0)] : [T('MEDITATE · 1–3 MIN'), '☽', pick(MJ.PLAY.meditate, 0)], [T('NOTICE · SELF-AWARENESS'), '✧', pick(MJ.PLAY.notice, 1)], [T('JOY · APPRECIATION'), '♀', pick(MJ.PLAY.joy, 2)], [T('RANDOM · JUST FOR FUN'), '✺', pick(MJ.PLAY.random, 3)]];
-  const n = joyCount(now), rw = MJ.REWARDS[mod(dn(now) * 7 + 2, MJ.REWARDS.length)];
+  const n = joyCount(now);
   h = pageHead('INSIGHT', 'Play & Expand', T('Small games of presence, joy and appreciation. Day {0} of 28.', day)) + '<div class="cards">';
   h += card(`${lab('TODAY’S GAME')}<p class="ht small">Playing with reality is realizing we are here to have fun.</p>
     ${items.map((x, i) => `<button class="prac" data-act="play" data-i="${i}" aria-pressed="${!!pd_[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2][0])}</span><span class="ht p13">${esc(x[2][1])}</span></span><span class="chk${pd_[i] ? ' on' : ''}" aria-hidden="true">${pd_[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
+  // today's reward: three closed stars, one opens
+  const ro = n >= 3 ? rwOffer(j) : null, rp = j.rwp, R_ = ro && rp != null ? MJ.RWD[ro[rp]] : null;
+  const starBtns = (open) => `<div class="rwstars">${[0, 1, 2].map(i => `<button class="rwstar${open ? '' : ' shut'}" ${open ? `data-act="rwPick" data-i="${i}"` : 'disabled'} aria-label="${esc(T('Star {0}', i + 1))}"><span aria-hidden="true">✦</span></button>`).join('')}</div>`;
   h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${T('{0} of 3 done', Math.min(n, 3))}">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
-    ${n >= 3 ? `<p class="ht it msg">${esc(rw)}</p><p class="ht p13">${T('You did {0} things today. Take your reward: you earned it.', n)}</p><button class="${j.rw ? 'seg' : 'btn'}" data-act="reward" aria-pressed="${!!j.rw}">${j.rw ? 'Reward taken ✓' : 'I took my reward'}</button>`
-      : `<p class="ht p14">${T(3 - n === 1 ? 'Finish {0} more thing today to unlock a reward: a task in Plan, a practice in Axis, or a play above.' : 'Finish {0} more things today to unlock a reward: a task in Plan, a practice in Axis, or a play above.', 3 - n)}</p>`}`);
+    ${R_ ? `<div class="rwopen${R_[2] ? ' gold' : ''}${ui.fresh === 'rw' ? ' fresh' : ''}"><span class="rwi" aria-hidden="true">✦</span><div class="ht lab2">${esc(MJ.RWK[R_[0]] || '')}</div><p class="ht it msg">${esc(R_[1])}</p>${R_[2] ? `<p class="ht small">${T('A rare golden reward ✦ The Moon is generous today.')}</p>` : ''}</div>
+        <button class="${j.rw ? 'seg' : 'btn'}" data-act="reward" aria-pressed="${!!j.rw}">${j.rw ? T('Reward taken ✓') : T('I took my reward')}</button>`
+      : n >= 3 ? `<h3 class="ht ttl h3 rwh">${T('Choose a star')}</h3><p class="ht p13">${T('You did {0} things today. Three stars are waiting: choose one to reveal your reward.', n)}</p>${starBtns(true)}`
+      : `${starBtns(false)}<p class="ht p14">${T(3 - n === 1 ? 'Finish {0} more thing today to open the stars: a task in Plan, a practice in Axis, or a play above.' : 'Finish {0} more things today to open the stars: a task in Plan, a practice in Axis, or a play above.', 3 - n)}</p>`}`, 'rwc');
   h += journeyLink();
   const L = 2 * Math.PI * 34, pct = Math.min(day, 28) / 28;
   h += card(`${lab('YOUR 28-DAY CYCLE')}<div class="cyc"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="34" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="7"/><circle cx="44" cy="44" r="34" fill="none" stroke="url(#mjRingG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(pct * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" text-anchor="middle" class="svgt2">${day}/28</text></svg>
@@ -1789,8 +1813,11 @@ const ACT = {
   sky: b => { const i = +b.dataset.i; ui.sky = ui.sky === i ? -1 : i; renderToday(); const el = document.querySelector(`[data-act=sky][data-i="${i}"]`); if (el) el.focus({preventScroll: true}); },
   clar: b => { const a = axRec(); a.clarity = +b.dataset.n; a.saved = new Date().toISOString(); save(); renderAxis(); sparkle($(`[data-act=clar][data-n="${b.dataset.n}"]`)); },
   prac: b => { const k = ymd(now), a = axis[k] || (axis[k] = {}), i = +b.dataset.i; a.prac = (a.prac || [false, false, false]).slice(); a.prac[i] = true; save(); renderPlan(); sparkle(null); toast(T('Practice done.'), T('Undo'), () => { a.prac[i] = false; save(); renderPlan(); }); },
-  axSave: () => { const a = axRec(); for (const [f] of MJ.AXQ) { const el = $('#ax-' + f); if (el) a[f] = el.value; } a.saved = a.qsaved = new Date().toISOString(); ui.axEdit = false; if (save()) { renderAxis(); sparkle(null); toast(T('Saved ✓')); } },
-  noteSave: () => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), el = $('#noteT'); if (el) n.t = el.value; n.saved = n.ok = new Date().toISOString(); save(); const m = $('#noteMsg'); if (m) m.textContent = T('Saved ✓ {0}', hm(mins(new Date(n.ok)))); },
+  axSave: () => { const a = axRec(); for (const [f] of MJ.AXQ) { const el = $('#ax-' + f); if (el) a[f] = el.value; } a.saved = a.qsaved = new Date().toISOString(); ui.axEdit = false; if (save()) { ui.fresh = 'ax'; renderAxis(); ui.fresh = null; sparkle($('.svdi')); toast(T('Saved ✓')); } },
+  noteSave: () => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), el = $('#noteT'); if (el) n.t = el.value;
+    if (!hasNote(n)) { say('#noteMsg', T('Write a few words or choose a feeling first.')); return; }
+    n.saved = n.ok = new Date().toISOString(); save(); ui.noteEdit = false; ui.fresh = 'note'; renderMoon(); ui.fresh = null; sparkle($('.svdi')); },
+  noteEdit: () => { ui.noteEdit = true; renderMoon(); const f = $('#noteT'); if (f) f.focus(); },
   tour: () => tourStart(),
   tourNext: () => tourGo(1),
   tourBack: () => tourGo(-1),
@@ -1834,6 +1861,8 @@ const ACT = {
   agCopy: b => { const d = pd(b.dataset.d), from = add(d, -7); agOpen(d); ui.ag.rows = agenda(from).map(x => ({t: hm(x.t), x: x.x, n: x.n || ''})); if (!ui.ag.rows.length) { ui.ag.rows.push({t: '', x: '', n: ''}); toast(T('Nothing planned last {0}.', WD[from.getDay()])); } renderWeekly(); },
   agOk: b => { markSet(b.dataset.d); save(); renderWeekly(); },
   play: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}), i = +b.dataset.i; j.p = (j.p || [false, false, false]).slice(); j.p[i] = !j.p[i]; save(); renderInsight(); if (j.p[i]) sparkle(null); },
+  rwPick: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}); if (j.rwp != null) return; j.rwp = +b.dataset.i; const id = j.rwo[j.rwp];
+    meta.rwSeen = [...(meta.rwSeen || []).filter(x => x !== id), id].slice(-24); save(); ui.fresh = 'rw'; renderInsight(); ui.fresh = null; sparkle($('.rwi')); },
   reward: () => { const k = ymd(now), j = joy[k] || (joy[k] = {}); j.rw = !j.rw; save(); renderInsight(); },
   insNext: () => { const r = insReport(); meta.ins = {start: ymd(now), past: ((meta.ins && meta.ins.past) || []).concat({from: r.from, to: r.to, nights: r.nights, tasks: r.done, play: r.play}).slice(-12)}; save(); render(); $('#scroller').scrollTo(0, 0); toast('A new 28-day cycle begins today.'); },
   hab: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i]; w.habits = w.habits || {}; w.habits[x] = Math.max(0, Math.min(7, (w.habits[x] || 0) + +b.dataset.x)); save(); renderWeekly(); },
@@ -1866,7 +1895,7 @@ const ACT = {
       S.starts = [...new Set(S.starts.filter(x => x !== near).concat(k))].sort();
       ui.mark = false; ui.sel = d; save(); all();
       toast(T('Winter start set: {0}.', fmt(d, {day: 'numeric', month: 'long'})), T('Undo'), () => { S.starts = before; save(); all(); });
-    } else { ui.sel = d; renderMoon(); }
+    } else { ui.sel = d; ui.noteEdit = false; renderMoon(); }
   },
   mark: () => { ui.mark = !ui.mark; renderMoon(); },
   feel: b => { const k = ymd(ui.sel), n = notes[k] || (notes[k] = {t: '', f: []}), f = b.dataset.f; n.f = (n.f || []).includes(f) ? n.f.filter(x => x !== f) : (n.f || []).concat(f); n.saved = new Date().toISOString(); save(); renderMoon(); },

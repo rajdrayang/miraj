@@ -1166,7 +1166,7 @@ MJ.TOUR = [
   ['moon', '#v-moon .cal', 'CALENDÁRIO DA LUA', 'Cada dia com a sua Lua. Toque num dia para ler a Lua e escrever uma nota.'],
   ['moon', '#v-moon .cards > :nth-child(1)', 'A LUA HOJE', 'A fase, o signo e quanto da Lua está iluminado, com o significado para o dia.'],
   ['moon', '#v-moon .cards > :nth-child(2)', 'SEU CORPO', 'O que a Lua favorece hoje para o seu corpo e a sua energia: onde focar e o que evitar.'],
-  ['moon', '#v-moon .cards > section:has(#noteT)', 'NOTAS DA LUA', 'Perguntas para a Lua do dia e um espaço para os seus insights. Toque em Salvar ao terminar.'],
+  ['moon', '#v-moon .cards > section:has(#noteT), #v-moon .cards > section.axdone', 'NOTAS DA LUA', 'Perguntas para a Lua do dia e um espaço para os seus insights. Toque em Salvar ao terminar.'],
   ['axis', '#v-axis .cards > :nth-child(1)', 'RESPIRE COM A LUA', 'Um minuto de respiração guiada com tigelas tibetanas, no ritmo da Lua de hoje.'],
   ['axis', '#v-axis .relax', 'DESACELERAR', 'Três práticas para acalmar o corpo, a mente e o coração antes de dormir.'],
   ['axis', '#v-axis .cards > section:has(.orbs)', 'CLAREZA', 'Toda noite, dê uma nota de 1 a 5 para a sua clareza. Suas noites de clareza desenham um círculo na Sua Jornada.'],
@@ -1423,3 +1423,16 @@ if (window.MJ_LANG === 'pt') Object.assign(MJ.UI, {
 "No connection. Try again when you are online.": "Sem conexão. Tente quando estiver online.",
 "Seen from your place, {0}.": "Visto do seu lugar, {0}."
 });
+
+if (window.MJ_LANG === 'pt') {
+  ['Um cochilo, sem despertador e sem culpa', 'Dormir cedo com um bom livro', 'Vinte minutos de descanso, sem fazer nada', 'Um banho longo, ou de banheira com velas', 'Pernas para cima na parede por dez minutos, de olhos fechados',
+   'Sua bebida favorita, devagar, na sua xícara preferida', 'Acenda um aroma que você ama: incenso, vela ou óleo', 'Uma música que você ama, no volume máximo', 'Uma massagem lenta nas mãos e nos pés, com óleo', 'Uma máscara facial e dez minutos de silêncio',
+   'Assista ao pôr do sol, ou à Lua nascendo', 'Dez minutos com os pés descalços na grama ou na areia', 'Uma caminhada sem destino', 'Compre ou colha uma flor para você', 'Fique um pouco ao sol, de olhos fechados',
+   'Dance três músicas na sala', 'Vinte minutos de algo que te faça rir', 'Brinque de algo que você amava na infância', 'Cante alto no carro ou no banho', 'Pinte, desenhe ou rabisque por quinze minutos',
+   'Um mimo que você ama, sem culpa', 'Peça ou cozinhe o seu prato favorito hoje', 'Algo pequeno que você queria, dentro de um valor que você escolhe', 'Frutas frescas, bem cortadas, só para você', 'Arrume-se sem motivo nenhum',
+   'Ligue para alguém que te faz rir', 'Mande um áudio para alguém de quem você sente saudade', 'Marque um encontro com alguém querido, ou só com você', 'Um abraço longo: num bicho, numa pessoa ou numa manta macia', 'Escreva um bilhete de agradecimento para você',
+   'Faça uma lista de desejos para a próxima Lua', 'Veja fotos de um lugar que você ama', 'Planeje uma pequena aventura para esta semana', 'Dez minutos montando um painel dos seus sonhos', 'Leia um capítulo de algo só por prazer',
+   'Uma noite inteira livre: sem tarefas, só o que você ama', 'Um passeio especial no seu próximo dia livre', 'Uma massagem, um spa ou um cuidado de beleza, marcado para você', 'Um livro, uma planta ou um cristal novo que te chame', 'Uma manhã lenta na cama, com café da manhã'].forEach((t, i) => { MJ.RWD[i][1] = t; });
+  MJ.RWK = {rest: 'DESCANSO', senses: 'SENTIDOS', nature: 'NATUREZA', play: 'BRINCAR', treat: 'MIMO', connect: 'CONEXÃO', dream: 'SONHO', gold: 'RECOMPENSA DOURADA'};
+  Object.assign(MJ.UI, {'Tonight’s Axis is saved': 'O Eixo desta noite está salvo', 'Today’s insights and feelings are saved': 'Os insights e sentimentos de hoje estão salvos', 'Insights and feelings saved': 'Insights e sentimentos salvos', 'Save today’s insights': 'Salvar os insights de hoje', 'Write a few words or choose a feeling first.': 'Escreva algumas palavras ou escolha um sentimento primeiro.', 'Edit': 'Editar', 'Reward taken ✓': 'Recompensa recebida ✓', 'I took my reward': 'Recebi minha recompensa', 'Choose a star': 'Escolha uma estrela', 'You did {0} things today. Three stars are waiting: choose one to reveal your reward.': 'Você fez {0} coisas hoje. Três estrelas esperam por você: escolha uma para revelar a sua recompensa.', 'Your reward': 'Sua recompensa', 'A rare golden reward ✦ The Moon is generous today.': 'Uma recompensa dourada, rara ✦ A Lua está generosa hoje.', 'Star {0}': 'Estrela {0}', 'Finish {0} more thing today to open the stars: a task in Plan, a practice in Axis, or a play above.': 'Termine mais {0} coisa hoje para abrir as estrelas: uma tarefa no Plano, uma prática no Eixo ou um jogo acima.', 'Finish {0} more things today to open the stars: a task in Plan, a practice in Axis, or a play above.': 'Termine mais {0} coisas hoje para abrir as estrelas: uma tarefa no Plano, uma prática no Eixo ou um jogo acima.'});
+}
