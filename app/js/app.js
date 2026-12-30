@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SIGNS, ELEM, PHN, PH, SEA, PLANETS} = MJ;
-const APP_VERSION = '1.17 · 29 Dec 2026';
+const APP_VERSION = '1.18 · 31 Dec 2026';
 
 /* ---------- dates ---------- */
 const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -116,6 +116,17 @@ function predict() {
   let next = add(last, len); const late = Math.max(0, dn(now) - dn(next));
   if (late > 10) { while (dn(next) < dn(now)) next = add(next, len); }
   return {last, len, next, ovu: add(next, -14), inDays: dn(next) - dn(now), late: late <= 10 ? late : 0, fromAvg: rec.length >= 2};
+}
+/* the cycle note under the Moon: only from 3 days before the expected period or ovulation */
+function predLine(pr) {
+  if (!pr) return '';
+  const D = d => fmt(d, {weekday: 'short', day: 'numeric', month: 'short'}), ou = dn(pr.ovu) - dn(now);
+  const t = pr.late ? T(pr.late === 1 ? 'Your period was expected yesterday. Tap the Moon when it starts.' : 'Your period was expected {0} days ago. Tap the Moon when it starts.', pr.late)
+    : pr.inDays === 0 ? T('Your period may start today. Tap the Moon when it does.')
+    : pr.inDays > 0 && pr.inDays <= 3 ? T(pr.inDays === 1 ? 'Next period expected tomorrow · {1}' : 'Next period in about {0} days · {1}', pr.inDays, D(pr.next))
+    : ou === 0 ? T('Ovulation may be today.')
+    : ou > 0 && ou <= 3 ? T(ou === 1 ? 'Ovulation expected tomorrow · {1}' : 'Ovulation expected in about {0} days · {1}', ou, D(pr.ovu)) : '';
+  return t ? `<p class="ht small predl">${esc(t)}</p>` : '';
 }
 function setStart(d) {
   const before = S.starts.slice(), k = ymd(d), near = S.starts.find(x => Math.abs(dn(pd(x)) - dn(d)) <= 12);
@@ -290,11 +301,14 @@ function skyLinks(t) {
 
 /* ---------- the crystal Moon and the serpent ---------- */
 function heroSvg(p, c, idp) {
-  // the serpent follows the calendar month: one point per day, day 1 at the top, clockwise like a clock
+  // the serpent follows the Moon: one point per day from the New Moon (day 1 at the top), clockwise, starting again at each New Moon
   const moonOnly = !cyc(), cx = 195, cy = 150, R = 82, f1 = v => v.toFixed(1);
-  const Y = now.getFullYear(), Mo = now.getMonth(), n = new Date(Y, Mo + 1, 0).getDate();
-  c = now.getDate();
-  const dcol = d => moonOnly ? '#CDBAF7' : scol(cday(new Date(Y, Mo, d, 12)));
+  ensureEv(add(now, -35), add(now, 35));
+  const nms = ev.filter(e => e.k === 0).map(e => new Date(e.t.getFullYear(), e.t.getMonth(), e.t.getDate()));
+  const nm0 = nms.filter(d => dn(d) <= dn(now)).pop() || add(now, -14), nm1 = nms.find(d => dn(d) > dn(now)) || add(nm0, 30);
+  const n = dn(nm1) - dn(nm0);
+  c = dn(now) - dn(nm0) + 1;
+  const dcol = d => moonOnly ? '#CDBAF7' : scol(cday(add(nm0, d - 1)));
   const ring = (k, r, off) => Array.from({length: k}, (_, i) => { const a = (i + off) / k * 2 * Math.PI; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
   const r1 = ring(8, R * .36, .25), r2 = ring(16, R * .7, 0), r3 = ring(32, R, .5);
   const pal = ['#FFFFFF','#F7EDFB','#E9DDFB','#DCE6FD','#FBE3F0','#E2F7F2','#D9DBF8','#FFFFFF','#EEE6FF','#E6F3FF'];
@@ -342,7 +356,7 @@ function heroSvg(p, c, idp) {
       <circle cx="20" cy="-1.3" r=".45" fill="#2F3D7A"/><circle cx="20" cy="1.3" r=".45" fill="#2F3D7A"/><path d="M8 -2 l1 -1.6 1 1.6 -1 1.6z" fill="#FFFFFF"/></g>`;
   }
   const pct = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
-  const label = T('The Moon as a crystal, {0}% lit', pct) + T(', circled by a glowing serpent that grows through the month; its head is on day {0} of {1}', c, n);
+  const label = T('The Moon as a crystal, {0}% lit', pct) + T(', circled by a glowing serpent that grows through the Moon cycle; its head is on day {0} of {1}', c, n);
   return `<svg class="hero" viewBox="0 0 390 300" role="img" aria-label="${esc(label)}">
     <defs><clipPath id="${idp}Lit"><path d="${litPath(p, R, cx, cy)}"${flip(cx)}/></clipPath></defs>
     <circle cx="195" cy="150" r="128" fill="url(#mjGlow)" opacity="${N ? .55 : .9}"/>
@@ -505,7 +519,7 @@ function renderToday() {
   h += `
   <div class="heroText">${(me().name || (P && P.name)) ? `<div class="ht lab hello">${up(T(mins(now) < 720 ? 'Good morning' : mins(now) < 1080 ? 'Good afternoon' : 'Good evening'))}, ${esc(up(me().name || P.name))}</div>` : ''}<h1 class="ht ttl dream">${esc(MJ.HERO_TITLE)}</h1>
   <div class="ht lab2">${esc(up(T('{0} in {1}', MJ.MTITLE[m.idx], sgn(sg))))}<br>${T('{0}% LIT', pct)} · ${up(eln(ELEM[sg]))}</div>
-  <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p>${pr ? `<p class="ht small predl">${esc(pr.late ? T(pr.late === 1 ? 'Your period was expected yesterday. Tap the Moon when it starts.' : 'Your period was expected {0} days ago. Tap the Moon when it starts.', pr.late) : pr.inDays === 0 ? T('Your period may start today. Tap the Moon when it does.') : T(pr.inDays === 1 ? 'Next period expected tomorrow · {1}' : 'Next period in about {0} days · {1}', pr.inDays, fmt(pr.next, {weekday: 'short', day: 'numeric', month: 'short'})))}</p>` : ''}</div><div class="cards">`;
+  <p class="ht it heroEnergy">${esc(ph[0])}. ${esc(ph[1])}</p>${predLine(pr)}</div><div class="cards">`;
   // the turning points of the year: the day before and on the day, always first
   try { h += wheelToday(now); } catch (e) { console.error(e); }
   // Reflection, then the New and Full Moon rituals
@@ -606,7 +620,9 @@ function agendaCard(d, title) {
 }
 function renderDay() {
   const c = cday(now), notes_ = dayNotes(now);
-  let h = statusRow() + pageHead('TODAY · THE WHOLE DAY', T('{0}’s flow', WD[now.getDay()]), notes_.join(' ') || null) + '<div class="cards">';
+  // the notes of the day: one sentence per line
+  const lines = notes_.flatMap(x => String(x).split(/(?<=[.!?])\s+(?=\S)/)).map(x => x.trim()).filter(Boolean);
+  let h = statusRow() + pageHead('TODAY · THE WHOLE DAY', T('{0}’s flow', WD[now.getDay()]), null).replace(/<\/div>$/, lines.length ? `<ul class="ht daynl">${lines.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '</div>') + '<div class="cards">';
   if (c) { const s = season(c), o = SEA[s]; h += card(`<div class="rowsb">${lab(T('BODY · {0} · DAY {1}', up(ssn(s)), c))}<span class="dot" style="background:${o.col}"></span></div><p class="ht it conn">${esc(o.word)}.</p><p class="ht p14">${esc(o.focus)}</p>`); }
   h += agendaCard(now, 'AGENDA');
   const U = upcoming();
@@ -703,10 +719,43 @@ function ufo(say) {
 }
 
 const best = e => e === 'C' ? ['Summer', 'Spring'] : e === 'B' ? ['Autumn'] : ['Winter', 'Spring', 'Summer', 'Autumn'];
+/* the energy of a task: its kind fits a season of the cycle and a part of the Moon */
+const KIND = {begin: {s: ['Spring'], m: [1, 2]}, connect: {s: ['Summer'], m: [3, 4, 5]}, finish: {s: ['Autumn'], m: [5, 6]}, reflect: {s: ['Winter'], m: [7, 0]}, care: {s: ['Winter', 'Autumn'], m: [0, 6, 7]}};
+function kindScore(k, d) {
+  const K = KIND[k]; if (!K) return 0;
+  const sn = cyc() ? season(cday(d)) : null, mi = mphase(noon(d)).idx;
+  return (sn && K.s.includes(sn) ? 2 : 0) + (K.m.includes(mi) ? 1 : 0);
+}
+const kindFits = (k, d) => KIND[k] ? kindScore(k, d) >= (cyc() ? 2 : 1) : false;
+function bestDay(k, from = now, days = 14) {
+  if (!KIND[k]) return null; let b = null, bs = -1;
+  for (let i = 0; i < days; i++) { const d = add(from, i), sc = kindScore(k, d); if (sc > bs) { b = d; bs = sc; } if (sc === 3) break; }
+  return bs > 0 ? b : null;
+}
+function nextDue(rp, d) {
+  if (rp === 'day') return add(d, 1);
+  if (rp === 'week') return add(d, 7);
+  if (rp === 'month') { const n = new Date(d.getFullYear(), d.getMonth() + 1, 1), last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(); return new Date(n.getFullYear(), n.getMonth(), Math.min(d.getDate(), last)); }
+  if (rp === 'new' || rp === 'full') { ensureEv(d, add(d, 40)); const e = ev.find(e => e.k === (rp === 'new' ? 0 : 2) && dn(pd(e.d)) > dn(d)); return e ? pd(e.d) : add(d, 29); }
+  return null;
+}
+const REPN = {day: 'Every day', week: 'Every week', month: 'Every month', new: 'Every New Moon', full: 'Every Full Moon'};
+const dShort = d => fmt(d, {weekday: 'short', day: 'numeric', month: 'short'});
+function weekPlan() {
+  const open = Object.entries(tasks).filter(([, t]) => t && !t.done && !t.rep).sort(([, a], [, b]) => MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
+  const load = Array(7).fill(0), out = [];
+  for (const [id, t] of open) {
+    let bi = 0, bs = -1;
+    for (let i = 0; i < 7; i++) { const d = add(now, i), sc = (KIND[t.k] ? kindScore(t.k, d) * 2 : best(t.e).includes(season(cday(d))) ? 2 : 0) - load[i] * 1.2 - (t.p === '1' ? i : 0); if (sc > bs) { bs = sc; bi = i; } }
+    load[bi]++; out.push([id, bi]);
+  }
+  return out;
+}
 function renderPlan() {
   const c = cday(now), s = season(c), m = mphase(now), wax = T(m.idx <= 3 ? 'a waxing Moon' : m.idx === 4 ? 'the Full Moon' : 'a waning Moon');
   const lead = s ? T('{0} and {1}: {2}.', ssn(s), wax, SEA[s].plan) : T('The order of your day, with {0}.', wax);
-  const today0 = ymd(now), L = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)).filter(t => !t.done || !t.doneAt || ymd(new Date(t.doneAt)) >= today0).sort((a, b) => (a.done - b.done) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
+  const today0 = ymd(now), all_ = Object.entries(tasks).map(([id, t]) => Object.assign({id}, t)), later = all_.filter(t => !t.done && t.due && t.due > today0);
+  const L = all_.filter(t => (!t.done || !t.doneAt || ymd(new Date(t.doneAt)) >= today0) && !(t.due && t.due > today0 && !t.done)).sort((a, b) => (a.done - b.done) || ((b.day === today0) - (a.day === today0)) || MJ.ORDER.indexOf(a.p + a.e) - MJ.ORDER.indexOf(b.p + b.e));
   let h = pageHead('PLAN · ORDER OF THE DAY', 'Your Order', lead) + '<div class="cards">';
   // the practices first, the seed of the week, a new task, then the tasks and the suggested order
   h += pracCard();
@@ -715,11 +764,25 @@ function renderPlan() {
   h += foldCard('ntask', 'NEW TASK', '', `<form id="tForm" class="col10"><label for="tTitle" class="ht ql">Task</label><input id="tTitle" class="field" required autocomplete="off" placeholder="Send proposal to a new client">
     <div class="ht ql">Priority</div><div class="g3">${['1', '2', '3'].map(v => seg('np', v, MJ.PRI[v])).join('')}</div>
     <div class="ht ql">Energy</div><div class="g3">${['A', 'B', 'C'].map(v => seg('ne', v, MJ.EN[v])).join('')}</div>
+    <div class="ht ql">${T('Its energy · optional')}</div><div class="chips kinds">${Object.keys(KIND).map(k => `<button type="button" class="chip${ui.nk === k ? ' on' : ''}" data-act="nk" data-v="${k}" aria-pressed="${ui.nk === k}">${esc(MJ.KINDN[k])}</button>`).join('')}</div>
+    <label for="tRep" class="ht ql">${T('Repeat')}</label><select id="tRep" class="field"><option value="">${T('Only once')}</option>${Object.entries(REPN).map(([k, v]) => `<option value="${k}">${esc(T(v))}</option>`).join('')}</select>
     <label for="tGoal" class="ht ql">Goal of this task</label><input id="tGoal" class="field" autocomplete="off" placeholder="What is it for?">
     <label for="tRem" class="ht ql">Remind me · optional</label><input id="tRem" class="field" type="datetime-local">
     <button class="btn" type="submit">Add task</button></form>`, 'Tap to write a new mission');
-  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), t.goal].filter(Boolean).join(' · '))}</span>${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
+  const taskTags = t => {
+    if (t.done) return '';
+    const g = [];
+    if (t.rep) g.push(`<span class="ttag rep">↻ ${esc(T(REPN[t.rep]))}</span>`);
+    if (t.day === today0) g.push(`<span class="ttag day">${T('Planned for today')}</span>`);
+    if (KIND[t.k] && kindFits(t.k, now)) g.push(`<span class="ttag good">✦ ${T('Good day for this')}</span>`);
+    else if (t.day && t.day > today0) g.push(`<span class="ttag">${esc(T('Planned · {0}', dShort(pd(t.day))))}</span>`);
+    else if (KIND[t.k] && !t.day) { const bd = bestDay(t.k); if (bd && dn(bd) > dn(now)) g.push(`<span class="ttag">${esc(T('Best day · {0}', dShort(bd)))}</span>`); }
+    return g.length ? `<span class="ttags">${g.join('')}</span>` : '';
+  };
+  h += card(L.length ? L.map(t => { const fit = s && best(t.e).includes(s) && !t.done; return `<div class="trow"><button class="tbtn" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="chk${t.done ? ' on' : ''}" aria-hidden="true">${t.done ? '✓' : ''}</span><span class="grow tcol"><span class="ht tt${fit ? ' fit' : ''}${t.done ? ' done' : ''}">${esc(t.title)}</span><span class="ht small">${esc([MJ.PRI[t.p], MJ.EN[t.e].slice(2), MJ.KINDN[t.k], t.goal].filter(Boolean).join(' · '))}</span>${taskTags(t)}${t.rem && !t.done ? `<span class="ht small trem">${esc(T('Reminder {0}', remTxt(t.rem)))}</span>` : ''}</span><span class="badge p${esc(t.p)}">${esc(t.p + t.e)}</span></button>${t.rem && !t.done ? `<button class="del cal" data-act="taskCal" data-id="${esc(t.id)}" aria-label="${esc(T('Add {0} to Calendar', t.title))}">${CALI}</button>` : ''}<button class="del" data-act="del" data-id="${esc(t.id)}" aria-label="${esc(T('Delete {0}', t.title))}">×</button></div>`; }).join('')
     : '<p class="ht p14 pad">No tasks yet. Add your first one below: it lands here in the right order.</p>', 'tasks');
+  if (later.length) h += `<p class="ht p13 note">${esc(T(later.length === 1 ? '{0} repeating task comes back on its day: {1}.' : '{0} repeating tasks come back on their day: {1}.', later.length, later.sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 3).map(t => t.title + ' · ' + dShort(pd(t.due))).join(', ')))}</p>`;
+  if (L.some(t => !t.done && !t.rep)) h += `<button class="glass card wkbtn" data-act="wkPlan"><div class="shine" aria-hidden="true"></div><span class="glow pi" aria-hidden="true">✦</span><span class="grow"><span class="ht ttl h3">${T('Arrange my week')}</span><span class="ht p13">${T('MIRAJ places your open tasks on the days whose energy fits them best.')}</span></span><span class="wchev" aria-hidden="true">›</span></button>`;
   if (L.length) h += `<p class="ht p13 note">${s ? esc(T('Bold tasks fit {0} best.', ssn(s))) + ' ' : ''}${T('Tap a task to tick it off.')}${L.some(t => t.done) ? ' <button class="linkbtn" data-act="clearDone">Clear done tasks</button>' : ''}</p>`;
   h += `<div class="ht p13 note"><p>Suggested order:</p><ol class="ordline">${[['1A', 'urgent and quick'], ['1C', 'urgent and complex'], ['2A', 'important and quick'], ['1B', 'urgent and long'], ['2C', 'important and complex'], ['2B', 'important and long']].map(([c, x], i) => `<li>${i ? '<i aria-hidden="true">→</i>' : ''}<b>${c}</b><span>${x}</span></li>`).join('')}</ol><p>Desirable tasks (3) wait until the rest is done.</p></div>`;
   h += dayTable();
@@ -819,6 +882,40 @@ function joyCount(d) {
   return t + (a.prac || []).filter(Boolean).length + (j.p || []).filter(Boolean).length;
 }
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+/* seals: earned at the end of each 28 days */
+function sealsFor(r) {
+  const inR = k => isDate(k) && k >= r.from && k <= r.to;
+  const lt = letters.filter(l => l.w && inR(ymd(new Date(l.w)))).length, hunt = Object.keys(meta.sfound || {}).filter(inR).length;
+  const ok = {axis: r.nights >= 20, clear: r.clarity != null && r.clarity >= 4 && r.nights >= 10, play: r.play >= 40, reward: r.rewards >= 10, tasks: r.done >= 20, notes: r.nNotes >= 10, weeks: r.reviews >= 3, letter: lt >= 1, hunt: hunt >= 3, prac: r.prac >= 20};
+  return MJ.SEALS.filter(x => ok[x[0]]).map(x => x[0]);
+}
+function sealSvg(id, size = 56, dim) {
+  const S_ = MJ.SEALS.find(x => x[0] === id); if (!S_) return '';
+  const c = S_[2], pts = Array.from({length: 24}, (_, i) => { const a = i / 24 * 2 * Math.PI, r = i % 2 ? 26 : 29; return (32 + r * Math.cos(a)).toFixed(1) + ',' + (32 + r * Math.sin(a)).toFixed(1); }).join(' ');
+  return `<svg class="seal${dim ? ' dim' : ''}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><polygon points="${pts}" fill="${c}" opacity=".35"/><circle cx="32" cy="32" r="23" fill="url(#sealG)" stroke="${c}" stroke-width="2"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="1.5 2.5"/><text x="32" y="39" text-anchor="middle" font-size="19" fill="${c}" font-family="serif">${S_[1]}</text></svg>`;
+}
+const SEALDEF = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sealG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#F1E9FF"/></radialGradient></defs></svg>';
+function sealsCard(ids, title, sub) {
+  return card(`${SEALDEF}${lab(title)}${sub ? `<p class="ht p13">${esc(sub)}</p>` : ''}<div class="seals">${MJ.SEALS.map(([id, , , n, d]) => { const on = ids.includes(id); return `<div class="sealc${on ? ' on' : ''}">${sealSvg(id, 58, !on)}<div class="ht b13">${esc(n)}</div><div class="ht small">${esc(d)}</div></div>`; }).join('')}</div>`, 'sealcard');
+}
+/* hidden surprises: four days of each Moon hide a twinkling star on one page */
+const SPOTS = ['today', 'plan', 'moon', 'axis', 'insight'];
+function surpToday() {
+  ensureEv(add(now, -35), add(now, 5));
+  const nm = ev.filter(e => e.k === 0 && dn(pd(e.d)) <= dn(now)).pop(); if (!nm) return null;
+  const ld = dn(now) - dn(pd(nm.d)) + 1, o = mod(pOff(), 4), days = [3 + o, 10 + o, 17 + o, 24 + o];
+  if (!days.includes(ld)) return null;
+  const k = ymd(now); if ((meta.sfound || {})[k] != null) return null;
+  return {k, spot: SPOTS[mod(dn(now) + pOff(), SPOTS.length)], gift: mod(dn(now) * 5 + pOff(), MJ.SURP.length), top: 18 + mod(dn(now) * 37, 50), left: 8 + mod(dn(now) * 53, 76)};
+}
+function surpPlace(v) {
+  const old = document.querySelector('.surp'); if (old) old.remove();
+  const sp = surpToday(); if (!sp || sp.spot !== v) return;
+  const host = $('#v-' + v); if (!host) return;
+  const b = document.createElement('button'); b.className = 'surp'; b.dataset.act = 'surp'; b.setAttribute('aria-label', T('A hidden surprise'));
+  b.style.top = sp.top + 'px'; b.style.left = sp.left + '%'; b.innerHTML = '<span aria-hidden="true">✦</span>';
+  host.style.position = 'relative'; host.appendChild(b);
+}
 function insReport() {
   const st = insStart(), from = ymd(st), to = ymd(add(st, 27)), inR = k => isDate(k) && k >= from && k <= to;
   const N = Object.entries(axis).filter(([k, a]) => inR(k) && a && a.clarity);
@@ -909,6 +1006,8 @@ function renderInsight() {
     const stat = (n, l) => `<div class="stat"><b class="ht">${n}</b><span class="ht small">${T(l)}</span></div>`;
     h += card(`${lab('WHAT HAPPENED')}<div class="stats">${stat(r.nights + '/28', 'Axis check-ins')}${stat(r.clarity ? r.clarity.toFixed(1) : '–', 'average clarity')}${stat(r.done, 'tasks done')}${stat(r.prac, 'practices done')}${stat(r.play, 'moments of play')}${stat(r.rewards, 'rewards taken')}${stat(r.reviews, 'weekly reviews')}${stat(r.nNotes, 'Moon notes')}${stat(r.planned, 'days you planned')}</div>
       ${r.bestP ? `<p class="ht p135">${esc(T('Clearest at the {0}', PHN[r.bestP[0]]))}${r.feel.length ? '. ' + esc(T('Most felt: {0}', r.feel.map(feelN).join(', '))) : ''}.</p>` : r.feel.length ? `<p class="ht p135">${esc(T('Most felt: {0}', r.feel.map(feelN).join(', ')))}.</p>` : ''}`);
+    const got = sealsFor(r);
+    h += sealsCard(got, 'SEALS OF THESE 28 DAYS', got.length ? T(got.length === 1 ? 'You earned {0} seal. It goes to your collection in Your Journey.' : 'You earned {0} seals. They go to your collection in Your Journey.', got.length) : T('No seal this time. The next 28 days are a fresh start.'));
     h += patterns(r.from, r.to);
     h += card(`${lab('TO EXPAND · CHANGE · IMPROVE')}${growTips(r).map(([t, x], i) => `<div class="tip"><span class="glow pi" aria-hidden="true">${['✦', '☽', '☉', '✧', '♀', '♃'][i % 6]}</span><div><div class="ht ptt">${esc(t)}</div><p class="ht p13">${esc(x)}</p></div></div>`).join('')}
       <button class="btn" data-act="insNext">Start the next 28 days</button>`);
@@ -924,12 +1023,14 @@ function renderInsight() {
     ${items.map((x, i) => `<button class="prac" data-act="play" data-i="${i}" aria-pressed="${!!pd_[i]}"><span class="glow pi" aria-hidden="true">${x[1]}</span><span class="pt"><span class="ht lab">${x[0]}</span><span class="ht ptt">${esc(x[2][0])}</span><span class="ht p13">${esc(x[2][1])}</span></span><span class="chk${pd_[i] ? ' on' : ''}" aria-hidden="true">${pd_[i] ? '✓' : ''}</span></button>`).join('')}`, 'g4');
   // today's reward: three closed stars, one opens
   const ro = n >= 3 ? rwOffer(j) : null, rp = j.rwp, R_ = ro && rp != null ? MJ.RWD[ro[rp]] : null;
-  const starBtns = (open) => `<div class="rwstars">${[0, 1, 2].map(i => `<button class="rwstar${open ? '' : ' shut'}" ${open ? `data-act="rwPick" data-i="${i}"` : 'disabled'} aria-label="${esc(T('Star {0}', i + 1))}"><span aria-hidden="true">✦</span></button>`).join('')}</div>`;
+  const STAR6 = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L25 13.5 L37.6 13 L30.6 20 L37.6 27 L25 26.5 L20 38 L15 26.5 L2.4 27 L9.4 20 L2.4 13 L15 13.5 Z" fill="url(#rwG)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="4" fill="#fff"/></svg>';
+  const starBtns = (open) => `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="rwG" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F6D9F0"/><stop offset="1" stop-color="#B9A3F0"/></radialGradient></defs></svg><div class="rwstars">${[0, 1, 2].map(i => `<button class="rwstar${open ? '' : ' shut'}" ${open ? `data-act="rwPick" data-i="${i}"` : 'disabled'} aria-label="${esc(T('Star {0}', i + 1))}">${STAR6}</button>`).join('')}</div>`;
   h += card(`<div class="rowsb">${lab('TODAY’S REWARD')}<span class="stars" aria-label="${T('{0} of 3 done', Math.min(n, 3))}">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">✦</span>`).join('')}</span></div>
     ${R_ ? `<div class="rwopen${R_[2] ? ' gold' : ''}${ui.fresh === 'rw' ? ' fresh' : ''}"><span class="rwi" aria-hidden="true">✦</span><div class="ht lab2">${esc(MJ.RWK[R_[0]] || '')}</div><p class="ht it msg">${esc(R_[1])}</p>${R_[2] ? `<p class="ht small">${T('A rare golden reward ✦ The Moon is generous today.')}</p>` : ''}</div>
         <button class="${j.rw ? 'seg' : 'btn'}" data-act="reward" aria-pressed="${!!j.rw}">${j.rw ? T('Reward taken ✓') : T('I took my reward')}</button>`
       : n >= 3 ? `<h3 class="ht ttl h3 rwh">${T('Choose a star')}</h3><p class="ht p13">${T('You did {0} things today. Three stars are waiting: choose one to reveal your reward.', n)}</p>${starBtns(true)}`
       : `${starBtns(false)}<p class="ht p14">${T(3 - n === 1 ? 'Finish {0} more thing today to open the stars: a task in Plan, a practice in Axis, or a play above.' : 'Finish {0} more things today to open the stars: a task in Plan, a practice in Axis, or a play above.', 3 - n)}</p>`}`, 'rwc');
+  h += lettersCard();
   h += journeyLink();
   const L = 2 * Math.PI * 34, pct = Math.min(day, 28) / 28;
   h += card(`${lab('YOUR 28-DAY CYCLE')}<div class="cyc"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="34" fill="none" stroke="rgba(174,179,227,.35)" stroke-width="7"/><circle cx="44" cy="44" r="34" fill="none" stroke="url(#mjRingG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(pct * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" text-anchor="middle" class="svgt2">${day}/28</text></svg>
@@ -997,6 +1098,29 @@ function wheelYear(y) {
 }
 const wheelNext = d => wheelYear(d.getFullYear()).concat(wheelYear(d.getFullYear() + 1)).filter(e => dn(e.d) >= dn(d));
 const wName = k => MJ.WHEEL[k].title;
+/* icons for the special transmissions (same glowing style as the Moon rituals). WICON picks the variant of each. */
+const WICON = {'New year': 'a', 'Lunar new year': 'a', 'Winter solstice': 'a', 'Summer solstice': 'a', 'Spring equinox': 'a', 'Autumn equinox': 'a', 'Solar return': 'a'};
+function wIcon(k, v) {
+  v = v || WICON[k] || 'a';
+  const f = x => x.toFixed(1), ray = (cx, cy, r0, r1, n, w, col, rot = 0) => Array.from({length: n}, (_, i) => { const a = (i / n) * 2 * Math.PI + rot; return `<line x1="${f(cx + r0 * Math.cos(a))}" y1="${f(cy + r0 * Math.sin(a))}" x2="${f(cx + r1 * Math.cos(a))}" y2="${f(cy + r1 * Math.sin(a))}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; }).join('');
+  const sun = (cx, cy, r, id) => `<defs><radialGradient id="${id}" cx="40%" cy="36%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFF1C9"/><stop offset="1" stop-color="#F2C46B"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/>`;
+  const burst = (cx, cy, r, n, col, d) => `<g class="fwb" style="animation-delay:${d}s;transform-origin:${cx}px ${cy}px">${ray(cx, cy, r * .3, r, n, 1.6, col)}${Array.from({length: n}, (_, i) => { const a = (i / n) * 2 * Math.PI; return `<circle cx="${f(cx + (r + 3) * Math.cos(a))}" cy="${f(cy + (r + 3) * Math.sin(a))}" r="1.3" fill="#fff"/>`; }).join('')}<circle cx="${cx}" cy="${cy}" r="2" fill="#fff"/></g>`;
+  let b = '';
+  const K = k === 'Spring equinox' || k === 'Autumn equinox' ? 'eq' : k;
+  if (k === 'New year') b = burst(40, 30, 20, 12, '#FFD98A', 0) + burst(21, 52, 12, 10, '#F3A6DA', .7) + burst(60, 54, 13, 10, '#BFAEF5', 1.4) + '<path d="M40 76 Q41 60 40 52" stroke="rgba(255,255,255,.6)" stroke-width="1" fill="none" stroke-dasharray="2 3"/>';
+  else if (K === 'Summer solstice') b = v === 'b' ? `${sun(40, 30, 13, 'wiS')}${ray(40, 30, 17, 24, 12, 2, '#F2C46B')}<path d="M8 62 Q40 50 72 62" stroke="#fff" stroke-width="2" fill="none"/><line x1="40" y1="46" x2="40" y2="58" stroke="#fff" stroke-dasharray="2 3"/>`
+    : `${ray(40, 40, 20, 34, 12, 2.4, '#F2C46B')}${ray(40, 40, 20, 28, 12, 1.4, '#FFF1C9', Math.PI / 12)}${sun(40, 40, 16, 'wiS')}`;
+  else if (K === 'Winter solstice') b = v === 'b' ? `<ellipse cx="40" cy="30" rx="12" ry="18" fill="rgba(255,214,140,.25)"/><path d="M40 14 C47 24 46 32 40 36 C34 32 33 24 40 14z" fill="#FFE7A8"/><path d="M40 22 C43 27 43 31 40 34 C37 31 37 27 40 22z" fill="#fff"/><rect x="33" y="38" width="14" height="30" rx="3" fill="#F7F1FF" stroke="#CDBAF7"/>`
+    : `<circle cx="18" cy="18" r="1.4" fill="#fff"/><circle cx="62" cy="14" r="1.2" fill="#fff"/><circle cx="66" cy="30" r="1" fill="#fff"/><circle cx="12" cy="34" r="1" fill="#fff"/><clipPath id="wiH"><rect x="0" y="0" width="80" height="52"/></clipPath><g clip-path="url(#wiH)">${ray(40, 54, 19, 29, 10, 2.2, '#F2C46B', Math.PI / 10)}${sun(40, 54, 15, 'wiW')}</g><line x1="8" y1="54" x2="72" y2="54" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  else if (K === 'eq') { const c = k === 'Spring equinox' ? '#9FE3C9' : '#F0B47A';
+    b = v === 'b' ? `<line x1="6" y1="40" x2="74" y2="40" stroke="#fff" stroke-width="2" stroke-linecap="round"/><clipPath id="wiT"><rect x="0" y="0" width="80" height="40"/></clipPath><clipPath id="wiB"><rect x="0" y="40" width="80" height="40"/></clipPath><g clip-path="url(#wiT)">${sun(40, 40, 18, 'wiE')}</g><circle cx="40" cy="40" r="18" fill="#26306E" clip-path="url(#wiB)"/><circle cx="34" cy="50" r="1.2" fill="#fff"/><circle cx="46" cy="53" r="1" fill="#fff"/>${ray(40, 40, 22, 28, 7, 2, c, Math.PI + Math.PI / 14)}`
+      : `<circle cx="40" cy="40" r="26" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 4"/><clipPath id="wiL"><rect x="0" y="0" width="40" height="80"/></clipPath>${sun(40, 40, 19, 'wiE')}<circle cx="40" cy="40" r="19" fill="#26306E" clip-path="url(#wiL)"/><circle cx="33" cy="34" r="1.3" fill="#fff"/><circle cx="29" cy="46" r="1" fill="#fff"/><circle cx="36" cy="52" r="1" fill="#fff"/>`; }
+  else if (k === 'Solar return') b = v === 'b' ? `<ellipse cx="40" cy="40" rx="32" ry="14" fill="none" stroke="#CDBAF7" stroke-width="1.5" transform="rotate(-18 40 40)"/>${sun(40, 40, 13, 'wiR')}${ray(40, 40, 16, 21, 10, 1.6, '#F2C46B')}<circle cx="70" cy="30" r="4" fill="#8FC7F2" stroke="#fff"/>`
+    : `<path d="M40 6 L46 30 L70 22 L52 40 L70 58 L46 50 L40 74 L34 50 L10 58 L28 40 L10 22 L34 30 Z" fill="#FFE7A8" stroke="#F2C46B" stroke-width="1.5" stroke-linejoin="round"/><circle cx="40" cy="40" r="8" fill="#fff"/>`;
+  else if (k === 'Lunar new year') b = v === 'b' ? `<mask id="wiC"><rect width="80" height="80" fill="#fff"/><circle cx="48" cy="33" r="23" fill="#000"/></mask><circle cx="36" cy="42" r="27" fill="#FBF4FF" mask="url(#wiC)"/>${[[60, 26], [66, 42], [56, 56]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(r => `<circle cx="0" cy="-3.4" r="3" fill="#F3A6DA" transform="rotate(${r})"/>`).join('')}<circle r="1.6" fill="#FFE7A8"/></g>`).join('')}`
+    : `<line x1="40" y1="4" x2="40" y2="14" stroke="#F2C46B" stroke-width="2"/><rect x="30" y="12" width="20" height="5" rx="2" fill="#F2C46B"/><ellipse cx="40" cy="38" rx="22" ry="22" fill="#E0566B"/><path d="M40 16 V60 M28 19 Q20 38 28 57 M52 19 Q60 38 52 57" stroke="#F7B9A0" stroke-width="1.4" fill="none"/><rect x="30" y="58" width="20" height="5" rx="2" fill="#F2C46B"/><path d="M36 63 V74 M40 63 V76 M44 63 V74" stroke="#F2C46B" stroke-width="1.5"/>`;
+  return `<svg class="ritmoon wico${k === 'New year' ? ' fw' : ''}" viewBox="0 0 80 80" aria-hidden="true">${b}</svg>`;
+}
 function wheelToday(d) {
   return wheelNext(d).filter(e => dn(e.d) - dn(d) <= 2).map(e => {
     const gap = dn(e.d) - dn(d), W = MJ.WHEEL[e.k], sr = e.k === 'Solar return', ny = e.k === 'New year' || e.k === 'Lunar new year';
@@ -1005,10 +1129,9 @@ function wheelToday(d) {
     const utc = fmt(new Date(e.t.getUTCFullYear(), e.t.getUTCMonth(), e.t.getUTCDate()), {day: 'numeric', month: 'long'}) + ', ' + p2(e.t.getUTCHours()) + ':' + p2(e.t.getUTCMinutes());
     const when = e.k === 'New year' ? `<p class="ht small">${esc(fmt(e.d, {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', ''))}</p>`
       : `<p class="ht p14"><b>${T('In your time zone:')}</b> ${esc(loc)}</p><p class="ht small">${esc(T('The exact moment is the same for the whole planet: {0} world time (UTC).', utc))}</p>`;
-    const glyph = sr ? '✦' : ny ? '☽' : '☉';
-    return `<details class="glass card wheelc"${open ? ' open' : ''} data-wk="${esc(e.k + ymd(e.d))}"><div class="shine" aria-hidden="true"></div><summary>
-      <span class="glow wgl" aria-hidden="true">${glyph}</span><span class="grow"><span class="ht lab">${esc(T(gap === 0 ? 'TODAY · {0}' : gap === 1 ? 'TOMORROW · {0}' : 'IN 2 DAYS · {0}', up(W.title)))}</span><span class="ht it wtap">${T('Tap to receive the transmission')}</span></span><span class="wchev" aria-hidden="true">›</span></summary>
-      <div class="wbody"><p class="ht it conn">${esc(W.word)}</p>${when}${divider}
+    return `<details class="glass card wheelc ritc"${open ? ' open' : ''} data-wk="${esc(e.k + ymd(e.d))}"><div class="shine" aria-hidden="true"></div><summary>
+      ${wIcon(e.k)}<span class="ht lab2">${esc(T(gap === 0 ? 'TODAY' : gap === 1 ? 'TOMORROW' : 'IN 2 DAYS'))}</span><span class="ht ttl ritt">${esc(W.title)}</span><span class="ht it refl">${esc(W.word)}</span><span class="ht it wtap">${T('Tap to receive the transmission')}</span></summary>
+      <div class="wbody">${when}${divider}
       ${lab('THE TRANSMISSION', 'h3')}<p class="ht p14">${esc(W.why)}</p>${aries ? `<p class="ht p14">${esc(MJ.ASTRO_NY)}</p>` : ''}${divider}
       ${lab('INVITATION · THREE RECALIBRATIONS', 'h3')}${W.pr.map((x, i) => `<div class="wprac"><span class="glow pi" aria-hidden="true">${['✦', '☽', '✧'][i]}</span><span class="pt"><span class="ht lab">${esc(MJ.BSM[i])}</span><span class="ht p14">${esc(x)}</span></span></div>`).join('')}
       ${eq ? `${divider}<a class="ht link" href="#journey">${T('At every equinox your Book of Moons is ready to check ›')}</a>` : ''}</div></details>`;
@@ -1051,16 +1174,19 @@ const dueLetters = () => letters.filter(l => !l.r && isDate(l.o) && l.o <= ymd(n
 function letterToday() {
   const L = dueLetters(); if (!L.length) return '';
   const l = L[0];
-  return card(`<div class="row1">${ENV}<div class="grow">${lab('A LETTER FROM YOU')}<p class="ht p13">${esc(T('You wrote it on {0} and sealed it until today.', fmt(new Date(l.w), {day: 'numeric', month: 'long', year: 'numeric'})))}</p></div></div>
-    <button class="btn" data-act="letterOpen" data-id="${esc(l.id)}">${T(L.length > 1 ? 'Open it ({0} letters waiting)' : 'Open it', L.length)}</button>`);
+  return `<button class="glass card qenv" data-act="letterOpen" data-id="${esc(l.id)}"><div class="shine" aria-hidden="true"></div><svg class="qenvi" viewBox="0 0 64 46" aria-hidden="true"><rect x="2" y="2" width="60" height="42" rx="7" fill="rgba(255,255,255,.85)" stroke="#CDBAF7" stroke-width="1.6"/><path d="M4 6 L32 27 L60 6" fill="none" stroke="#8F7FE0" stroke-width="1.6"/><circle cx="32" cy="27" r="6.5" fill="#E58BD0" stroke="#fff" stroke-width="1.4"/><path d="M32 23.5l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#fff"/></svg>
+    <span class="ht lab">${T('A LETTER FROM YOU')}</span><span class="ht small">${esc(T('You wrote it on {0} and sealed it until today.', fmt(new Date(l.w), {day: 'numeric', month: 'long', year: 'numeric'})))}</span><span class="ht it wtap">${T(L.length > 1 ? 'Tap to open ({0} letters waiting)' : 'Tap to open', L.length)}</span></button>`;
 }
 function lettersCard() {
   const W = letterWhen(); if (!W.some(x => x[0] === ui.lw)) ui.lw = W[0][0];
+  const nS = letters.filter(l => !l.r).length;
+  if (!ui.qOpen) return `<button class="glass card qbox${ui.fresh === 'qs' ? ' fresh' : ''}" data-act="qOpen"><div class="shine" aria-hidden="true"></div><svg class="qflap" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 34 L100 0 Z" fill="rgba(255,255,255,.55)"/><path d="M1 1 L50 33 L99 1" fill="none" stroke="#B9A3F0" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><span class="qseal" aria-hidden="true">✦</span>
+    <span class="ht lab">${T('QUANTUM LETTERS')}</span><span class="ht ttl h3 qtt">${T('Write to your future self')}</span><span class="ht it wtap">${T('Tap to write')}</span>${nS ? `<span class="ht small">${esc(T(nS === 1 ? '{0} letter sealed' : '{0} letters sealed', nS))}</span>` : ''}</button>`;
   const sealed = letters.filter(l => !l.r).sort((a, b) => a.o < b.o ? -1 : 1), read = letters.filter(l => l.r).sort((a, b) => a.r < b.r ? 1 : -1);
   return card(`${lab('QUANTUM LETTERS')}<p class="ht p13">${T('Write to your future self. The letter stays sealed until the day you choose, then opens on Today.')}</p>
     <label for="letterT" class="ht ql">${T('Dear me…')}</label><textarea id="letterT" class="field" rows="5" data-in="letter" placeholder="${T('What do you want to tell yourself?')}">${esc(ui.letter || '')}</textarea>
     <div class="ht ql">${T('Open it on')}</div><div class="chips opts when">${W.map(([k, l, d]) => `<button class="chip${ui.lw === k ? ' on' : ''}" data-act="letterWhen" data-v="${k}" aria-pressed="${ui.lw === k}"><span>${esc(l)}</span><small>${esc(fmt(d, {day: 'numeric', month: 'short', year: 'numeric'}))}</small></button>`).join('')}</div>
-    <button class="btn" data-act="letterSeal">Seal the letter</button>
+    <div class="g2"><button class="btn" data-act="letterSeal">${T('Seal the letter')}</button><button class="seg" data-act="qClose">${T('Close')}</button></div>
     ${sealed.length ? sealed.map(l => { const due = l.o <= ymd(now); return `<div class="letter">${ENV}<div class="grow"><div class="ht b14">${esc(due ? T('Ready to open') : T('Sealed until {0}', fmt(pd(l.o), {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}).replace(',', '')))}</div><div class="ht small">${esc(T('Written {0}', fmt(new Date(l.w), {day: 'numeric', month: 'long', year: 'numeric'})))}</div></div>${due ? `<button class="seg" data-act="letterOpen" data-id="${esc(l.id)}">${T('Open')}</button>` : ''}</div>`; }).join('') : ''}
     ${read.length ? `<details class="remd"><summary class="ht ql">${T(read.length === 1 ? '{0} opened letter' : '{0} opened letters', read.length)}</summary>${read.map(l => `<div class="sub"><div class="ht small">${esc(T('Written {0} · opened {1}', fmt(new Date(l.w), {day: 'numeric', month: 'short', year: 'numeric'}), fmt(new Date(l.r), {day: 'numeric', month: 'short', year: 'numeric'})))}</div><p class="ht it lettertxt">${esc(l.t)}</p></div>`).join('')}</details>` : ''}`);
 }
@@ -1271,7 +1397,9 @@ function journeyLink() {
 }
 function renderJourney() {
   let h = pageHead('INSIGHT · YOUR JOURNEY', 'Your Journey', 'Your Moons, your seasons and your words, gathered over time.') + '<div class="cards">';
-  h += wheelCard() + twoCirclesCard() + bookCard() + lettersCard();
+  h += wheelCard() + twoCirclesCard() + bookCard();
+  { const SL = meta.seals || [], cnt = {}; for (const x of SL) for (const id of x.ids) cnt[id] = (cnt[id] || 0) + 1; const nF = Object.keys(meta.sfound || {}).length;
+    h += card(`${SEALDEF}${lab('YOUR SEALS')}<p class="ht p13">${T('Every 28 days, what you lived turns into seals. Surprises found: {0}.', nF)}</p><div class="seals">${MJ.SEALS.map(([id, , , n, d]) => `<div class="sealc${cnt[id] ? ' on' : ''}">${sealSvg(id, 52, !cnt[id])}<div class="ht b13">${esc(n)}${cnt[id] > 1 ? ` ×${cnt[id]}` : ''}</div><div class="ht small">${esc(d)}</div></div>`).join('')}</div>`, 'sealcard'); }
   h += '</div>';
   const keep = $('#letterT') ? $('#letterT').value : null; if (keep != null) ui.letter = keep;
   $('#v-journey').innerHTML = h;
@@ -1604,12 +1732,12 @@ function skySelect(k, turn) {
   document.querySelectorAll('.skych .chip').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   skyDraw();
 }
-const skyDive = () => `<a class="ht link dive" href="#sky">${T('Tap to dive into your cosmos')} ✦</a>`;
+const skyDive = () => `<a class="ht link dive" href="#sky"><span class="divet">${T('Tap to dive into your cosmos')}</span> <span class="divs" aria-hidden="true">✦</span></a>`;
 const skyLink = () => `<a class="glass card rowc wk" href="#sky"><div class="shine" aria-hidden="true"></div><div class="glow pg" aria-hidden="true">✦</div><div><div class="ht ttl h3">${T('The sky now')}</div><div class="ht p13">${T('Turn today’s sky in 3D and see your chart with today’s planets.')}</div><div class="ht it wtap tapl">${T('Tap to open')}</div></div></a>`;
 
 const R = {today: renderToday, day: renderDay, axis: renderAxis, weekly: renderWeekly, plan: renderPlan, moon: renderMoon, insight: renderInsight, journey: renderJourney, settings: renderSettings, sky: renderSky};
 const NAV = {today: 'today', day: 'today', axis: 'axis', weekly: 'axis', plan: 'plan', moon: 'moon', insight: 'insight', journey: 'insight', sky: 'today'};
-function render(v = view) { renderTop(); R[v](); }
+function render(v = view) { renderTop(); R[v](); try { surpPlace(v); } catch (e) {} }
 function route() {
   const h = location.hash.slice(1), v = R[h] ? h : 'today', changed = v !== view;
   view = v; document.body.dataset.view = v;
@@ -1663,6 +1791,8 @@ function useBackup(j) {
   for (const [k, v] of Object.entries(obj(j.seeds))) if (isDate(k) && v && typeof v === 'object') seeds[k] = v;
   if (Array.isArray(j.letters)) for (const l of j.letters) if (l && l.id && isDate(l.o) && typeof l.t === 'string' && !letters.some(x => x.id === l.id)) letters.push(l);
   if (j.ins && isDate(j.ins.start) && !meta.ins) meta.ins = j.ins;
+  if (Array.isArray(j.seals) && !(meta.seals || []).length) meta.seals = j.seals;
+  if (j.sfound && typeof j.sfound === 'object') meta.sfound = Object.assign({}, j.sfound, meta.sfound || {});
   if (j.P && typeof j.P === 'object') useProfile(Object.assign({cycle: null}, j.P));
   save();
 }
@@ -1769,7 +1899,7 @@ function backupCard() {
   return card(`${lab('YOUR MONTHLY BACKUP')}<p class="ht p14">${meta.lastBackup ? esc(T('Your last backup was on {0}. Save a new one to keep your notes, seeds and letters safe.', fmt(new Date(meta.lastBackup), {day: 'numeric', month: 'long'}))) : T('Your notes, seeds and letters live only on this iPhone. Save a backup to keep them safe.')}</p>
     <div class="g2"><button class="btn" data-act="backup">Save a backup</button><button class="seg" data-act="bkLater">${T('In a week')}</button></div>`);
 }
-const backupData = (stamp = new Date()) => ({app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null});
+const backupData = (stamp = new Date()) => ({app: 'MiRaj', kind: 'backup', format: 4, exported: stamp.toISOString(), S, P, tasks, axis, weekly, notes, dayplan, joy, seeds, letters, ins: meta.ins || null, seals: meta.seals || [], sfound: meta.sfound || {}});
 async function backup() {
   const stamp = new Date(), data = backupData(stamp);
   const name = 'miraj-backup-' + ymd(stamp) + '.json', file = new File([JSON.stringify(data, null, 1)], name, {type: 'application/json'});
@@ -1797,13 +1927,14 @@ const wkRec = () => { const k = ymd(sunday(now)); return weekly[k] || (weekly[k]
 /* a small burst of light where a thing was completed */
 let lastTap = null;
 document.addEventListener('pointerdown', e => { lastTap = [e.clientX, e.clientY]; }, true);
-function sparkle(el) {
+function sparkle(el, big) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let x, y; const r = el && el.isConnected ? el.getBoundingClientRect() : null;
   if (r && r.width) { x = r.left + r.width / 2; y = r.top + r.height / 2; } else if (lastTap) [x, y] = lastTap; else return;
   const box = document.createElement('div'); box.className = 'spark'; box.setAttribute('aria-hidden', 'true'); box.style.left = x + 'px'; box.style.top = y + 'px';
   const C = ['#FFFFFF', '#E58BD0', '#CDBAF7', '#A8F0E0', '#FFE7A8'];
-  for (let i = 0; i < 12; i++) { const s = document.createElement('i'), a = i / 12 * 2 * Math.PI + Math.random() * .4, d = 26 + Math.random() * 26;
+  const N_ = big ? 24 : 12;
+  for (let i = 0; i < N_; i++) { const s = document.createElement('i'), a = i / N_ * 2 * Math.PI + Math.random() * .4, d = (big ? 34 : 26) + Math.random() * (big ? 46 : 26);
     s.textContent = i % 3 ? '✦' : '·'; s.style.color = C[i % C.length]; s.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px'); s.style.setProperty('--dy', (Math.sin(a) * d).toFixed(1) + 'px'); s.style.animationDelay = (Math.random() * 90) + 'ms'; box.appendChild(s); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 1100);
 }
@@ -1861,15 +1992,20 @@ const ACT = {
   agCopy: b => { const d = pd(b.dataset.d), from = add(d, -7); agOpen(d); ui.ag.rows = agenda(from).map(x => ({t: hm(x.t), x: x.x, n: x.n || ''})); if (!ui.ag.rows.length) { ui.ag.rows.push({t: '', x: '', n: ''}); toast(T('Nothing planned last {0}.', WD[from.getDay()])); } renderWeekly(); },
   agOk: b => { markSet(b.dataset.d); save(); renderWeekly(); },
   play: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}), i = +b.dataset.i; j.p = (j.p || [false, false, false]).slice(); j.p[i] = !j.p[i]; save(); renderInsight(); if (j.p[i]) sparkle(null); },
-  rwPick: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}); if (j.rwp != null) return; j.rwp = +b.dataset.i; const id = j.rwo[j.rwp];
-    meta.rwSeen = [...(meta.rwSeen || []).filter(x => x !== id), id].slice(-24); save(); ui.fresh = 'rw'; renderInsight(); ui.fresh = null; sparkle($('.rwi')); },
+  rwPick: b => { const k = ymd(now), j = joy[k] || (joy[k] = {}); if (j.rwp != null || b.classList.contains('lit')) return;
+    b.classList.add('lit'); sparkle(b, true);
+    setTimeout(() => { j.rwp = +b.dataset.i; const id = j.rwo[j.rwp];
+      meta.rwSeen = [...(meta.rwSeen || []).filter(x => x !== id), id].slice(-24); save(); ui.fresh = 'rw'; renderInsight(); ui.fresh = null; sparkle($('.rwi')); }, 650); },
   reward: () => { const k = ymd(now), j = joy[k] || (joy[k] = {}); j.rw = !j.rw; save(); renderInsight(); },
-  insNext: () => { const r = insReport(); meta.ins = {start: ymd(now), past: ((meta.ins && meta.ins.past) || []).concat({from: r.from, to: r.to, nights: r.nights, tasks: r.done, play: r.play}).slice(-12)}; save(); render(); $('#scroller').scrollTo(0, 0); toast('A new 28-day cycle begins today.'); },
+  insNext: () => { const r = insReport(); const got = sealsFor(r); if (got.length) { meta.seals = (meta.seals || []).concat({from: r.from, to: r.to, ids: got}).slice(-40); setTimeout(() => sparkle(null, true), 200); } meta.ins = {start: ymd(now), past: ((meta.ins && meta.ins.past) || []).concat({from: r.from, to: r.to, nights: r.nights, tasks: r.done, play: r.play}).slice(-12)}; save(); render(); $('#scroller').scrollTo(0, 0); toast('A new 28-day cycle begins today.'); },
   hab: b => { const w = wkRec(), x = MJ.HAB[+b.dataset.i]; w.habits = w.habits || {}; w.habits[x] = Math.max(0, Math.min(7, (w.habits[x] || 0) + +b.dataset.x)); save(); renderWeekly(); },
   rate: b => { const w = wkRec(); w.rates = w.rates || {}; w.rates[b.dataset.r] = +b.dataset.n; save(); renderWeekly(); },
   wkSave: () => { const w = wkRec(); for (const f of ['words', 'work', 'lesson']) { const el = $('#wk-' + f); if (el) w[f] = el.value; } w.saved = new Date().toISOString(); if (save()) { renderWeekly(); flash('#wkMsg', 'Saved'); } },
   np: b => { ui.np = b.dataset.v; renderPlan(); }, ne: b => { ui.ne = b.dataset.v; renderPlan(); },
-  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save(); renderPlan(); if (t.done) sparkle(null); if (t.done) { const nd = Object.values(tasks).filter(x => x && x.done && x.doneAt && ymd(new Date(x.doneAt)) === ymd(new Date())).length, w = ufo(nd && nd % 3 === 0 ? MJ.PAUSES[mod(nd / 3 - 1 + dn(now), MJ.PAUSES.length)] : null); if (joyCount(new Date()) === 3) setTimeout(() => toast('Three things done today: a reward is waiting in Insight.'), w); } } },
+  task: b => { const t = tasks[b.dataset.id]; if (t) { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null;
+    if (t.rep && t.done && !t.nextId) { const nd = nextDue(t.rep, t.due ? pd(t.due) : now), id = 't' + Date.now().toString(36); tasks[id] = Object.assign({}, t, {done: false, doneAt: null, due: ymd(dn(nd) > dn(now) ? nd : add(now, 1)), nextId: null, day: null, created: new Date().toISOString()}); delete tasks[id].rem; t.nextId = id; }
+    else if (t.rep && !t.done && t.nextId) { if (tasks[t.nextId] && !tasks[t.nextId].done) delete tasks[t.nextId]; t.nextId = null; }
+    save(); renderPlan(); if (t.done) sparkle(null); if (t.done) { const nd = Object.values(tasks).filter(x => x && x.done && x.doneAt && ymd(new Date(x.doneAt)) === ymd(new Date())).length, w = ufo(nd && nd % 3 === 0 ? MJ.PAUSES[mod(nd / 3 - 1 + dn(now), MJ.PAUSES.length)] : null); if (joyCount(new Date()) === 3) setTimeout(() => toast('Three things done today: a reward is waiting in Insight.'), w); } } },
   taskCal: b => { const t = tasks[b.dataset.id]; if (t && t.rem) icsShare([taskEvent(b.dataset.id, t)], 'miraj-task.ics'); },
   wsPlant: b => { const el = $('#wsNew'), v = el ? el.value.trim() : ''; if (!v) { toast(T('Write your intention first.')); if (el) el.focus(); return; } const w = weekly[b.dataset.k] || (weekly[b.dataset.k] = {}); w.seed = v; ui.wsEdit = null; save(); renderPlan(); toast(T('Your seed of the week is planted.')); },
   wsEdit: b => { ui.wsEdit = b.dataset.k; renderPlan(); const f = $('#wsNew'); if (f) f.focus(); },
@@ -1884,6 +2020,21 @@ const ACT = {
   ntfAg: () => { S.ntfAg = !S.ntfAg; save(); renderSettings(); },
   dailyT: b => { S.daily[b.dataset.k] = !S.daily[b.dataset.k]; save(); renderSettings(); },
   del: b => { const id = b.dataset.id, t = tasks[id]; if (!t) return; delete tasks[id]; save(); renderPlan(); toast(T('Task deleted.'), T('Undo'), () => { tasks[id] = t; save(); renderPlan(); }); },
+  surp: b => {
+    const sp = surpToday(); if (!sp) return; meta.sfound = Object.assign(meta.sfound || {}, {[sp.k]: sp.gift}); save();
+    sparkle(b, true); b.remove(); const G = MJ.SURP[sp.gift], nF = Object.keys(meta.sfound).length;
+    setTimeout(() => veil(`<div class="glow sgl" aria-hidden="true">✦</div><div class="ht lab">${T('A HIDDEN SURPRISE')}</div><div class="ht lab2">${esc(G[0])}</div><p class="ht it msg">${esc(G[1])}</p><p class="ht small">${esc(T(nF === 1 ? 'You found your first surprise. Three more hide in every Moon.' : 'Surprises found: {0}. Three or four hide in every Moon.', nF))}</p><button class="btn" data-act="veilClose">${T('Thank you')}</button>`, 'letter'), 450);
+  },
+  nk: b => { ui.nk = ui.nk === b.dataset.v ? '' : b.dataset.v; document.querySelectorAll('[data-act=nk]').forEach(x => { const on = x.dataset.v === ui.nk; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); },
+  wkPlan: () => {
+    const W = weekPlan(); ui.wk = W;
+    const days = Array.from({length: 7}, (_, i) => add(now, i));
+    veil(`<div class="glow sgl" aria-hidden="true">✦</div><div class="ht lab">${T('YOUR WEEK BY ENERGY')}</div><h2 class="ht ttl h2">${T('Arrange my week')}</h2>
+      <div class="wkl">${days.map((d, i) => { const L = W.filter(([, j]) => j === i).map(([id]) => tasks[id]); const sn = cyc() ? season(cday(d)) : null;
+        return `<div class="wkd"><div class="wkh"><b class="ht">${esc(i === 0 ? T('Today') : dShort(d))}</b><span class="ht small">${esc([sn ? ssn(sn) : '', mphase(noon(d)).name].filter(Boolean).join(' · '))}</span></div>${L.length ? L.map(t => `<div class="ht p14 wkt">${esc(t.title)}${KIND[t.k] && kindFits(t.k, d) ? ' <span class="ttag good">✦</span>' : ''}</div>`).join('') : `<div class="ht small wkt0">${T('Free space')}</div>`}</div>`; }).join('')}</div>
+      <div class="g2"><button class="btn" data-act="wkUse">${T('Use this plan')}</button><button class="seg" data-act="veilClose">${T('Close')}</button></div>`, 'letter');
+  },
+  wkUse: () => { for (const [id, i] of ui.wk || []) if (tasks[id]) tasks[id].day = ymd(add(now, i)); save(); veilClose(); renderPlan(); sparkle(null, true); toast(T('Your week is arranged ✦')); },
   clearDone: () => { const gone = Object.entries(tasks).filter(([, t]) => t.done); for (const [id] of gone) delete tasks[id]; save(); renderPlan(); toast(T(gone.length === 1 ? '{0} done task cleared.' : '{0} done tasks cleared.', gone.length), T('Undo'), () => { for (const [id, t] of gone) tasks[id] = t; save(); renderPlan(); }); },
   mprev: () => { ui.mv = new Date(ui.mv.getFullYear(), ui.mv.getMonth() - 1, 1); renderMoon(); },
   mnext: () => { ui.mv = new Date(ui.mv.getFullYear(), ui.mv.getMonth() + 1, 1); renderMoon(); },
@@ -1934,12 +2085,18 @@ const ACT = {
     navigator.geolocation.getCurrentPosition(p => { S.loc = {name: T('this iPhone’s place'), lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); applyLook(); render(); flash('#geoMsg', 'Place updated.'); },
       () => flash('#geoMsg', 'Location was not shared. You can allow it in iPhone Settings.'), {timeout: 15000, maximumAge: 36e5});
   },
-  letterWhen: b => { ui.lw = b.dataset.v; renderJourney(); },
+  letterWhen: b => { ui.lw = b.dataset.v; document.querySelectorAll('[data-act=letterWhen]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); },
+  qOpen: () => { ui.qOpen = true; renderInsight(); const t = $('#letterT'); if (t) { t.closest('section').scrollIntoView({block: 'start', behavior: 'smooth'}); setTimeout(() => t.focus(), 300); } },
+  qClose: () => { ui.qOpen = false; renderInsight(); },
   letterSeal: () => {
     const el = $('#letterT'), t = el ? el.value.trim() : ''; if (!t) { toast(T('Write your letter first.')); if (el) el.focus(); return; }
     const w = letterWhen().find(x => x[0] === ui.lw) || letterWhen()[0];
     letters.push({id: 'l' + Date.now().toString(36), w: new Date().toISOString(), o: ymd(w[2]), why: w[0], t});
-    ui.letter = ''; if (el) el.value = ''; save(); renderJourney();
+    ui.letter = ''; save();
+    const ch = $(`[data-act=letterWhen][data-v="${w[0]}"]`), sec = el && el.closest('section');
+    if (ch) { ch.classList.add('qgo'); sparkle(ch, true); }
+    if (sec) sec.classList.add('qsend');
+    setTimeout(() => { ui.qOpen = false; ui.fresh = 'qs'; renderInsight(); ui.fresh = null; sparkle($('.qseal')); }, 900);
     toast(T('Sealed until {0}.', fmt(w[2], {day: 'numeric', month: 'long', year: 'numeric'})));
   },
   letterOpen: b => {
@@ -1959,7 +2116,7 @@ const ACT = {
     if (!wOk()) return;
     S.mode = W.mode;
     if (W.mode === 'cycle') { const l = +W.len, bl = +W.bleed; S.starts = [...new Set([...S.starts, W.start])].sort(); S.len = l >= 21 && l <= 40 ? l : 29; S.bleed = bl >= 2 && bl <= 9 ? bl : 5; }
-    save(); $('#welcome').hidden = true; location.hash = 'today'; all(); setTimeout(tourOffer, 900);
+    save(); $('#welcome').hidden = true; location.hash = 'today'; all(); setTimeout(() => { if (!meta.tour && $('#veil').hidden) tourStart(); }, 900);
     // MIRAJ notifications start on: ask once, while the tap still counts
     try { if (S.ntf && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(p => { if (p === 'granted') notify('MIRAJ', T('Notifications are on. Your task reminders will arrive here.'), 'plan', 'mj-hello'); }).catch(() => {}); } catch (e) {}
   }
@@ -1987,8 +2144,11 @@ document.addEventListener('submit', e => {
   if (e.target.id !== 'tForm') return; e.preventDefault();
   const title = $('#tTitle').value.trim(); if (!title) { $('#tTitle').focus(); return; }
   const rem = $('#tRem') ? $('#tRem').value : '';
-  tasks['t' + Date.now().toString(36)] = Object.assign({title, p: ui.np, e: ui.ne, goal: $('#tGoal').value.trim(), done: false, created: new Date().toISOString()}, rem ? {rem} : {});
-  save(); $('#tTitle').value = ''; $('#tGoal').value = ''; if ($('#tRem')) $('#tRem').value = ''; renderPlan(); toast(rem ? T('Task added. Reminder {0}.', remTxt(rem)) : 'Task added.');
+  const rp = $('#tRep') ? $('#tRep').value : '', k = ui.nk || '';
+  tasks['t' + Date.now().toString(36)] = Object.assign({title, p: ui.np, e: ui.ne, goal: $('#tGoal').value.trim(), done: false, created: new Date().toISOString()}, rem ? {rem} : {}, k ? {k} : {}, rp ? {rep: rp, due: ymd(now)} : {});
+  save(); $('#tTitle').value = ''; $('#tGoal').value = ''; if ($('#tRem')) $('#tRem').value = ''; ui.nk = ''; renderPlan();
+  const bd = k && !rp && !rem ? bestDay(k) : null;
+  toast(rem ? T('Task added. Reminder {0}.', remTxt(rem)) : bd && dn(bd) > dn(now) ? T('Task added. Its best day: {0}.', dShort(bd)) : bd ? T('Task added. Today is a good day for it ✦') : T('Task added.'));
 });
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#tour')) tourEnd(); else if (e.key === 'Escape' && !$('#veil').hidden) veilClose(); });

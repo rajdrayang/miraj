@@ -707,3 +707,26 @@ MJ.RWD = [
   ['dream', 'Make a wish list for the next Moon'], ['dream', 'Look at photos of a place you love'], ['dream', 'Plan a small adventure for this week'], ['dream', 'Ten minutes making a board of your dreams'], ['dream', 'Read a chapter of something just for pleasure'],
   ['gold', 'A whole free evening: no tasks, only what you love', 1], ['gold', 'A special outing on your next free day', 1], ['gold', 'A massage, a spa or a beauty treat, booked for you', 1], ['gold', 'A new book, plant or crystal that calls you', 1], ['gold', 'A slow morning in bed, with breakfast', 1]];
 MJ.RWK = {rest: 'REST', senses: 'SENSES', nature: 'NATURE', play: 'PLAY', treat: 'TREAT', connect: 'CONNECTION', dream: 'DREAM', gold: 'GOLDEN REWARD'};
+
+/* the energy of a task (Plan) */
+MJ.KINDN = {begin: 'Begin', connect: 'Connect', finish: 'Finish', reflect: 'Reflect', care: 'Care'};
+
+/* seals of the 28 days: [id, symbol, colour, name, how] */
+MJ.SEALS = [['axis', '☽', '#6A4FC8', 'Guardian of the Axis', '20 nights at the Axis'], ['clear', '✧', '#4DB3A9', 'Clear sky', 'Clarity 4 or more'],
+  ['play', '♀', '#E58BD0', 'Joyful spirit', '40 moments of play'], ['reward', '♡', '#D66AB8', 'Self-love', '10 rewards taken'],
+  ['tasks', '✓', '#5C7BD9', 'Dreams in motion', '20 tasks done'], ['notes', '◐', '#8F7FE0', 'Moon listener', '10 Moon notes'],
+  ['weeks', '☉', '#D9A441', 'Weekly ritual', '3 weekly reviews'], ['letter', '✉', '#B07BE0', 'Time traveller', 'A Quantum letter'],
+  ['hunt', '✦', '#C98A2E', 'Treasure hunter', '3 surprises found'], ['prac', '❀', '#4DA39A', 'Body wisdom', '20 practices']];
+/* hidden surprises: [kind, gift] */
+MJ.SURP = [['A WHISPER FROM THE MOON', 'You are allowed to go slowly and still arrive.'], ['A TINY RITUAL', 'Put your hand on your heart and say thank you three times: to your body, your path and today.'],
+  ['A GOLDEN PERMISSION', 'Today you may say no to one thing without explaining why.'], ['A MOON SECRET', 'The Moon moves away from the Earth about 3.8 cm every year, and still pulls the oceans. Distance does not end a bond.'],
+  ['A GIFT FOR YOUR SENSES', 'Find one scent you love today and breathe it slowly, five times.'], ['A WHISPER FROM THE MOON', 'What you planted in silence is growing, even when you cannot see it.'],
+  ['A TINY RITUAL', 'Drink a glass of water by a window and look at the sky for one minute.'], ['A GOLDEN PERMISSION', 'Today you may rest before you are tired.'],
+  ['A STAR SECRET', 'The light of some stars you see tonight left them before you were born. You are made of that same old light.'], ['A GIFT OF JOY', 'Play your favourite song from when you were fifteen. Dance if you want.'],
+  ['A WHISPER FROM THE MOON', 'Your rhythm is not late. It is yours.'], ['A TINY RITUAL', 'Write one word that you want to feel this week and keep it in your pocket.'],
+  ['A GOLDEN PERMISSION', 'Today you may ask for help, and receive it.'], ['A MOON SECRET', 'We always see the same face of the Moon. There is a whole side of her that only the stars know.'],
+  ['A GIFT OF JOY', 'Send a message to someone just to say you thought of them.'], ['A WHISPER FROM THE MOON', 'Every ending in the sky is also a beginning.'],
+  ['A TINY RITUAL', 'Before you sleep, name three small things that went well today.'], ['A GOLDEN PERMISSION', 'Today you may change your mind.'],
+  ['A STAR SECRET', 'There are more stars in the universe than grains of sand on all the beaches of the Earth. There is room for every dream.'], ['A GIFT FOR YOUR SENSES', 'Eat one thing today very slowly, as if it were the first time.'],
+  ['A WHISPER FROM THE MOON', 'You do not have to shine every night. The Moon does not.'], ['A GIFT OF JOY', 'Buy or pick one flower, only for you.'],
+  ['A TINY RITUAL', 'Stand barefoot for one minute and feel the ground holding you.'], ['A GOLDEN PERMISSION', 'Today you may celebrate something small, out loud.']];
