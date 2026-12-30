@@ -1119,7 +1119,48 @@ function wIcon(k, v) {
     : `<path d="M40 6 L46 30 L70 22 L52 40 L70 58 L46 50 L40 74 L34 50 L10 58 L28 40 L10 22 L34 30 Z" fill="#FFE7A8" stroke="#F2C46B" stroke-width="1.5" stroke-linejoin="round"/><circle cx="40" cy="40" r="8" fill="#fff"/>`;
   else if (k === 'Lunar new year') b = v === 'b' ? `<mask id="wiC"><rect width="80" height="80" fill="#fff"/><circle cx="48" cy="33" r="23" fill="#000"/></mask><circle cx="36" cy="42" r="27" fill="#FBF4FF" mask="url(#wiC)"/>${[[60, 26], [66, 42], [56, 56]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(r => `<circle cx="0" cy="-3.4" r="3" fill="#F3A6DA" transform="rotate(${r})"/>`).join('')}<circle r="1.6" fill="#FFE7A8"/></g>`).join('')}`
     : `<line x1="40" y1="4" x2="40" y2="14" stroke="#F2C46B" stroke-width="2"/><rect x="30" y="12" width="20" height="5" rx="2" fill="#F2C46B"/><ellipse cx="40" cy="38" rx="22" ry="22" fill="#E0566B"/><path d="M40 16 V60 M28 19 Q20 38 28 57 M52 19 Q60 38 52 57" stroke="#F7B9A0" stroke-width="1.4" fill="none"/><rect x="30" y="58" width="20" height="5" rx="2" fill="#F2C46B"/><path d="M36 63 V74 M40 63 V76 M44 63 V74" stroke="#F2C46B" stroke-width="1.5"/>`;
-  return `<svg class="ritmoon wico${k === 'New year' ? ' fw' : ''}" viewBox="0 0 80 80" aria-hidden="true">${b}</svg>`;
+  if (v === 'c' || v === 'd') b = sacred(K === 'eq' ? (k === 'Spring equinox' ? 'eqS' : 'eqA') : k, v);
+  return `<svg class="ritmoon wico${k === 'New year' && v !== 'c' && v !== 'd' ? ' fw' : ''}${v === 'c' || v === 'd' ? ' sg' : ''}" viewBox="0 0 80 80" aria-hidden="true">${b}</svg>`;
+}
+/* sacred geometry icons: thin golden lines on a soft glow */
+function sacred(k, v) {
+  const f = x => x.toFixed(2), G = '#F2C46B', W = '#FFFFFF', L = '#CDBAF7', P = '#F3A6DA', T_ = '#9FE3C9', A_ = '#F0B47A';
+  const C = (x, y, r, col = G, w = 1.2, fill = 'none') => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${fill}" stroke="${col}" stroke-width="${w}"/>`;
+  const poly = (n, r, rot, col = G, w = 1.2, cx = 40, cy = 40, fill = 'none') => `<polygon points="${Array.from({length: n}, (_, i) => { const a = rot + i / n * 2 * Math.PI; return f(cx + r * Math.cos(a)) + ',' + f(cy + r * Math.sin(a)); }).join(' ')}" fill="${fill}" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const ring6 = (r, d, col, w) => Array.from({length: 6}, (_, i) => { const a = i / 6 * 2 * Math.PI - Math.PI / 2; return C(40 + d * Math.cos(a), 40 + d * Math.sin(a), r, col, w); }).join('');
+  const glow = (r, col) => `<circle cx="40" cy="40" r="${r}" fill="${col}" opacity=".22"/>`;
+  const dot = (r = 3, col = W) => `<circle cx="40" cy="40" r="${r}" fill="${col}"/>`;
+  const up = -Math.PI / 2;
+  switch (k + v) {
+    // New year: Metatron's cube / the torus of time
+    case 'New yearc': { const pts = [[40, 40]].concat(Array.from({length: 6}, (_, i) => { const a = up + i / 6 * 2 * Math.PI; return [40 + 15 * Math.cos(a), 40 + 15 * Math.sin(a)]; }), Array.from({length: 6}, (_, i) => { const a = up + i / 6 * 2 * Math.PI; return [40 + 30 * Math.cos(a), 40 + 30 * Math.sin(a)]; }));
+      let l = ''; for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) l += `<line x1="${f(pts[i][0])}" y1="${f(pts[i][1])}" x2="${f(pts[j][0])}" y2="${f(pts[j][1])}" stroke="${L}" stroke-width=".5" opacity=".75"/>`;
+      return glow(34, P) + l + pts.map(([x, y]) => C(x, y, 7.4, G, 1, 'rgba(255,255,255,.08)')).join('') + dot(2.6); }
+    case 'New yeard': return glow(34, L) + Array.from({length: 12}, (_, i) => `<ellipse cx="40" cy="40" rx="30" ry="11" fill="none" stroke="${i % 3 ? L : G}" stroke-width=".9" transform="rotate(${i * 15} 40 40)"/>`).join('') + C(40, 40, 6, W, 1.4) + dot(2.4, G);
+    // Winter solstice: the seed of life holding the first light / the circumpunct in the hexagon
+    case 'Winter solsticec': return glow(30, '#8FA6F0') + C(40, 40, 26, L, 1) + C(40, 40, 13, G, 1.2) + ring6(13, 13, G, 1.2) + `<circle cx="40" cy="40" r="5" fill="#FFF1C9"/>` + dot(2.2);
+    case 'Winter solsticed': return glow(30, '#8FA6F0') + poly(6, 30, up, L, 1.2) + poly(6, 30, up + Math.PI / 6, L, .6) + C(40, 40, 20, G, 1.4) + C(40, 40, 9, G, .8) + `<circle cx="40" cy="40" r="4.2" fill="#FFE7A8"/>` + [0, 1, 2, 3, 4, 5].map(i => { const a = up + i / 6 * 2 * Math.PI; return `<circle cx="${f(40 + 30 * Math.cos(a))}" cy="${f(40 + 30 * Math.sin(a))}" r="1.6" fill="${W}"/>`; }).join('');
+    // Summer solstice: the flower of life in full bloom / the twelve-pointed sun wheel
+    case 'Summer solsticec': return glow(34, G) + C(40, 40, 30, G, 1.4) + C(40, 40, 10, G, 1) + ring6(10, 10, G, 1) + ring6(10, 20, G, .8) + Array.from({length: 6}, (_, i) => { const a = up + Math.PI / 6 + i / 6 * 2 * Math.PI; return C(40 + 17.3 * Math.cos(a), 40 + 17.3 * Math.sin(a), 10, G, .8); }).join('') + dot(2.6, '#FFF1C9');
+    case 'Summer solsticed': return glow(34, G) + C(40, 40, 32, G, 1) + poly(6, 30, up, G, 1.1) + poly(6, 30, up + Math.PI / 6, G, 1.1) + poly(3, 30, up, P, .9) + poly(3, 30, up + Math.PI, P, .9) + C(40, 40, 9, W, 1.2, 'rgba(255,241,201,.9)') + dot(3, G);
+    // Equinoxes: the vesica piscis of day and night / the star of union, light above and dark below
+    case 'eqSc': case 'eqAc': { const c2 = k === 'eqS' ? T_ : A_; return glow(30, c2) + `<clipPath id="sgV"><circle cx="32" cy="40" r="16"/></clipPath><circle cx="48" cy="40" r="16" fill="#FFF1C9" clip-path="url(#sgV)" opacity=".8"/>` + C(32, 40, 16, G, 1.3) + C(48, 40, 16, L, 1.3) + `<line x1="40" y1="14" x2="40" y2="66" stroke="${c2}" stroke-width="1"/><line x1="10" y1="40" x2="70" y2="40" stroke="${c2}" stroke-width=".8" stroke-dasharray="2 3"/>` + dot(2.2); }
+    case 'eqSd': case 'eqAd': { const c2 = k === 'eqS' ? T_ : A_; return glow(32, c2) + C(40, 40, 31, c2, 1) + poly(3, 28, up, G, 1.4, 40, 40, 'rgba(255,231,168,.35)') + poly(3, 28, up + Math.PI, L, 1.4, 40, 40, 'rgba(38,48,110,.45)') + C(40, 40, 8, W, 1) + dot(2.4); }
+    // Solar return: the golden spiral of your growth / the merkaba with the Sun inside
+    case 'Solar returnc': { const bb = Math.log(1.618) / (Math.PI / 2), tM = 2.2, aa = 29 / Math.exp(bb * tM); let d = '';
+      for (let i = 0; i <= 120; i++) { const t = tM - 4 * Math.PI + i / 120 * 4 * Math.PI, r = aa * Math.exp(bb * t); d += (i ? ' L' : 'M') + f(40 + r * Math.cos(t)) + ' ' + f(40 + r * Math.sin(t)); }
+      return glow(32, G) + C(40, 40, 31, L, .9) + poly(4, 31, Math.PI / 4, L, .5) + `<path d="${d}" fill="none" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/>` + `<circle cx="40" cy="40" r="3.4" fill="#FFE7A8"/>` + dot(1.5); }
+    case 'Solar returnd': return glow(32, G) + poly(3, 30, up, G, 1.4) + poly(3, 30, up + Math.PI, G, 1.4) + `<line x1="40" y1="10" x2="40" y2="70" stroke="${L}" stroke-width=".7"/><line x1="14" y1="25" x2="66" y2="55" stroke="${L}" stroke-width=".7"/><line x1="66" y1="25" x2="14" y2="55" stroke="${L}" stroke-width=".7"/>` + C(40, 40, 8, G, 1, '#FFF1C9') + dot(2.6, G);
+    // Lunar new year: the eight phases in a circle / the triple Moon
+    case 'Lunar new yearc': { let ph = ''; for (let i = 0; i < 8; i++) { const a = up + i / 8 * 2 * Math.PI, x = 40 + 26 * Math.cos(a), y = 40 + 26 * Math.sin(a), p = i / 8, r = 5.4, kk = Math.cos(2 * Math.PI * p);
+        ph += `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#26306E" stroke="${L}" stroke-width=".7"/>`;
+        if (i === 4) ph += `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FBF4FF"/>`;
+        else if (i) { const wax = p < .5, s1 = wax ? 1 : 0, s2 = wax ? (kk > 0 ? 0 : 1) : (kk > 0 ? 1 : 0); ph += `<path d="M${f(x)} ${f(y - r)} A${r} ${r} 0 0 ${s1} ${f(x)} ${f(y + r)} A${f(Math.abs(kk) * r + .01)} ${r} 0 0 ${s2} ${f(x)} ${f(y - r)}z" fill="#FBF4FF"/>`; } }
+      return glow(32, P) + C(40, 40, 26, G, .8) + poly(8, 26, up, G, .5) + ph + C(40, 40, 9, P, 1.2) + dot(2.6); }
+    case 'Lunar new yeard': return glow(30, P) + `<mask id="sgL"><rect width="80" height="80" fill="#fff"/><circle cx="23" cy="40" r="10" fill="#000"/></mask><mask id="sgR"><rect width="80" height="80" fill="#fff"/><circle cx="57" cy="40" r="10" fill="#000"/></mask>` + `<circle cx="17" cy="40" r="11" fill="#FBF4FF" mask="url(#sgL)"/><circle cx="63" cy="40" r="11" fill="#FBF4FF" mask="url(#sgR)"/>` + C(40, 40, 13, G, 1.4, 'rgba(255,255,255,.95)') + C(40, 40, 20, L, .8) + C(28, 40, 20, L, .5) + C(52, 40, 20, L, .5) + `<circle cx="40" cy="40" r="3" fill="${P}"/>`;
+  }
+  return '';
+
 }
 function wheelToday(d) {
   return wheelNext(d).filter(e => dn(e.d) - dn(d) <= 2).map(e => {
@@ -1180,7 +1221,7 @@ function letterToday() {
 function lettersCard() {
   const W = letterWhen(); if (!W.some(x => x[0] === ui.lw)) ui.lw = W[0][0];
   const nS = letters.filter(l => !l.r).length;
-  if (!ui.qOpen) return `<button class="glass card qbox${ui.fresh === 'qs' ? ' fresh' : ''}" data-act="qOpen"><div class="shine" aria-hidden="true"></div><svg class="qflap" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 34 L100 0 Z" fill="rgba(255,255,255,.55)"/><path d="M1 1 L50 33 L99 1" fill="none" stroke="#B9A3F0" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><span class="qseal" aria-hidden="true">✦</span>
+  if (!ui.qOpen) return `<button class="glass card qbox${ui.fresh === 'qs' ? ' fresh' : ''}" data-act="qOpen"><div class="shine" aria-hidden="true"></div><svg class="qseal" viewBox="0 0 64 46" aria-hidden="true"><rect x="2" y="2" width="60" height="42" rx="7" fill="rgba(255,255,255,.92)" stroke="#CDBAF7" stroke-width="1.6"/><path d="M4 6 L32 27 L60 6" fill="none" stroke="#8F7FE0" stroke-width="1.6"/><path d="M4 42 L24 21 M60 42 L40 21" fill="none" stroke="#CDBAF7" stroke-width="1.2"/><circle cx="32" cy="27" r="6" fill="#E58BD0" stroke="#fff" stroke-width="1.3"/><path d="M32 23.8l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fff"/></svg>
     <span class="ht lab">${T('QUANTUM LETTERS')}</span><span class="ht ttl h3 qtt">${T('Write to your future self')}</span><span class="ht it wtap">${T('Tap to write')}</span>${nS ? `<span class="ht small">${esc(T(nS === 1 ? '{0} letter sealed' : '{0} letters sealed', nS))}</span>` : ''}</button>`;
   const sealed = letters.filter(l => !l.r).sort((a, b) => a.o < b.o ? -1 : 1), read = letters.filter(l => l.r).sort((a, b) => a.r < b.r ? 1 : -1);
   return card(`${lab('QUANTUM LETTERS')}<p class="ht p13">${T('Write to your future self. The letter stays sealed until the day you choose, then opens on Today.')}</p>
